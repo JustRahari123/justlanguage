@@ -30,14 +30,31 @@ cd ~/workspace/justlanguage/app
 flutter pub get
 flutter analyze
 flutter run            # on a phone / emulator
-flutter build apk --debug   # debug APK for testing on a real phone
+flutter build apk --release --split-per-abi   # small test APKs (see below)
 flutter build appbundle --release  # only for Play Store, after owner approval
 ```
 Verified in the cloud with Flutter 3.22.0 / Dart 3.4.0:
 `flutter analyze` 0 errors, `flutter test` 29/29 pass,
-`flutter build web --release` succeeds. The debug APK is built by
+`flutter build web --release` succeeds. The test APKs are built by
 GitHub Actions (see `.github/workflows/build-apk.yml`) because the
 cloud VM blocks Java networking for Gradle.
+
+## Test APKs — small release builds (not the old 152 MB debug APK)
+
+The first debug APK was 152 MB and too slow to download. Measured
+inside it: a debug-only Vulkan validation layer (236 MB uncompressed),
+`libflutter.so` shipped 4 times (once per ABI), and a 35.8 MB debug
+JIT blob. So the workflow now builds **release APKs, split per ABI**:
+`flutter build apk --release --split-per-abi`, artifact
+`justlanguage-release-apks`. Expected size is roughly 15–25 MB per
+APK (about 6–7x smaller). Install **app-arm64-v8a-release.apk** on
+most modern phones, app-armeabi-v7a-release.apk on older phones.
+
+**Signing:** release is signed with the debug keys
+(`android/app/build.gradle` sets `signingConfig = signingConfigs.debug`
+for release). That is fine for installing on a test phone, but it is
+**test-only — never for the Play Store**. A real Play release needs
+its own keystore, created only when the owner approves launch.
 
 ## Google Auth
 
