@@ -10,12 +10,29 @@
 #      contents of this app/ folder as the repo root (so pubspec.yaml is
 #      at the repo root).
 #   2. Push to main, or open the Actions tab and run this workflow manually.
-#   3. Download the APK from the workflow run's Artifacts
-#      ("justlanguage-debug-apk" -> app-debug.apk).
-#   4. Install the APK on an Android phone to test. It is a DEBUG build:
-#      installable directly, no Play Store, no signing keys needed.
-#      A release build (app-release.apk / .aab for the Play Store) needs a
-#      signing keystore — create it only when the owner approves launch.
+#   3. Download the APKs from the workflow run's Artifacts
+#      ("justlanguage-release-apks" -> app-arm64-v8a-release.apk etc).
+#   4. Install the APK on an Android phone to test. Most modern phones
+#      need app-arm64-v8a-release.apk; older phones use
+#      app-armeabi-v7a-release.apk; x86_64 is for emulators.
+#
+# Why RELEASE + --split-per-abi (not debug, not one fat APK):
+#   The old debug fat APK was 152 MB. Measured inside it:
+#   - libVkLayer_khronos_validation.so alone is 236 MB uncompressed
+#     (a debug-only Vulkan validation layer, absent in release builds)
+#   - libflutter.so is shipped 4 times, once per ABI (~32-38 MB each)
+#   - kernel_blob.bin (debug JIT) is 35.8 MB; release uses a small AOT
+#     snapshot instead.
+#   A release split-per-ABI APK should be roughly 15-25 MB per ABI
+#   (about 6-7x smaller) — much faster to download on a slow connection.
+#
+# Signing — TEST ONLY, NOT for the Play Store:
+#   android/app/build.gradle already sets the release build to use
+#   signingConfigs.debug, so `flutter build apk --release` signs with
+#   the debug keys. That is fine for installing on a test phone, but it
+#   must NEVER be used for a Play Store release. A real Play release
+#   needs its own keystore — create it only when the owner approves
+#   launch, and never reuse the debug keys.
 #
 # What it checks on every run: flutter pub get, flutter analyze,
 # flutter test (lesson validation + responsive suite), then the APK build.
@@ -74,12 +91,14 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build release APKs (split per ABI)
+        run: |
+          flutter build apk --release --split-per-abi
+          ls -lh build/app/outputs/flutter-apk/
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: justlanguage-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: justlanguage-release-apks
+          path: build/app/outputs/flutter-apk/app-*-release.apk
           if-no-files-found: error
