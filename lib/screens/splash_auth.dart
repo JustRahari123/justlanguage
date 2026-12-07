@@ -94,6 +94,15 @@ class _AuthScreenState extends State<AuthScreen> {
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   String? error;
+  bool googleBusy = false;
+
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    emailCtrl.dispose();
+    passCtrl.dispose();
+    super.dispose();
+  }
 
   void submit() {
     final email = emailCtrl.text.trim();
@@ -101,9 +110,26 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!email.contains('@') || email.isEmpty) { setState(() => error = 'Please enter a valid email.'); return; }
     if (pass.length < 6) { setState(() => error = 'Password must be at least 6 characters.'); return; }
     if (isSignUp && nameCtrl.text.trim().isEmpty) { setState(() => error = 'Please enter your name.'); return; }
-    // Mock auth in v0.1 — v0.2 uses Supabase Auth. No password is stored.
+    // Email/password auth is local in this version — v0.2 uses Supabase
+    // Auth. No password is stored.
     widget.state.signUp(isSignUp ? nameCtrl.text.trim() : 'JustLanguage Learner', email);
     widget.onDone();
+  }
+
+  /// Real Google Sign-In: shows "Signing in with Google…" while the
+  /// Google account picker is open, signs in only on a real Google
+  /// account, and shows the error if it fails or is cancelled.
+  Future<void> signInWithGoogle() async {
+    if (googleBusy) return;
+    setState(() { googleBusy = true; error = null; });
+    final result = await widget.state.signInWithGoogle();
+    if (!mounted) return;
+    setState(() => googleBusy = false);
+    if (result.success) {
+      widget.onDone();
+    } else {
+      setState(() => error = result.message);
+    }
   }
 
   @override
@@ -133,12 +159,9 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 20),
               JLPrimaryButton(label: isSignUp ? 'Create account' : 'Log in', onPressed: submit),
               const SizedBox(height: 12),
-              JLSecondaryButton(label: 'Continue with Google', onPressed: () {
-                widget.state.signInWithGoogleMock();
-                widget.onDone();
-              }),
+              JLSecondaryButton(label: googleBusy ? 'Signing in with Google…' : 'Continue with Google', onPressed: googleBusy ? null : signInWithGoogle),
               const SizedBox(height: 8),
-              const Center(child: Text('Google sign-in is a mock in v0.1. Real Google sign-in comes with Supabase in v0.2.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey))),
+              const Center(child: Text('Google sign-in uses your Google account on this device. If this phone has no Google account or no Google Play Services, use email and password above.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey))),
               const SizedBox(height: 16),
               Center(
                 child: TextButton(
