@@ -1,0 +1,255 @@
+import 'package:flutter/material.dart';
+import '../main.dart';
+import '../services/app_state.dart';
+import '../widgets/illustrations.dart';
+
+class SplashScreen extends StatefulWidget {
+  final VoidCallback onDone;
+  const SplashScreen({super.key, required this.onDone});
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(seconds: 2), widget.onDone);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFF111111),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('JustLanguage', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: jlFont(context, 36), fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                const Text('Learn English and French', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 16)),
+                const SizedBox(height: 24),
+                const CircularProgressIndicator(color: Colors.white),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+class OnboardingScreen extends StatefulWidget {
+  final VoidCallback onDone;
+  const OnboardingScreen({super.key, required this.onDone});
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  int page = 0;
+  final List<Map<String, String>> slides = const [
+    {'title': 'Learn English or French', 'body': 'Real everyday situations. 10 minutes a day. One lesson, one goal.'},
+    {'title': 'Free every day', 'body': 'Daily quiz + a short teaser lesson, free forever. No full lesson for free — the full lesson is Pro.'},
+    {'title': 'Pro: full lessons, unlimited', 'body': 'All 5 steps, unlimited lessons, speaking practice, offline. Pay with mobile money.'},
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final s = slides[page];
+    return Scaffold(
+      body: SafeArea(
+        child: JLPage(
+          child: JLScrollColumn(
+            children: [
+              const Text('JustLanguage', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              const Spacer(),
+              const Center(child: JLMascot(size: 120)),
+              const SizedBox(height: 24),
+              Text(s['title']!, style: TextStyle(fontSize: jlFont(context, 30), fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              Text(s['body']!, style: const TextStyle(fontSize: 18, height: 1.5)),
+              const Spacer(),
+              Row(children: List.generate(3, (i) => Container(margin: const EdgeInsets.only(right: 6), width: page == i ? 28 : 10, height: 10, decoration: BoxDecoration(color: page == i ? const Color(0xFF111111) : const Color(0xFFDDDDDD), borderRadius: BorderRadius.circular(5))))),
+              const SizedBox(height: 20),
+              JLPrimaryButton(label: page == 2 ? 'Start' : 'Next', onPressed: () {
+                if (page == 2) { widget.onDone(); } else { setState(() => page++); }
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AuthScreen extends StatefulWidget {
+  final AppState state;
+  final VoidCallback onDone;
+  const AuthScreen({super.key, required this.state, required this.onDone});
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  bool isSignUp = true;
+  final nameCtrl = TextEditingController();
+  final emailCtrl = TextEditingController();
+  final passCtrl = TextEditingController();
+  String? error;
+
+  void submit() {
+    final email = emailCtrl.text.trim();
+    final pass = passCtrl.text;
+    if (!email.contains('@') || email.isEmpty) { setState(() => error = 'Please enter a valid email.'); return; }
+    if (pass.length < 6) { setState(() => error = 'Password must be at least 6 characters.'); return; }
+    if (isSignUp && nameCtrl.text.trim().isEmpty) { setState(() => error = 'Please enter your name.'); return; }
+    // Mock auth in v0.1 — v0.2 uses Supabase Auth. No password is stored.
+    widget.state.signUp(isSignUp ? nameCtrl.text.trim() : 'JustLanguage Learner', email);
+    widget.onDone();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        // Keyboard must never cover the inputs: the form scrolls
+        // and the scaffold resizes when the keyboard opens.
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: JLPage(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('JustLanguage', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              Text(isSignUp ? 'Create your account' : 'Welcome back', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              const Text('You need an account to learn. Your progress is saved to your account. There is no skip button.', style: TextStyle(fontSize: 15, height: 1.5)),
+              const SizedBox(height: 24),
+              if (isSignUp) ...[
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder())),
+                const SizedBox(height: 12),
+              ],
+              TextField(controller: emailCtrl, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder())),
+              if (error != null) ...[const SizedBox(height: 12), Text(error!, style: const TextStyle(color: Colors.red))],
+              const SizedBox(height: 20),
+              JLPrimaryButton(label: isSignUp ? 'Create account' : 'Log in', onPressed: submit),
+              const SizedBox(height: 12),
+              JLSecondaryButton(label: 'Continue with Google', onPressed: () {
+                widget.state.signInWithGoogleMock();
+                widget.onDone();
+              }),
+              const SizedBox(height: 8),
+              const Center(child: Text('Google sign-in is a mock in v0.1. Real Google sign-in comes with Supabase in v0.2.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey))),
+              const SizedBox(height: 16),
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() { isSignUp = !isSignUp; error = null; }),
+                  child: Text(isSignUp ? 'Already have an account? Log in' : 'No account yet? Create one', style: const TextStyle(color: Color(0xFF111111), fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+        ),
+      );
+}
+
+class PlacementScreen extends StatefulWidget {
+  final AppState state;
+  final VoidCallback onDone;
+  const PlacementScreen({super.key, required this.state, required this.onDone});
+  @override
+  State<PlacementScreen> createState() => _PlacementScreenState();
+}
+
+class _PlacementScreenState extends State<PlacementScreen> {
+  int index = 0;
+  int score = 0;
+  int? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final lesson = widget.state.lesson;
+    if (lesson == null) {
+      return Scaffold(appBar: JLAppBar(title: 'Placement Test', onBack: null), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.state.lessonError ?? 'Lesson is being checked. Try again later.'))));
+    }
+    final questions = lesson.placementQuestions;
+    if (index >= questions.length) {
+      final level = score >= 8 ? 'B1' : (score >= 5 ? 'A2' : 'A1');
+      return Scaffold(
+        appBar: const JLAppBar(title: 'Your level'),
+        body: SafeArea(
+          child: JLPage(
+            child: JLScrollColumn(
+              children: [
+                const Center(child: JLStar(size: 56)),
+                const SizedBox(height: 16),
+                Text('You scored $score / ${questions.length}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                Text('Your level is $level.', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900)),
+                const SizedBox(height: 12),
+                const Text('You can start at A1 instead if you prefer. You can retake this test once.', style: TextStyle(fontSize: 16, height: 1.5)),
+                const Spacer(),
+                JLPrimaryButton(label: 'Start at $level', onPressed: () { jlTapFeedback(); widget.state.completePlacement(level); widget.onDone(); }),
+                const SizedBox(height: 12),
+                JLSecondaryButton(label: 'Start at A1 instead', onPressed: () { widget.state.completePlacement('A1'); widget.onDone(); }),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final q = questions[index];
+    return Scaffold(
+      appBar: JLAppBar(title: 'Placement Test ${index + 1} / ${questions.length}'),
+      body: SafeArea(
+        child: JLPage(
+          child: JLScrollColumn(
+            children: [
+              const Text('2 minutes. Choose the correct answer.', style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 16),
+              Text(q.question, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 20),
+              ...List.generate(q.options.length, (i) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: JLSecondaryButton(label: q.options[i], onPressed: () => setState(() => selected = i)),
+                  )),
+              const Spacer(),
+              JLPrimaryButton(
+                label: 'Next',
+                onPressed: selected == null ? null : () {
+                  if (selected == q.correctIndex) score++;
+                  setState(() { index++; selected = null; });
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TrackScreen extends StatelessWidget {
+  final AppState state;
+  final VoidCallback onDone;
+  const TrackScreen({super.key, required this.state, required this.onDone});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: const JLAppBar(title: 'Choose your language'),
+        body: SafeArea(
+          child: JLPage(
+            child: JLScrollColumn(
+              children: [
+                const Text('What do you want to learn?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                const Text('You can switch later. Your progress is saved separately for each language.', textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('English', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), const Text('Explanations in French + Malagasy'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn English', onPressed: () { state.chooseTrack('english'); onDone(); })])),
+                const SizedBox(height: 16),
+                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('French', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), const Text('Explanations in English + Malagasy — coming in the French track'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn French', onPressed: () { state.chooseTrack('french'); onDone(); })])),
+              ],
+            ),
+          ),
+        ),
+      );
+}
