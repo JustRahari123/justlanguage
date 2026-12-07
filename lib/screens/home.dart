@@ -6,12 +6,13 @@ import '../widgets/illustrations.dart';
 class HomeScreen extends StatelessWidget {
   final AppState state;
   final VoidCallback onLesson, onQuiz, onReview, onProfile;
-  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile});
+  final VoidCallback? onExam;
+  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile, this.onExam});
 
   @override
   Widget build(BuildContext context) {
     final lesson = state.lesson;
-    final trackName = state.track == 'english' ? 'English' : 'French';
+    const trackName = 'English'; // JustLanguage teaches English only.
     return Scaffold(
       appBar: AppBar(title: const Text('JustLanguage', style: TextStyle(fontWeight: FontWeight.w900)), actions: [IconButton(icon: const Icon(Icons.person), onPressed: onProfile, tooltip: 'Profile')]),
       body: SafeArea(
@@ -62,21 +63,30 @@ class HomeScreen extends StatelessWidget {
               Text(lesson.situation, style: const TextStyle(fontSize: 16)),
               Text('Goal: ${lesson.goal}', style: const TextStyle(fontSize: 15, height: 1.5)),
               const SizedBox(height: 6),
-              // Tim Gabe — cohesion: the SAME limit badge as Lesson,
-              // Pro Gate, Profile and the paywall.
-              JLLimitBadge(isPro: state.isPro, wordsDone: state.isPro ? 8 : 3),
+              // No Pro subscription: all lessons are free. The Exam
+              // section is where the app earns money — booking the
+              // real Duolingo English Test.
+              const Text('All lessons free • 12 exercises each', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
-              JLPrimaryButton(label: state.teaserDoneToday && !state.isPro ? 'Teaser done — Unlock Pro to continue' : (state.isPro ? 'Start full lesson' : 'Start free teaser'), onPressed: onLesson),
+              JLPrimaryButton(label: 'Start full lesson', onPressed: onLesson),
               const SizedBox(height: 12),
               JLSecondaryButton(label: state.dailyQuizDoneToday ? 'Daily Quiz done — ${state.dailyQuizScore}/${state.dailyQuizTotal} • Replay for practice' : "Today's Quiz — 5 questions, free", onPressed: onQuiz),
             ])),
           ],
           const SizedBox(height: 16),
+          JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Exam — Duolingo English Test', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            const Text('Practise with a mock test, then book the real exam — Single \$70 or 2 tests \$118. Pay with Mobile Money.', style: TextStyle(fontSize: 15, height: 1.5)),
+            const SizedBox(height: 12),
+            JLPrimaryButton(label: 'Exam — practice & book the real test', onPressed: onExam ?? () {}),
+          ])),
+          const SizedBox(height: 16),
           JLSecondaryButton(label: 'Review words', onPressed: onReview),
           const SizedBox(height: 12),
-          JLSecondaryButton(label: state.isPro ? 'Pro — You are Pro' : 'Unlock Pro — full lessons, unlimited', onPressed: onProfile),
+          JLSecondaryButton(label: 'Profile & settings', onPressed: onProfile),
           const SizedBox(height: 16),
-          const Center(child: Text('Free: daily quiz + short teaser every day.\nPro: full lessons, unlimited, offline.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 13))),
+          const Center(child: Text('All lessons free.\nBook the real Duolingo English Test in the Exam section.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 13))),
         ]),
           ),
         ),
