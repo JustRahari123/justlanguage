@@ -7,6 +7,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
+    'Startup safety: creating AppState / RealGoogleAuth touches no '
+    'platform code and signOut without sign-in does nothing',
+    () async {
+      // Regression test for the release crash on open: the Google
+      // platform object must be created lazily, only on sign-in tap.
+      // Merely constructing the auth object (as AppState does at
+      // startup) and signing out without ever signing in must be
+      // cheap, synchronous-safe, and must not throw or call a plugin.
+      final state = AppState();
+      expect(state.isLoggedIn, isFalse);
+      await state.googleAuth.signOut();
+      expect(state.isLoggedIn, isFalse);
+    },
+  );
+
+  test(
     'Google sign-in with no Google plugin (test environment) fails '
     'safely and does NOT log anyone in as a mock user',
     () async {
