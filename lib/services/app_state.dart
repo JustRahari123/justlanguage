@@ -14,6 +14,10 @@ class AppState extends ChangeNotifier {
   /// Real Google Sign-In (google_sign_in package). Injectable for tests:
   /// tests use the default instance, which fails cleanly without a
   /// platform plugin instead of ever faking a Google account.
+  /// Constructing this is cheap and touches NO platform code: the
+  /// GoogleSignIn platform object is created lazily, only when the
+  /// user taps "Continue with Google" (see google_auth.dart). That
+  /// is why creating AppState at startup cannot crash the app.
   final RealGoogleAuth googleAuth;
 
   AppState({RealGoogleAuth? googleAuth})
@@ -68,7 +72,14 @@ class AppState extends ChangeNotifier {
       lesson = null;
       lessonError = 'This lesson could not be loaded: $e';
     }
-    notifyListeners();
+    // A lesson-load failure must never kill the app: the lesson
+    // screen shows "Try again" instead. Guard the notify too, so a
+    // listener error cannot turn a bad lesson file into a crash.
+    try {
+      notifyListeners();
+    } catch (_) {
+      // Intentionally ignored: the lesson state is already set above.
+    }
   }
 
   void signUp(String name, String email) {
