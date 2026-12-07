@@ -1,0 +1,412 @@
+{
+  "daily_quiz": [
+    {
+      "correct_index": 1,
+      "explanation": "\"coffee\" = café.",
+      "options": [
+        "thé",
+        "café",
+        "lait"
+      ],
+      "question": "What does \"coffee\" mean in French?"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Please\" makes it polite.",
+      "options": [
+        "please",
+        "goodbye",
+        "milk"
+      ],
+      "question": "Anna says: \"I would like a coffee, ___.\" Which word is missing?"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom welcomes Anna to the cafe.",
+      "options": [
+        "Hello! Welcome to our cafe.",
+        "How much is it?",
+        "Goodbye!"
+      ],
+      "question": "What does Tom say first?"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Would like\" = voudrais / mba tiako.",
+      "options": [
+        "voudrais",
+        "veux partir",
+        "je mange"
+      ],
+      "question": "\"Would like\" means:"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Anna says: \"Thank you very much.\"",
+      "options": [
+        "Thank you very much.",
+        "No milk.",
+        "Here you are."
+      ],
+      "question": "How does Anna say thank you in the dialogue?"
+    }
+  ],
+  "dialogue": [
+    {
+      "en": "Hello! Welcome to our cafe. What would you like?",
+      "fr": "Bonjour ! Bienvenue dans notre café. Que désirez-vous ?",
+      "mg": "Salama! Tongasoa eto amin'ny kafe-nay. Inona no tianao?",
+      "role": "waiter",
+      "speaker": "Tom"
+    },
+    {
+      "en": "Hello! I would like a coffee, please.",
+      "fr": "Bonjour ! Je voudrais un café, s'il vous plaît.",
+      "mg": "Salama! Mba tiako kafe iray, azafady.",
+      "role": "customer",
+      "speaker": "Anna"
+    },
+    {
+      "en": "Of course. Would you like sugar with your coffee?",
+      "fr": "Bien sûr. Voulez-vous du sucre avec votre café ?",
+      "mg": "Mazava ho azy. Mila siramamy amin'ny kafe-nao ve ianao?",
+      "role": "waiter",
+      "speaker": "Tom"
+    },
+    {
+      "en": "Yes, a little sugar, please. No milk, thank you.",
+      "fr": "Oui, un peu de sucre, s'il vous plaît. Pas de lait, merci.",
+      "mg": "Eny, siramamy kely, azafady. Tsy mila ronono, misaotra.",
+      "role": "customer",
+      "speaker": "Anna"
+    },
+    {
+      "en": "Here is your coffee. Enjoy!",
+      "fr": "Voici votre café. Bonne dégustation !",
+      "mg": "Ity ny kafe-nao. Mirary fafinaretana!",
+      "role": "waiter",
+      "speaker": "Tom"
+    },
+    {
+      "en": "Thank you very much. How much is it?",
+      "fr": "Merci beaucoup. Combien ça coûte ?",
+      "mg": "Misaotra betsaka. Ohatrinona izany?",
+      "role": "customer",
+      "speaker": "Anna"
+    },
+    {
+      "en": "It is three dollars.",
+      "fr": "Ça coûte trois dollars.",
+      "mg": "Telo dolara izany.",
+      "role": "waiter",
+      "speaker": "Tom"
+    },
+    {
+      "en": "Here you are. Have a nice day!",
+      "fr": "Voici. Bonne journée !",
+      "mg": "Ity. Mirary andro mahafinaritra!",
+      "role": "customer",
+      "speaker": "Anna"
+    },
+    {
+      "en": "Thank you! You too. Goodbye!",
+      "fr": "Merci ! À vous aussi. Au revoir !",
+      "mg": "Misaotra! Ho anao koa. Veloma!",
+      "role": "waiter",
+      "speaker": "Tom"
+    }
+  ],
+  "duration_minutes": 10,
+  "free_teaser": {
+    "steps": [
+      "listen_full_dialogue",
+      "words_1_to_3"
+    ],
+    "words": [
+      "coffee",
+      "please",
+      "would like"
+    ]
+  },
+  "goal": "You can now order a drink politely.",
+  "grammar": {
+    "common_mistake": "Do NOT say: \"I would like coffee, please.\" (missing \"a\"). Say: \"I would like a coffee, please.\"",
+    "examples": [
+      "I would like a coffee, please.",
+      "I would like a sandwich, please.",
+      "I would like an apple juice, please."
+    ],
+    "explanation_en": "In English, \"I want a coffee\" is correct, but it can sound a little direct. In a cafe, a restaurant, or a shop, we say \"I would like...\" — it is polite and friendly.",
+    "explanation_fr": "\"I would like\" = Je voudrais",
+    "explanation_mg": "\"I would like\" = Mba tiako — polite, like \"azafady\".",
+    "rule": "I would like + a/an + noun"
+  },
+  "lesson_id": "en-a1-05-01",
+  "lesson_number": 1,
+  "level": "A1",
+  "placement_questions": [
+    {
+      "correct_index": 1,
+      "options": [
+        "Good night.",
+        "Good morning.",
+        "Goodbye."
+      ],
+      "question": "Choose the correct greeting in the morning.",
+      "explanation": "We say 'Good morning' in the morning."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "am",
+        "is",
+        "are"
+      ],
+      "question": "\"My name ___ Anna.\"",
+      "explanation": "'My name is Anna.' — use 'is' with 'my name'."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "Give me.",
+        "Thank you very much.",
+        "Go away."
+      ],
+      "question": "How do you say \"thank you\" politely?",
+      "explanation": "'Thank you very much' is polite."
+    },
+    {
+      "correct_index": 0,
+      "options": [
+        "would like",
+        "want now",
+        "take"
+      ],
+      "question": "\"I ___ a coffee, please.\" (polite)",
+      "explanation": "'I would like' is the polite way to order."
+    },
+    {
+      "correct_index": 0,
+      "options": [
+        "cold",
+        "big",
+        "fast"
+      ],
+      "question": "What is the opposite of \"hot\"?",
+      "explanation": "'Cold' is the opposite of 'hot'."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "question": "\"Where ___ you from?\"",
+      "explanation": "'Where are you from?' — use 'are' with 'you'."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "She have two sisters.",
+        "She has two sisters.",
+        "She having two sisters."
+      ],
+      "question": "Choose the correct sentence.",
+      "explanation": "'She has two sisters.' — 'has' with 'she'."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "the time",
+        "the price",
+        "the place"
+      ],
+      "question": "\"How much is it?\" asks about:",
+      "explanation": "'How much is it?' asks the price."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "go",
+        "went",
+        "going"
+      ],
+      "question": "Yesterday, I ___ to school.",
+      "explanation": "'Yesterday, I went to school.' — past tense."
+    },
+    {
+      "correct_index": 1,
+      "options": [
+        "Give me the bill.",
+        "Can I have the bill, please?",
+        "Bill!"
+      ],
+      "question": "Choose the most polite request.",
+      "explanation": "'Can I have the bill, please?' is the most polite."
+    }
+  ],
+  "pro_only": {
+    "steps": [
+      "words_4_to_8",
+      "grammar",
+      "speak",
+      "full_quiz"
+    ],
+    "words": [
+      "sugar",
+      "milk",
+      "menu",
+      "how much",
+      "thank you"
+    ]
+  },
+  "quiz": [
+    {
+      "correct_index": 1,
+      "explanation": "\"I would like\" is polite. \"I want\" is direct.",
+      "options": [
+        "I want coffee.",
+        "I would like a coffee, please.",
+        "Give me coffee."
+      ],
+      "question": "What do you say to order a coffee politely?"
+    },
+    {
+      "correct_index": 1,
+      "explanation": "\"How much is it?\" asks the price.",
+      "options": [
+        "What time is it?",
+        "How much is it?",
+        "Where is it?"
+      ],
+      "question": "Anna asks: \"How much is it?\" What does she ask?"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Correct order: \"I would like a coffee.\"",
+      "options": [
+        "I would like a coffee.",
+        "Coffee a like would I.",
+        "I like would a coffee."
+      ],
+      "question": "Put the words in the correct order: like / I / a / would / coffee"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"A little sugar\" = a small amount.",
+      "options": [
+        "a little",
+        "a lot milk",
+        "no coffee"
+      ],
+      "question": "Tom: \"Would you like sugar with your coffee?\" Anna: \"Yes, ___ sugar, please.\""
+    },
+    {
+      "correct_index": 1,
+      "explanation": "She wants a coffee.",
+      "options": [
+        "She wants tea.",
+        "She wants a coffee.",
+        "She wants milk."
+      ],
+      "question": "\"I would like a coffee, please.\" — What does Anna want?"
+    }
+  ],
+  "situation": "Ordering a coffee at a cafe",
+  "speak_lines": [
+    "Hello! I would like a coffee, please.",
+    "Yes, a little sugar, please.",
+    "No milk, thank you.",
+    "Thank you very much.",
+    "How much is it?",
+    "Have a nice day!"
+  ],
+  "teaser_minutes": 3,
+  "theme": 5,
+  "title": "Ordering Coffee at a Cafe",
+  "track": "english",
+  "words": [
+    {
+      "access": "free_teaser",
+      "example_en": "I would like a coffee, please.",
+      "example_fr": "Je voudrais un café, s'il vous plaît.",
+      "example_mg": "Mba tiako kafe iray, azafady.",
+      "fr": "café",
+      "mg": "kafe",
+      "pronunciation": "/ˈkɒfi/",
+      "word": "coffee"
+    },
+    {
+      "access": "free_teaser",
+      "example_en": "A coffee, please.",
+      "example_fr": "Un café, s'il vous plaît.",
+      "example_mg": "Kafe iray, azafady.",
+      "fr": "s'il vous plaît",
+      "mg": "azafady",
+      "pronunciation": "/pliːz/",
+      "word": "please"
+    },
+    {
+      "access": "free_teaser",
+      "example_en": "I would like a coffee.",
+      "example_fr": "Je voudrais un café.",
+      "example_mg": "Mba tiako kafe iray.",
+      "fr": "voudrais",
+      "mg": "mba tiako",
+      "pronunciation": "/wʊd laɪk/",
+      "word": "would like"
+    },
+    {
+      "access": "pro_only",
+      "example_en": "A little sugar, please.",
+      "example_fr": "Un peu de sucre, s'il vous plaît.",
+      "example_mg": "Siramamy kely, azafady.",
+      "fr": "sucre",
+      "mg": "siramamy",
+      "pronunciation": "/ˈʃʊɡər/",
+      "word": "sugar"
+    },
+    {
+      "access": "pro_only",
+      "example_en": "No milk, thank you.",
+      "example_fr": "Pas de lait, merci.",
+      "example_mg": "Tsy mila ronono, misaotra.",
+      "fr": "lait",
+      "mg": "ronono",
+      "pronunciation": "/mɪlk/",
+      "word": "milk"
+    },
+    {
+      "access": "pro_only",
+      "example_en": "Can I see the menu, please?",
+      "example_fr": "Puis-je voir le menu, s'il vous plaît ?",
+      "example_mg": "Afaka mahita ny menu ve aho, azafady?",
+      "fr": "menu / carte",
+      "mg": "menu",
+      "pronunciation": "/ˈmenjuː/",
+      "word": "menu"
+    },
+    {
+      "access": "pro_only",
+      "example_en": "How much is it?",
+      "example_fr": "Combien ça coûte ?",
+      "example_mg": "Ohatrinona izany?",
+      "fr": "combien",
+      "mg": "ohatrinona",
+      "pronunciation": "/haʊ mʌtʃ/",
+      "word": "how much"
+    },
+    {
+      "access": "pro_only",
+      "example_en": "Thank you very much.",
+      "example_fr": "Merci beaucoup.",
+      "example_mg": "Misaotra betsaka.",
+      "fr": "merci",
+      "mg": "misaotra",
+      "pronunciation": "/θæŋk juː/",
+      "word": "thank you"
+    }
+  ],
+  "xp": 20
+}
