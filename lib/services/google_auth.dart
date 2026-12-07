@@ -7,6 +7,16 @@ import 'package:google_sign_in/google_sign_in.dart';
 /// device and returns the real Google account the user chooses. It never
 /// invents a user, and a cancelled or failed sign-in never logs anyone in.
 ///
+/// LAZY — this is the crash fix for the release APK (v0.1.1):
+/// a `GoogleSignIn` object is NEVER created at app startup. Creating it
+/// eagerly (in the `AppState` constructor, i.e. before the first frame)
+/// touches the Google Sign-In platform plugin on some devices / builds
+/// and can kill the app before it ever opens, with no error shown.
+/// Here the platform object is created only inside [signIn], i.e. only
+/// after the user taps "Continue with Google", and creation itself is
+/// inside try/catch so a failure is a message, never a crash.
+/// [signOut] never creates the object at all when it was never used.
+///
 /// What it needs on a real phone (NOT done in code — setup, not code):
 ///   * Android: an OAuth client in a Google Cloud project for this app
 ///     (package com.justlanguage.app) with the release/debug SHA-1
@@ -31,18 +41,15 @@ class RealGoogleAuth {
   /// Google Cloud console. Leave null for Android-only use.
   final String? webClientId;
 
-  final GoogleSignIn _googleSignIn;
+  /// Test-injected GoogleSignIn (tests pass a fake / null). Never
+  /// created by the constructor — see the lazy note above.
+  final GoogleSignIn? _injectedGoogleSignIn;
+
+  /// The real platform object, created lazily on first sign-in only.
+  GoogleSignIn? _googleSignIn;
 
   RealGoogleAuth({this.webClientId, GoogleSignIn? googleSignIn})
-      : _googleSignIn = googleSignIn ??
-            GoogleSignIn(
-              scopes: const <String>['email', 'profile'],
-              // Only a real client ID is passed. The placeholder (or null)
-              // means "not configured" — GoogleSignIn then uses the
-              // platform default, which on Android is the OAuth client
-              // registered for this app, and on web fails cleanly.
-              clientId: _realClientId(webClientId),
-            );
+      : _injectedGoogleSignIn = googleSignIn;
 
   static String? _realClientId(String? value) {
     if (value == null) return null;
@@ -53,12 +60,29 @@ class RealGoogleAuth {
 
   bool get isWebClientConfigured => _realClientId(webClientId) != null;
 
+  /// Creates the platform GoogleSignIn object, lazily, on first use.
+  /// Throws if the platform object cannot be created — callers must
+  /// catch that and turn it into a failure message, never a crash.
+  GoogleSignIn _getOrCreateSignIn() {
+    final injected = _injectedGoogleSignIn;
+    if (injected != null) return injected;
+    return _googleSignIn ??= GoogleSignIn(
+      scopes: const <String>['email', 'profile'],
+      // Only a real client ID is passed. The placeholder (or null)
+      // means "not configured" — GoogleSignIn then uses the
+      // platform default, which on Android is the OAuth client
+      // registered for this app, and on web fails cleanly.
+      clientId: _realClientId(webClientId),
+    );
+  }
+
   /// Opens the real Google account picker.
   /// Returns success with the real name + email, or failure/cancelled
   /// with a message safe to show the user. Never logs anyone in.
   Future<GoogleSignInResult> signIn() async {
     try {
-      final account = await _googleSignIn.signIn();
+      final googleSignIn = _getOrCreateSignIn();
+      final account = await googleSignIn.signIn();
       if (account == null) {
         return const GoogleSignInResult.cancelled();
       }
@@ -105,9 +129,13 @@ class RealGoogleAuth {
 
   /// Signs out of Google. Best effort — errors are ignored on purpose:
   /// local log-out must never fail because Google is unreachable.
+  /// Never creates the platform object: if sign-in was never used,
+  /// there is nothing to sign out of.
   Future<void> signOut() async {
+    final googleSignIn = _injectedGoogleSignIn ?? _googleSignIn;
+    if (googleSignIn == null) return;
     try {
-      await _googleSignIn.signOut();
+      await googleSignIn.signOut();
     } catch (_) {
       // Intentionally ignored: local log-out still proceeds.
     }
