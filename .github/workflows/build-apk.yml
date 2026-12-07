@@ -50,6 +50,8 @@ jobs:
       - name: Restore Gradle wrapper jar and launcher icons from Flutter SDK
         run: |
           FLUTTER_ROOT="$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")"
+          mkdir -p android/gradle/wrapper
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "android/app/src/main/res/mipmap-$d"; done
           if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
             cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
           fi
