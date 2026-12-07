@@ -201,8 +201,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
 class ProfileScreen extends StatelessWidget {
   final AppState state;
+  final LessonAudio audio;
   final VoidCallback onExit;
-  const ProfileScreen({super.key, required this.state, required this.onExit});
+  final VoidCallback onVoice;
+  const ProfileScreen({super.key, required this.state, required this.audio, required this.onExit, required this.onVoice});
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: JLAppBar(title: 'Profile', onBack: onExit),
@@ -233,6 +235,8 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             if (!state.isPro) JLPrimaryButton(label: 'Unlock Pro', onPressed: () async { await showProSheet(context, state); }) else const Text('You are Pro. Thank you!', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             const SizedBox(height: 12),
+            JLSecondaryButton(label: 'Voice: ${audio.selectedVoice?.displayName ?? 'Female • American English'} — change voice', onPressed: onVoice),
+            const SizedBox(height: 12),
             JLSecondaryButton(label: 'Switch track (English / French)', onPressed: () { state.chooseTrack(state.track == 'english' ? 'french' : 'english'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Track switched to ${state.track}. Progress is separate per track.'))); }),
             const SizedBox(height: 12),
             JLSecondaryButton(label: 'Log out', onPressed: () { state.logOut(); onExit(); }),
@@ -250,4 +254,91 @@ class _Info extends StatelessWidget {
   const _Info(this.label, this.value);
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(12)), child: Column(children: [Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)), Text(label, style: const TextStyle(color: Colors.grey))]));
+}
+
+/// Profile → Voice: the phone's real installed English voices, each
+/// with a "Hear sample" button so the user picks by listening, not
+/// by a name. The choice is saved and used by the lesson player,
+/// the word speaker and the speak step. Default: Female, American
+/// English (en-US) — picked by rule, never a hard-coded voice name.
+class VoiceSettingsScreen extends StatefulWidget {
+  final LessonAudio audio;
+  final VoidCallback onExit;
+  const VoiceSettingsScreen({super.key, required this.audio, required this.onExit});
+  @override
+  State<VoiceSettingsScreen> createState() => _VoiceSettingsScreenState();
+}
+
+class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
+  LessonAudio get audio => widget.audio;
+  String? previewing;
+
+  @override
+  void initState() {
+    super.initState();
+    audio.addListener(_onAudioChanged);
+    audio.loadVoices();
+  }
+
+  @override
+  void dispose() {
+    audio.removeListener(_onAudioChanged);
+    super.dispose();
+  }
+
+  void _onAudioChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: JLAppBar(title: 'Voice', onBack: widget.onExit),
+        body: SafeArea(
+          child: JLPage(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Choose your lesson voice', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                const Text('Tap "Hear sample" to listen to a voice, then tap the voice to use it in all lessons. Default: Female, American English.', style: TextStyle(fontSize: 16, height: 1.5)),
+                const SizedBox(height: 8),
+                if (audio.audioError != null) Text(audio.audioError!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
+                if (!audio.voicesLoaded) ...[
+                  const SizedBox(height: 16),
+                  const Text('Loading voices from your phone…', style: TextStyle(color: Colors.grey)),
+                ],
+                if (audio.voicesLoaded && audio.englishVoices.isEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text("No English voice was found on this phone. The app will use your phone's default voice. Install an English voice in your phone Settings → Text-to-Speech to choose one here.", style: TextStyle(fontSize: 16, height: 1.5)),
+                ],
+                if (audio.voicesLoaded) ...[
+                  const SizedBox(height: 16),
+                  ...audio.englishVoices.map((v) {
+                    final selected = audio.selectedVoice?.name == v.name && audio.selectedVoice?.locale == v.locale;
+                    final isPreviewing = previewing == v.name && audio.playingLabel == 'sample:${v.name}';
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: Text(v.displayName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                          if (selected) const Text('✓ Using', style: TextStyle(fontWeight: FontWeight.w800)),
+                        ]),
+                        Text(v.name, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          Expanded(child: JLSecondaryButton(label: isPreviewing ? 'Playing sample…' : 'Hear sample', onPressed: () async { setState(() => previewing = v.name); await audio.previewVoice(v); if (mounted) setState(() => previewing = null); })),
+                          const SizedBox(width: 8),
+                          Expanded(child: JLPrimaryButton(label: selected ? 'Using this voice' : 'Use this voice', onPressed: selected ? null : () async { await audio.selectVoice(v); if (!context.mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Voice set to ${v.displayName}.'))); })),
+                        ]),
+                      ])),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                  JLSecondaryButton(label: 'Back to default (Female, American English)', onPressed: () async { await audio.useDefaultVoice(); if (!context.mounted) return; ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Voice set back to the default.'))); }),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      );
 }

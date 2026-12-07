@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/app_state.dart';
@@ -9,7 +10,7 @@ import '../widgets/illustrations.dart';
 /// If Pro is bought mid-teaser, the same lesson continues from word 4.
 class LessonPlayerScreen extends StatefulWidget {
   final AppState state;
-  final AudioPreview audio;
+  final LessonAudio audio;
   final VoidCallback onExit;
   const LessonPlayerScreen({super.key, required this.state, required this.audio, required this.onExit});
   @override
@@ -44,6 +45,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void dispose() {
     s.removeListener(_onStateChanged);
+    unawaited(widget.audio.stop());
     super.dispose();
   }
 
@@ -121,22 +123,23 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Listen to the dialogue', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
       const Text('First slow, then normal. Tap a line to hear it.', style: TextStyle(color: Colors.grey)),
+      if (audio.audioError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(audio.audioError!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w700))),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: JLPrimaryButton(label: audio.slow ? 'Speed: Slow (0.8x) — tap to change' : 'Speed: Normal (1.0x) — tap to change', onPressed: audio.toggleSpeed)),
+        Expanded(child: JLPrimaryButton(label: audio.slow ? 'Speed: Slow (0.5x) — tap to change' : 'Speed: Normal (1.0x) — tap to change', onPressed: audio.toggleSpeed)),
       ]),
       const SizedBox(height: 8),
-      JLSecondaryButton(label: audio.playingLabel == 'dialogue' ? 'Playing dialogue… (audio preview)' : 'Play full dialogue (audio preview)', onPressed: () => audio.play('dialogue')),
+      JLSecondaryButton(label: audio.playingLabel == 'dialogue' ? 'Stop dialogue' : 'Play full dialogue', onPressed: () => audio.playDialogue(l.dialogue.map((d) => d.en).toList())),
       const SizedBox(height: 16),
       ...l.dialogue.map((d) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [CircleAvatar(backgroundColor: const Color(0xFF111111), child: Text(d.speaker[0], style: const TextStyle(color: Colors.white))), const SizedBox(width: 8), Expanded(child: Text('${d.speaker} • ${d.role}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))), IconButton(icon: const Icon(Icons.play_arrow), onPressed: () => audio.play(d.en))]),
+              Row(children: [CircleAvatar(backgroundColor: const Color(0xFF111111), child: Text(d.speaker[0], style: const TextStyle(color: Colors.white))), const SizedBox(width: 8), Expanded(child: Text('${d.speaker} • ${d.role}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))), IconButton(icon: Icon(audio.playingLabel == d.en ? Icons.stop : Icons.play_arrow), onPressed: () => audio.play(d.en))]),
               const SizedBox(height: 6),
               Text(d.en, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               Text(d.fr, style: const TextStyle(fontSize: 15)),
               Text(d.mg, style: const TextStyle(fontSize: 15, color: Colors.grey)),
-              if (audio.playingLabel == d.en) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Playing… (audio preview — real MP3 in v0.2)', style: TextStyle(fontSize: 12, color: Colors.grey))),
+              if (audio.playingLabel == d.en) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Playing…', style: TextStyle(fontSize: 12, color: Colors.grey))),
             ])),
           )),
       const SizedBox(height: 8),
@@ -171,7 +174,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         Text(w.exampleFr),
         Text(w.exampleMg, style: const TextStyle(color: Colors.grey)),
         const SizedBox(height: 12),
-        JLSecondaryButton(label: widget.audio.playingLabel == w.word ? 'Playing… (audio preview)' : 'Hear this word', onPressed: () => widget.audio.play(w.word)),
+        JLSecondaryButton(label: widget.audio.playingLabel == w.word ? 'Playing…' : 'Hear this word', onPressed: () => widget.audio.playWord(w.word, w.exampleEn)),
       ])),
       const SizedBox(height: 16),
       JLPrimaryButton(
@@ -262,7 +265,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(e.value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-                IconButton(icon: const Icon(Icons.play_arrow), onPressed: () => widget.audio.play(e.value)),
+                IconButton(icon: Icon(widget.audio.playingLabel == e.value ? Icons.stop : Icons.play_arrow), onPressed: () => widget.audio.play(e.value)),
               ]),
               const SizedBox(height: 8),
               // Tim Gabe — design theater: the recorder never returns

@@ -6,6 +6,7 @@ import '../models/lesson.dart';
 import 'google_auth.dart';
 
 export 'google_auth.dart' show GoogleSignInResult, RealGoogleAuth;
+export 'voice.dart' show LessonAudio, VoiceInfo;
 
 /// App state — local in this version, real Google Sign-In included.
 /// v0.2 replaces the local account store with Supabase Auth + Edge
@@ -161,29 +162,6 @@ class AppState extends ChangeNotifier {
     dailyQuizTotal = total;
     xp += score * 2;
     streak = streak == 0 ? 1 : streak;
-    notifyListeners();
-  }
-}
-
-/// Simulated audio in v0.1: real MP3 files (27 for A1-01) are a v0.2 item.
-/// This keeps the Listen/Speak UI fully testable now, with an honest
-/// "Audio preview" label — it never claims to play a real recording.
-class AudioPreview extends ChangeNotifier {
-  String? playingLabel;
-  bool slow = true;
-
-  Future<void> play(String label) async {
-    playingLabel = label;
-    notifyListeners();
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (playingLabel == label) {
-      playingLabel = null;
-      notifyListeners();
-    }
-  }
-
-  void toggleSpeed() {
-    slow = !slow;
     notifyListeners();
   }
 }

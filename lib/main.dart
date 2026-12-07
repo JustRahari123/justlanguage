@@ -51,7 +51,7 @@ class JustLanguageApp extends StatefulWidget {
 
 class _JustLanguageAppState extends State<JustLanguageApp> {
   final AppState state = AppState();
-  final AudioPreview audio = AudioPreview();
+  final LessonAudio audio = LessonAudio();
 
   @override
   void initState() {
@@ -95,7 +95,7 @@ class _JustLanguageAppState extends State<JustLanguageApp> {
 /// -> Track -> Home -> Lesson / Daily Quiz / Review / Profile.
 class _Root extends StatefulWidget {
   final AppState state;
-  final AudioPreview audio;
+  final LessonAudio audio;
   const _Root({required this.state, required this.audio});
   @override
   State<_Root> createState() => _RootState();
@@ -138,7 +138,10 @@ class _RootState extends State<_Root> {
       return ReviewScreen(state: s, onExit: () => go('home'));
     }
     if (route == 'profile') {
-      return ProfileScreen(state: s, onExit: () => go('home'));
+      return ProfileScreen(state: s, audio: widget.audio, onExit: () => go('home'), onVoice: () => go('voice'));
+    }
+    if (route == 'voice') {
+      return VoiceSettingsScreen(audio: widget.audio, onExit: () => go('profile'));
     }
     return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'));
   }

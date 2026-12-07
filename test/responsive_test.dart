@@ -123,7 +123,7 @@ void main() {
         // Lesson player: listen step.
         await tester.pumpWidget(MaterialApp(
             home: LessonPlayerScreen(
-                state: state, audio: AudioPreview(), onExit: () {})));
+                state: state, audio: LessonAudio(), onExit: () {})));
         await tester.pumpAndSettle();
         expectNoOverflow(tester);
 
@@ -182,7 +182,7 @@ void main() {
         // grammar, speak, quiz, result.
         await tester.pumpWidget(MaterialApp(
             home: LessonPlayerScreen(
-                state: state, audio: AudioPreview(), onExit: () {})));
+                state: state, audio: LessonAudio(), onExit: () {})));
         await tester.pumpAndSettle();
         await tapText(tester, 'Continue to words');
         await tapText(tester, 'Next word');
@@ -251,7 +251,7 @@ void main() {
 
         // Profile.
         await tester.pumpWidget(
-            MaterialApp(home: ProfileScreen(state: state, onExit: () {})));
+            MaterialApp(home: ProfileScreen(state: state, audio: LessonAudio(), onExit: () {}, onVoice: () {})));
         await tester.pumpAndSettle();
         expectNoOverflow(tester);
 
@@ -279,7 +279,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(
         home: LessonPlayerScreen(
-            state: state, audio: AudioPreview(), onExit: () {})));
+            state: state, audio: LessonAudio(), onExit: () {})));
     await tester.pumpAndSettle();
     expectNoOverflow(tester);
 

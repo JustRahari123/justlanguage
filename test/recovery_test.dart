@@ -37,7 +37,7 @@ Future<void> tapText(WidgetTester tester, String label) async {
 Future<void> goToSpeak(WidgetTester tester, AppState state) async {
   await tester.pumpWidget(MaterialApp(
       home: LessonPlayerScreen(
-          state: state, audio: AudioPreview(), onExit: () {})));
+          state: state, audio: LessonAudio(), onExit: () {})));
   await tester.pumpAndSettle();
   await tapText(tester, 'Continue to words');
   await tapText(tester, 'Next word');
@@ -72,7 +72,7 @@ void main() {
       final state = AppState(); // lesson never loaded -> null
       await tester.pumpWidget(MaterialApp(
           home: LessonPlayerScreen(
-              state: state, audio: AudioPreview(), onExit: () {})));
+              state: state, audio: LessonAudio(), onExit: () {})));
       await tester.pumpAndSettle();
       expect(find.text('This lesson is being checked.'), findsOneWidget);
       expect(find.textContaining('nothing was lost'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
       final state = await loadState();
       await tester.pumpWidget(MaterialApp(
           home: LessonPlayerScreen(
-              state: state, audio: AudioPreview(), onExit: () {})));
+              state: state, audio: LessonAudio(), onExit: () {})));
       await tester.pumpAndSettle();
       await tapText(tester, 'Continue to words');
       await tapText(tester, 'Next word');
@@ -263,7 +263,7 @@ void main() {
       expect(find.textContaining('tomorrow at 00:00'), findsOneWidget);
 
       await tester.pumpWidget(MaterialApp(
-          home: ProfileScreen(state: state, onExit: () {})));
+          home: ProfileScreen(state: state, audio: LessonAudio(), onExit: () {}, onVoice: () {})));
       await tester.pumpAndSettle();
       expect(find.text('FREE'), findsOneWidget);
       expect(find.text('Teaser 3 of 8 words'), findsOneWidget);
