@@ -223,7 +223,7 @@ class ProfileScreen extends StatelessWidget {
             // Player, Pro Gate and the paywall.
             JLLimitBadge(isPro: state.isPro, wordsDone: state.isPro ? 8 : 3),
             const SizedBox(height: 12),
-            JLCard(child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Free — forever', style: TextStyle(fontWeight: FontWeight.w800)),
               Text('• Daily Quiz (5 questions)\n• Short teaser lesson (dialogue + 3 words)'),
               SizedBox(height: 12),
