@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/app_state.dart';
 import '../widgets/illustrations.dart';
-import 'lesson_player.dart';
 
 class DailyQuizScreen extends StatefulWidget {
   final AppState state;
@@ -146,14 +145,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final lesson = widget.state.lesson;
-    final words = lesson == null ? [] : (widget.state.isPro ? lesson.words : lesson.freeWords);
+    final words = lesson == null ? [] : lesson.words;
     return Scaffold(
       appBar: JLAppBar(title: 'Review', onBack: widget.onExit),
       body: SafeArea(
         child: JLPage(
           child: JLScrollColumn(
             children: [
-              Text(widget.state.isPro ? 'Review all words from your lessons.' : 'Free review: only words from the teaser. Pro reviews all words.', style: const TextStyle(fontSize: 16, height: 1.5)),
+              const Text('Review all words from your lessons.', style: TextStyle(fontSize: 16, height: 1.5)),
               const SizedBox(height: 16),
               if (words.isEmpty) ...[
                 const Center(child: JLBookOpen(size: 72)),
@@ -204,7 +203,8 @@ class ProfileScreen extends StatelessWidget {
   final LessonAudio audio;
   final VoidCallback onExit;
   final VoidCallback onVoice;
-  const ProfileScreen({super.key, required this.state, required this.audio, required this.onExit, required this.onVoice});
+  final VoidCallback? onExam;
+  const ProfileScreen({super.key, required this.state, required this.audio, required this.onExit, required this.onVoice, this.onExam});
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: JLAppBar(title: 'Profile', onBack: onExit),
@@ -215,33 +215,30 @@ class ProfileScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(state.userName ?? 'Learner', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
             Text(state.userEmail ?? ''),
-            Text('Learning ${state.track == 'english' ? 'English' : 'French'} • Level ${state.level} • ${state.isPro ? 'Pro' : 'Free'}'),
+            Text('Learning English • Level ${state.level} • All lessons free'),
             const SizedBox(height: 16),
             Row(children: [Expanded(child: _Info('Streak', '${state.streak} days')), const SizedBox(width: 12), Expanded(child: _Info('XP', '${state.xp}')), const SizedBox(width: 12), Expanded(child: _Info('Words', '${state.knownWords.length}'))]),
             const SizedBox(height: 20),
-            const Text('Free vs Pro', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+            const Text('Lessons & Exam', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            // Tim Gabe — cohesion: the SAME limit badge as Home, Lesson
-            // Player, Pro Gate and the paywall.
-            JLLimitBadge(isPro: state.isPro, wordsDone: state.isPro ? 8 : 3),
-            const SizedBox(height: 12),
             const JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Free — forever', style: TextStyle(fontWeight: FontWeight.w800)),
-              Text('• Daily Quiz (5 questions)\n• Short teaser lesson (dialogue + 3 words)'),
+              Text('All lessons free', style: TextStyle(fontWeight: FontWeight.w800)),
+              Text('• Daily Quiz (5 questions)\n• Full lesson (12 exercises) every day'),
               SizedBox(height: 12),
-              Text('Pro — full lessons', style: TextStyle(fontWeight: FontWeight.w800)),
-              Text('• Full lesson, all 5 steps\n• Unlimited lessons per day\n• Speaking practice, offline download'),
+              Text('Exam — Duolingo English Test', style: TextStyle(fontWeight: FontWeight.w800)),
+              Text('• Free mock practice test\n• Book the real test: Single \$70 or 2 tests \$118\n• Pay with Mobile Money, get a voucher code'),
             ])),
             const SizedBox(height: 16),
-            if (!state.isPro) JLPrimaryButton(label: 'Unlock Pro', onPressed: () async { await showProSheet(context, state); }) else const Text('You are Pro. Thank you!', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            JLPrimaryButton(label: 'Exam — practice & book the real test', onPressed: onExam ?? () {}),
             const SizedBox(height: 12),
             JLSecondaryButton(label: 'Voice: ${audio.selectedVoice?.displayName ?? 'Female • American English'} — change voice', onPressed: onVoice),
             const SizedBox(height: 12),
-            JLSecondaryButton(label: 'Switch track (English / French)', onPressed: () { state.chooseTrack(state.track == 'english' ? 'french' : 'english'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Track switched to ${state.track}. Progress is separate per track.'))); }),
+            JLSecondaryButton(label: 'Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'} — tap to switch', onPressed: () { state.chooseTranslationLang(state.translationLang == 'malagasy' ? 'french' : 'malagasy'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'}.'))); }),
+            const SizedBox(height: 12),
             const SizedBox(height: 12),
             JLSecondaryButton(label: 'Log out', onPressed: () { state.logOut(); onExit(); }),
             const SizedBox(height: 16),
-            const Center(child: Text('JustLanguage v0.1 • No live payments yet.\nPro payment in v0.1 is a mock — no money is taken.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 13))),
+            const Center(child: Text('JustLanguage v0.1 • No live payments yet.\nExam booking payment in v0.1 is a mock — no money is taken.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 13))),
           ]),
           ),
         ),
