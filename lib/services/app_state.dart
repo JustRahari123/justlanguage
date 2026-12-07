@@ -1,12 +1,23 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/lesson.dart';
+import 'google_auth.dart';
 
-/// App state for v0.1 — local / mock only.
-/// v0.2 replaces this with Supabase Auth + Edge Functions (server-side gate,
-/// Antananarivo time). No live keys in v0.1.
+export 'google_auth.dart' show GoogleSignInResult, RealGoogleAuth;
+
+/// App state — local in this version, real Google Sign-In included.
+/// v0.2 replaces the local account store with Supabase Auth + Edge
+/// Functions (server-side gate, Antananarivo time). No live keys here.
 class AppState extends ChangeNotifier {
+  /// Real Google Sign-In (google_sign_in package). Injectable for tests:
+  /// tests use the default instance, which fails cleanly without a
+  /// platform plugin instead of ever faking a Google account.
+  final RealGoogleAuth googleAuth;
+
+  AppState({RealGoogleAuth? googleAuth})
+      : googleAuth = googleAuth ?? RealGoogleAuth();
   String? userName;
   String? userEmail;
   bool get isLoggedIn => userEmail != null;
@@ -66,10 +77,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void signInWithGoogleMock() {
-    userName = 'JustLanguage Learner';
-    userEmail = 'learner@justlanguage.app';
-    notifyListeners();
+  /// Real Google Sign-In: opens the Google account picker and signs in
+  /// with the real Google account the user chooses. Returns success
+  /// only when Google returns a real account. A cancelled or failed
+  /// sign-in returns a failure message and logs nobody in — there is
+  /// no mock Google user any more.
+  Future<GoogleSignInResult> signInWithGoogle() async {
+    final result = await googleAuth.signIn();
+    if (result.success) {
+      userName = result.name;
+      userEmail = result.email;
+      notifyListeners();
+    }
+    return result;
   }
 
   void logOut() {
@@ -77,6 +97,8 @@ class AppState extends ChangeNotifier {
     userEmail = null;
     placementDone = false;
     isPro = false;
+    // Also sign out of Google (best effort, never blocks local log-out).
+    unawaited(googleAuth.signOut());
     notifyListeners();
   }
 
