@@ -3,7 +3,7 @@
 **Status:** MVP v0.1 — working Flutter code + web preview. **NOT published to Play Store. $0 spent. No live Papi keys. No live Supabase keys.**
 
 ## What v0.1 does
-- Auth always first: Sign Up / Login (name, email, password) + Continue with Google (mock in v0.1, real Supabase Google in v0.2). No skip button.
+- Auth always first: Sign Up / Login (name, email, password) + Continue with Google (real Google Sign-In — see "Google Auth" below). No skip button.
 - Onboarding (3 slides), Placement Test (10 questions), Choose Track (English / French).
 - Home / Today's Lesson: one big button — Start free teaser.
 - Lesson Player for A1-01 "Ordering Coffee at a Cafe" (English track, French + Malagasy translations):
@@ -33,14 +33,52 @@ flutter run            # on a phone / emulator
 flutter build apk --debug   # debug APK for testing on a real phone
 flutter build appbundle --release  # only for Play Store, after owner approval
 ```
-Flutter was **not** available in the build environment, so `flutter analyze` / `flutter build apk` could **not** be run here. The code uses only the Flutter SDK (no third-party packages) to minimise compile risk. Run the commands above on a machine with Flutter 3.22+ to verify.
+Verified in the cloud with Flutter 3.22.0 / Dart 3.4.0:
+`flutter analyze` 0 errors, `flutter test` 29/29 pass,
+`flutter build web --release` succeeds. The debug APK is built by
+GitHub Actions (see `.github/workflows/build-apk.yml`) because the
+cloud VM blocks Java networking for Gradle.
+
+## Google Auth
+
+**Real, not a mock.** "Continue with Google" uses the `google_sign_in`
+package (`^6.2.0`, resolved 6.2.2) — see `lib/services/google_auth.dart`
+and `AppState.signInWithGoogle()` in `lib/services/app_state.dart`.
+It opens the real Google account picker on the device and signs in with
+the real Google account the user chooses (name + email, `email` and
+`profile` scopes). While it waits the button says "Signing in with
+Google…". If the user cancels, or Google fails, it shows a clear message
+and logs nobody in — there is no mock Google user any more. Log out also
+signs out of Google. Email + password still works as before.
+
+**What still needs setup before Google sign-in works on a real phone**
+(setup, not code — nothing here is invented, and no Google Cloud project
+was created):
+- **Android:** in a Google Cloud project, add an OAuth client for this
+  app (package `com.justlanguage.app`) with the app's SHA-1 fingerprint
+  (debug SHA-1 for testing, release SHA-1 for the Play Store build).
+  Without it Google returns a sign-in failure and the app shows the
+  error — it does not crash, and email + password still works.
+- **Web:** a Web OAuth client ID is needed. Put the real value in
+  `web/index.html` (`google-signin-client_id` meta tag) or pass it as
+  `RealGoogleAuth(webClientId: '...apps.googleusercontent.com')`. The
+  file currently holds only the placeholder
+  `REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com`, which is
+  treated as "not configured" and never sent to Google. Until a real
+  client ID is set, web Google sign-in shows an error and email +
+  password still works.
+- **Not tested on a real phone yet.** The code, tests and web build are
+  verified in the cloud; a real-phone Google sign-in still needs the
+  OAuth setup above plus one test tap on a phone with a Google account.
+- Google sign-in is **not yet linked to Supabase Auth** — accounts are
+  still local in this version. Linking Google to Supabase is a v0.2 item.
 
 ## How to test the web preview (no Flutter needed)
 Open the JustLanguage web preview artifact (built from the same lesson JSON and the same flows). Tap through:
-Auth (sign up with any name/email/password, or Continue with Google mock) → Onboarding → Placement → Choose English → Home → Start free teaser → Listen → Words 1–3 → Pro Gate → Unlock Pro (mock Papi) → continue from word 4 → Grammar → Speak → Quiz → Home → Daily Quiz → Review → Profile.
+Auth (sign up with any name/email/password, or Continue with Google — on web it shows the "not available" error until a real Web client ID is set; email + password works) → Onboarding → Placement → Choose English → Home → Start free teaser → Listen → Words 1–3 → Pro Gate → Unlock Pro (mock Papi) → continue from word 4 → Grammar → Speak → Quiz → Home → Daily Quiz → Review → Profile.
 
 ## Still missing for v0.2
-- Real Supabase: Auth, Postgres, Storage, Edge Functions (freemium gate server-side, Antananarivo time).
+- Real Supabase: Auth (including linking Google sign-in to Supabase), Postgres, Storage, Edge Functions (freemium gate server-side, Antananarivo time).
 - Real Papi: test mode first, then live only after owner approval + a real small test payment. No live keys in v0.1.
 - Real audio: 27 MP3 files for A1-01 (dialogue slow/normal, 9 lines, 8 words, 8 example sentences). In v0.1 audio is simulated with a visible playing state; the text, translations and order are real.
 - Lessons A1-02 to A1-60, A2, B1, Daily Forever system.
