@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:justlanguage/screens/exam.dart';
 import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
 import 'package:justlanguage/screens/quiz_review_profile.dart';
@@ -33,36 +34,48 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-/// Drives a Pro lesson to the Speak step (same flow as the user takes).
+/// Answers one Duolingo option exercise correctly: tap the option,
+/// Check, Continue.
+Future<void> answerOption(WidgetTester tester, String correct) async {
+  await tapText(tester, correct);
+  await tapText(tester, 'Check');
+  await tapText(tester, 'Continue');
+}
+
+/// Drives a Pro lesson to the Speak exercise (11 of 12), same flow
+/// as the user takes: free teaser 1-4, Pro gate, buy Pro, 5-10.
 Future<void> goToSpeak(WidgetTester tester, AppState state) async {
   await tester.pumpWidget(MaterialApp(
       home: LessonPlayerScreen(
           state: state, audio: LessonAudio(), onExit: () {})));
   await tester.pumpAndSettle();
-  await tapText(tester, 'Continue to words');
-  await tapText(tester, 'Next word');
-  await tapText(tester, 'Next word');
-  await tapText(tester, 'Finish free teaser');
-  await tapText(tester, 'Unlock Pro');
-  // The Pay button sits below the fold in the scrollable Pro sheet:
-  // scroll it into view first, or the tap misses and Pro never unlocks.
-  await tester.ensureVisible(find.textContaining('Pay with MVola'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('Pay with MVola'));
-  // Mock payment waits 1s ("Contacting MVola..."): pump through it,
-  // or the delayed unlock never fires (pumpAndSettle alone won't).
-  await tester.pump(const Duration(seconds: 1));
-  await tester.pumpAndSettle();
-  await tapText(tester, 'Continue from word 4');
-  // From word 4: 4x "Next word" (4->5, 5->6, 6->7, 7->8); word 8's
-  // button is "Finish words", so a 5th "Next word" would find nothing.
-  for (var i = 0; i < 4; i++) {
-    await tapText(tester, 'Next word');
+  await answerOption(tester, 'Bonjour ! Bienvenue dans notre café. Que désirez-vous ?');
+  await answerOption(tester, "Je voudrais un café, s'il vous plaît.");
+  for (final pair in [('coffee', 'café'), ('please', "s'il vous plaît"), ('would like', 'voudrais'), ('hello', 'Bonjour')]) {
+    await tapText(tester, pair.$1);
+    await tapText(tester, pair.$2);
   }
-  await tapText(tester, 'Finish words');
-  await tapText(tester, 'Continue to grammar');
-  await tapText(tester, 'Continue to speaking');
-  expect(find.text('Speak — listen and repeat'), findsOneWidget);
+  await tapText(tester, 'Check');
+  await tapText(tester, 'Continue');
+  await tapText(tester, 'coffee');
+  await tapText(tester, 'Check');
+  await tapText(tester, 'Continue');
+  await answerOption(tester, 'I would like a coffee, please.');
+  await answerOption(tester, 'Yes, a little sugar, please. No milk, thank you.');
+  await answerOption(tester, 'I would like a coffee, please.');
+  for (final pair in [('sugar', 'sucre'), ('milk', 'lait'), ('how much', 'combien')]) {
+    await tapText(tester, pair.$1);
+    await tapText(tester, pair.$2);
+  }
+  await tester.tap(find.text('menu').first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('menu').last);
+  await tester.pumpAndSettle();
+  await tapText(tester, 'Check');
+  await tapText(tester, 'Continue');
+  await answerOption(tester, 'is');
+  await answerOption(tester, 'Merci beaucoup.');
+  expect(find.textContaining('Speak — listen and repeat'), findsOneWidget);
 }
 
 void main() {
@@ -83,7 +96,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
-      expect(find.text('Listen to the dialogue'), findsOneWidget);
+      expect(find.text('Listen and choose the correct meaning.'), findsOneWidget);
     });
 
     testWidgets('home shows the same recovery card', (tester) async {
@@ -184,34 +197,41 @@ void main() {
     });
   });
 
-  group('service recovery: failed payment', () {
-    testWidgets('paywall explains the fix without leaving the sheet',
+  group('service recovery: exam prep payment', () {
+    testWidgets('mock Papi payment unlocks Exam Prep; cancelling leaves it locked',
         (tester) async {
       final state = await loadState();
       await tester.pumpWidget(MaterialApp(
-          home: LessonPlayerScreen(
-              state: state, audio: LessonAudio(), onExit: () {})));
+          home: ExamScreen(state: state, audio: LessonAudio(), onExit: () {})));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Continue to words');
-      await tapText(tester, 'Next word');
-      await tapText(tester, 'Next word');
-      await tapText(tester, 'Finish free teaser');
-      await tapText(tester, 'Unlock Pro');
-      expect(find.text("Payment didn't work?"), findsOneWidget);
+      expect(find.text('My bookings'), findsOneWidget);
+      expect(find.textContaining('Buy Exam Prep'), findsOneWidget);
+      expect(state.examPrepUnlocked, isFalse);
 
-      await tapText(tester, "Payment didn't work?");
-      expect(find.text('Payment help'), findsOneWidget);
-      expect(find.textContaining('Check your MVola balance'), findsOneWidget);
-      expect(find.textContaining('nothing is lost'), findsOneWidget);
-      expect(find.textContaining('keep your mobile-money receipt'),
-          findsOneWidget);
-      // The fix is in the same screen: Try again collapses back to Pay.
-      await tapText(tester, 'Try again');
-      expect(find.text('Payment help'), findsNothing);
+      // Cancel: stays locked, with a clear message and a retry.
+      await tester.ensureVisible(find.textContaining('Buy Exam Prep'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Buy Exam Prep'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(state.examPrepUnlocked, isFalse);
+      expect(find.textContaining('still locked'), findsWidgets);
+
+      // Pay (mock): unlocks only now.
+      await tester.ensureVisible(find.textContaining('Buy Exam Prep'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Buy Exam Prep'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Pay with MVola'), findsOneWidget);
-
-      await tapText(tester, 'Not now');
-      expect(find.text('You finished the free teaser.'), findsOneWidget);
+      await tester.ensureVisible(find.textContaining('Pay with MVola'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Pay with MVola'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(state.examPrepUnlocked, isTrue);
+      expect(find.text('Exam Prep unlocked! ✓'), findsOneWidget);
+      expect(find.text('Vocabulary for the Test'), findsOneWidget);
     });
   });
 
@@ -246,8 +266,8 @@ void main() {
     });
   });
 
-  group('cohesion: one limit pattern everywhere', () {
-    testWidgets('home, lesson, pro gate, profile share one badge',
+  group('cohesion: free lessons everywhere', () {
+    testWidgets('home and profile both say all lessons are free',
         (tester) async {
       final state = await loadState();
       await tester.pumpWidget(MaterialApp(
@@ -258,29 +278,15 @@ void main() {
               onReview: () {},
               onProfile: () {})));
       await tester.pumpAndSettle();
-      expect(find.text('FREE'), findsOneWidget);
-      expect(find.text('Teaser 3 of 8 words'), findsOneWidget);
-      expect(find.textContaining('tomorrow at 00:00'), findsOneWidget);
+      expect(find.text('All lessons free • 12 exercises each'), findsOneWidget);
+      expect(find.text('Exam — Duolingo English Test'), findsOneWidget);
 
       await tester.pumpWidget(MaterialApp(
           home: ProfileScreen(state: state, audio: LessonAudio(), onExit: () {}, onVoice: () {})));
       await tester.pumpAndSettle();
-      expect(find.text('FREE'), findsOneWidget);
-      expect(find.text('Teaser 3 of 8 words'), findsOneWidget);
-      expect(find.textContaining('tomorrow at 00:00'), findsOneWidget);
-
-      // Pro state: same badge, Pro wording, everywhere.
-      state.unlockProMock('MVola');
-      await tester.pumpWidget(MaterialApp(
-          home: HomeScreen(
-              state: state,
-              onLesson: () {},
-              onQuiz: () {},
-              onReview: () {},
-              onProfile: () {})));
-      await tester.pumpAndSettle();
-      expect(find.text('PRO'), findsOneWidget);
-      expect(find.text('Full lesson • All 8 words'), findsOneWidget);
+      expect(find.text('All lessons free'), findsOneWidget);
+      expect(find.text('Exam — Duolingo English Test'), findsOneWidget);
+      expect(find.text('Unlock Pro'), findsNothing);
     });
   });
 }
