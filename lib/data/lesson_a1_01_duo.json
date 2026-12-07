@@ -1,0 +1,285 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Hello! Welcome to our cafe. What would you like?",
+      "audio_text_mg": "Salama! Tongasoa eto amin'ny kafe-nay. Inona no tianao?",
+      "correct_index": 0,
+      "explanation": "Tom welcomes Anna: \"Hello! Welcome to our cafe. What would you like?\"",
+      "explanation_mg": "Tom dia mandray an'i Anna: \"Salama! Tongasoa eto amin'ny kafe-nay. Inona no tianao?\"",
+      "id": "ex01",
+      "options": [
+        "Bonjour ! Bienvenue dans notre café. Que désirez-vous ?",
+        "Bonjour ! Je voudrais un café, s'il vous plaît.",
+        "Merci beaucoup. Combien ça coûte ?",
+        "Voici votre café. Bonne dégustation !"
+      ],
+      "options_mg": [
+        "Salama! Tongasoa eto amin'ny kafe-nay. Inona no tianao?",
+        "Salama! Mba tiako kafe iray, azafady.",
+        "Misaotra betsaka. Ohatrinona izany?",
+        "Ity ny kafe-nao. Mirary fafinaretana!"
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"I would like\" = Je voudrais. It is the polite way to order.",
+      "explanation_mg": "\"I would like\" = Mba tiako. Fomba mahalala fomba hilazana baiko.",
+      "id": "ex02",
+      "options": [
+        "Je voudrais un café, s'il vous plaît.",
+        "Je voudrais un thé, s'il vous plaît.",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi un café."
+      ],
+      "options_mg": [
+        "Mba tiako kafe iray, azafady.",
+        "Mba tiako dite iray, azafady.",
+        "Te handeha aho, azafady.",
+        "Omeo kafe aho."
+      ],
+      "prompt": "I would like a coffee, please.",
+      "prompt_mg": "Mba tiako kafe iray, azafady.",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "coffee = café, please = s'il vous plaît, would like = voudrais, hello = bonjour.",
+      "explanation_mg": "coffee = kafe, please = azafady, would like = mba tiako, hello = salama.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "coffee",
+          "fr": "café",
+          "mg": "kafe"
+        },
+        {
+          "en": "please",
+          "fr": "s'il vous plaît",
+          "mg": "azafady"
+        },
+        {
+          "en": "would like",
+          "fr": "voudrais",
+          "mg": "mba tiako"
+        },
+        {
+          "en": "hello",
+          "fr": "Bonjour",
+          "mg": "salama"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Anna orders a coffee: \"I would like a coffee, please.\"",
+      "explanation_mg": "Anna dia mandidy kafe: \"Mba tiako kafe iray, azafady.\"",
+      "id": "ex04",
+      "options": [
+        "coffee",
+        "tea",
+        "milk"
+      ],
+      "options_mg": [
+        "kafe",
+        "dite",
+        "ronono"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "I would like a ___, please.",
+      "sentence_mg": "Mba tiako ___ , azafady.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Je voudrais un café, s'il vous plaît.\" = \"I would like a coffee, please.\"",
+      "explanation_mg": "\"Je voudrais un café, s'il vous plaît.\" = \"Mba tiako kafe iray, azafady.\"",
+      "id": "ex05",
+      "options": [
+        "I would like a coffee, please.",
+        "I want to leave, please.",
+        "I would like a tea, please.",
+        "Give me a coffee."
+      ],
+      "options_mg": [
+        "Mba tiako kafe iray, azafady.",
+        "Te handeha aho, azafady.",
+        "Mba tiako dite iray, azafady.",
+        "Omeo kafe aho."
+      ],
+      "prompt": "Je voudrais un café, s'il vous plaît.",
+      "prompt_mg": "Mba tiako kafe iray, azafady.",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Yes, a little sugar, please. No milk, thank you.",
+      "audio_text_mg": "Eny, siramamy kely, azafady. Tsy mila ronono, misaotra.",
+      "correct_index": 0,
+      "explanation": "Anna says: \"Yes, a little sugar, please. No milk, thank you.\"",
+      "explanation_mg": "Anna dia miteny: \"Eny, siramamy kely, azafady. Tsy mila ronono, misaotra.\"",
+      "id": "ex06",
+      "options": [
+        "Yes, a little sugar, please. No milk, thank you.",
+        "Yes, a lot of milk, please.",
+        "No sugar, thank you.",
+        "I want tea, please."
+      ],
+      "options_mg": [
+        "Eny, siramamy kely, azafady. Tsy mila ronono, misaotra.",
+        "Eny, ronono be, azafady.",
+        "Tsy misy siramamy, misaotra.",
+        "Te dite aho, azafady."
+      ],
+      "prompt": "Listen. What does Anna say?",
+      "prompt_mg": "Henoy. Inona no lazain'i Anna?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Use \"a\" before a noun: \"I would like a coffee, please.\"",
+      "explanation_mg": "Ampiasao ny \"a\" alohan'ny anarana: \"Mba tiako kafe iray, azafady.\"",
+      "id": "ex07",
+      "options": [
+        "I would like a coffee, please.",
+        "I would like coffee, please.",
+        "I like would a coffee."
+      ],
+      "options_mg": [
+        "Mba tiako kafe iray, azafady.",
+        "Mba tiako kafe, azafady.",
+        "Tiako kafe mba iray."
+      ],
+      "prompt": "Grammar: I would like + a/an + noun. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: I would like + a/an + anarana. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "sugar = sucre, milk = lait, menu = menu, how much = combien.",
+      "explanation_mg": "sugar = siramamy, milk = ronono, menu = menu, how much = ohatrinona.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "sugar",
+          "fr": "sucre",
+          "mg": "siramamy"
+        },
+        {
+          "en": "milk",
+          "fr": "lait",
+          "mg": "ronono"
+        },
+        {
+          "en": "menu",
+          "fr": "menu",
+          "mg": "menu"
+        },
+        {
+          "en": "how much",
+          "fr": "combien",
+          "mg": "ohatrinona"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"How much is it?\" asks the price. Use \"is\" with \"it\".",
+      "explanation_mg": "\"Ohatrinona izany?\" dia manontany ny vidiny. Ampiasao ny \"is\" miaraka amin'ny \"it\".",
+      "id": "ex09",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "options_mg": [
+        "is",
+        "are",
+        "am"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Thank you very much. How much ___ it?",
+      "sentence_mg": "Misaotra betsaka. Ohatrinona ___ izany?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Hello! I would like a coffee, please.",
+      "audio_text_mg": "Salama! Mba tiako kafe iray, azafady.",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Mba tiako kafe iray.",
+      "correct_order": [
+        "I",
+        "would",
+        "like",
+        "a",
+        "coffee"
+      ],
+      "explanation": "Correct order: \"I would like a coffee.\"",
+      "explanation_mg": "Filaharana marina: \"Mba tiako kafe iray.\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "coffee",
+        "a",
+        "like",
+        "would",
+        "I"
+      ],
+      "words_mg": [
+        "kafe",
+        "iray",
+        "tiako",
+        "mba",
+        "Izaho"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now order a drink politely.",
+  "lesson_id": "en-a1-05-01",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 5,
+  "title": "Ordering Coffee at a Cafe",
+  "xp_per_exercise": 2
+}
