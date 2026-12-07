@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'services/app_state.dart';
 import 'screens/splash_auth.dart';
 import 'screens/home.dart';
+import 'screens/exam.dart';
 import 'screens/lesson_player.dart';
 import 'screens/quiz_review_profile.dart';
 export 'widgets/premium.dart';
@@ -57,6 +58,8 @@ class _JustLanguageAppState extends State<JustLanguageApp> {
   void initState() {
     super.initState();
     state.loadLesson();
+    state.loadPractice();
+    state.loadExamPrep();
     state.addListener(() => setState(() {}));
     audio.addListener(() => setState(() {}));
   }
@@ -131,6 +134,9 @@ class _RootState extends State<_Root> {
     if (route == 'lesson') {
       return LessonPlayerScreen(state: s, audio: widget.audio, onExit: () => go('home'));
     }
+    if (route == 'exam') {
+      return ExamScreen(state: s, audio: widget.audio, onExit: () => go('home'));
+    }
     if (route == 'daily_quiz') {
       return DailyQuizScreen(state: s, onExit: () => go('home'));
     }
@@ -138,12 +144,12 @@ class _RootState extends State<_Root> {
       return ReviewScreen(state: s, onExit: () => go('home'));
     }
     if (route == 'profile') {
-      return ProfileScreen(state: s, audio: widget.audio, onExit: () => go('home'), onVoice: () => go('voice'));
+      return ProfileScreen(state: s, audio: widget.audio, onExit: () => go('home'), onVoice: () => go('voice'), onExam: () => go('exam'));
     }
     if (route == 'voice') {
       return VoiceSettingsScreen(audio: widget.audio, onExit: () => go('profile'));
     }
-    return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'));
+    return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'), onExam: () => go('exam'));
   }
 }
 
