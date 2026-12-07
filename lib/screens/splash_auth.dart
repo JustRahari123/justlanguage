@@ -27,7 +27,7 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('JustLanguage', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: jlFont(context, 36), fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text('Learn English and French', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 16)),
+                const Text('Learn English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 16)),
                 const SizedBox(height: 24),
                 const CircularProgressIndicator(color: Colors.white),
               ]),
@@ -47,9 +47,9 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   int page = 0;
   final List<Map<String, String>> slides = const [
-    {'title': 'Learn English or French', 'body': 'Real everyday situations. 10 minutes a day. One lesson, one goal.'},
-    {'title': 'Free every day', 'body': 'Daily quiz + a short teaser lesson, free forever. No full lesson for free — the full lesson is Pro.'},
-    {'title': 'Pro: full lessons, unlimited', 'body': 'All 5 steps, unlimited lessons, speaking practice, offline. Pay with mobile money.'},
+    {'title': 'Learn English', 'body': 'Real everyday situations. 10 minutes a day. One lesson, one goal.'},
+    {'title': 'All lessons free', 'body': 'Daily quiz + full lessons with 12 quick exercises, free forever. No subscription.'},
+    {'title': 'Exam: Duolingo English Test', 'body': 'Practise with a mock test, then book the real exam — Single \$70 or 2 tests \$118. Pay with Mobile Money.'},
   ];
   @override
   Widget build(BuildContext context) {
@@ -263,13 +263,23 @@ class TrackScreen extends StatelessWidget {
           child: JLPage(
             child: JLScrollColumn(
               children: [
-                const Text('What do you want to learn?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const Text('Start your English course', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text('You can switch later. Your progress is saved separately for each language.', textAlign: TextAlign.center),
+                const Text('JustLanguage teaches English only. Translations are shown in French or Malagasy — your choice below.', textAlign: TextAlign.center),
                 const SizedBox(height: 24),
+                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Translation language', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  const Text('Translations in lessons are shown in this language. You can switch later in Profile.'),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: state.useMalagasy ? JLSecondaryButton(label: 'French', onPressed: () => state.chooseTranslationLang('french')) : const JLPrimaryButton(label: 'French ✓', onPressed: null)),
+                    const SizedBox(width: 8),
+                    Expanded(child: state.useMalagasy ? const JLPrimaryButton(label: 'Malagasy ✓', onPressed: null) : JLSecondaryButton(label: 'Malagasy', onPressed: () => state.chooseTranslationLang('malagasy'))),
+                  ]),
+                ])),
+                const SizedBox(height: 16),
                 JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('English', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), const Text('Explanations in French + Malagasy'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn English', onPressed: () { state.chooseTrack('english'); onDone(); })])),
                 const SizedBox(height: 16),
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('French', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), const Text('Explanations in English + Malagasy — coming in the French track'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn French', onPressed: () { state.chooseTrack('french'); onDone(); })])),
               ],
             ),
           ),
