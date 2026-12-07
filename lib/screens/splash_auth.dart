@@ -193,7 +193,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
   Widget build(BuildContext context) {
     final lesson = widget.state.lesson;
     if (lesson == null) {
-      return Scaffold(appBar: JLAppBar(title: 'Placement Test', onBack: null), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.state.lessonError ?? 'Lesson is being checked. Try again later.'))));
+      return Scaffold(appBar: const JLAppBar(title: 'Placement Test', onBack: null), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.state.lessonError ?? 'Lesson is being checked. Try again later.'))));
     }
     final questions = lesson.placementQuestions;
     if (index >= questions.length) {
