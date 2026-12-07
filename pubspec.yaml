@@ -9,9 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # No third-party packages in v0.1 on purpose:
-  # zero pub risk, builds offline, auth/payment are mocked locally.
+  # Real Google Sign-In (google_sign_in ^6.2.0). Email/password auth and
+  # Pro payment are still local in this version.
   # v0.2 adds: supabase_flutter, go_router, just_audio, shared_preferences.
+  google_sign_in: ^6.2.0
 
 dev_dependencies:
   flutter_test:
