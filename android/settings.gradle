@@ -19,7 +19,15 @@ pluginManagement {
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
     id "com.android.application" version "7.3.0" apply false
-    id "org.jetbrains.kotlin.android" version "1.7.10" apply false
+    id "org.jetbrains.kotlin.android" version "1.9.10" apply false
+    // Kotlin 1.9.10 (was 1.7.10): required by flutter_tts 4.0.2, whose
+    // README documents Kotlin 1.9.10 and whose kotlin-stdlib 1.9.10
+    // metadata (1.9.0) the Kotlin 1.7.10 compiler cannot read — that
+    // mismatch failed run #24's ':flutter_tts:compileReleaseKotlin'
+    // ("binary version ... is 2.2.0, expected version is 1.7.1" for
+    // flutter_tts 4.2.5; 4.0.2 has the same 1.9.10 requirement).
+    // Deliberately NOT Kotlin 2.2 / AGP 8 / SDK 36: that is a much
+    // bigger jump for Flutter 3.22. AGP stays 7.3.0, compileSdk 34.
 }
 
 include ":app"

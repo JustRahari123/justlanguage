@@ -12,7 +12,7 @@ dependencies:
   # Real Google Sign-In (google_sign_in ^6.2.0). Email/password auth and
   # Pro payment are still local in this version.
   # v0.2 adds: supabase_flutter, go_router, just_audio, shared_preferences.
-  flutter_tts: ^4.0.0
+  flutter_tts: 4.0.2
   google_sign_in: ^6.2.0
 
 dev_dependencies:
