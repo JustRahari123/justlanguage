@@ -180,7 +180,12 @@ void main() {
     await s.loadPractice();
     await tester.pumpWidget(MaterialApp(
         home: PracticeTestScreen(state: s, audio: LessonAudio(), timed: true)));
-    await tester.pumpAndSettle();
+    // Do NOT use pumpAndSettle here: the timed screen runs a live
+    // 1-second periodic countdown timer, and pumpAndSettle waits for the
+    // UI to go quiet — with a live timer it can keep pumping until its
+    // 10-minute timeout and stall the whole CI run. Pump explicitly.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('5:00'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(find.textContaining('4:5'), findsOneWidget);
