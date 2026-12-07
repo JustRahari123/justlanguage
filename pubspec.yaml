@@ -1,0 +1,24 @@
+name: justlanguage
+description: "JustLanguage — Learn English and French. Free: daily quiz + short teaser lesson. Pro: full lessons, unlimited."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # No third-party packages in v0.1 on purpose:
+  # zero pub risk, builds offline, auth/payment are mocked locally.
+  # v0.2 adds: supabase_flutter, go_router, just_audio, shared_preferences.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/data/lesson_a1_01.json
