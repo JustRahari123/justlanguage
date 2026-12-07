@@ -1,0 +1,83 @@
+# Free APK builds for JustLanguage (no cost, no Play Store publish).
+#
+# Why this exists: the cloud VM used to develop this app blocks Java
+# networking (sandbox denies raw TCP from the JVM), so `flutter build apk`
+# cannot download Gradle / Android dependencies there. GitHub Actions
+# runners have full network access, so they build the APK for free.
+#
+# How to use:
+#   1. Create a GitHub repo (e.g. JustRahari123/justlanguage) and push the
+#      contents of this app/ folder as the repo root (so pubspec.yaml is
+#      at the repo root).
+#   2. Push to main, or open the Actions tab and run this workflow manually.
+#   3. Download the APK from the workflow run's Artifacts
+#      ("justlanguage-debug-apk" -> app-debug.apk).
+#   4. Install the APK on an Android phone to test. It is a DEBUG build:
+#      installable directly, no Play Store, no signing keys needed.
+#      A release build (app-release.apk / .aab for the Play Store) needs a
+#      signing keystore — create it only when the owner approves launch.
+#
+# What it checks on every run: flutter pub get, flutter analyze,
+# flutter test (lesson validation + responsive suite), then the APK build.
+# If any step fails, no APK is produced — the failure is the signal.
+
+name: Build JustLanguage APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.22.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: stable
+
+      - name: Restore Gradle wrapper jar and launcher icons from Flutter SDK
+        run: |
+          FLUTTER_ROOT="$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")"
+          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          fi
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            if [ ! -f "android/app/src/main/res/mipmap-$d/ic_launcher.png" ]; then
+              cp "$FLUTTER_ROOT/packages/flutter_tools/templates/app_shared/android.tmpl/app/src/main/res/mipmap-$d/ic_launcher.png" "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            fi
+          done
+          ls -l android/gradle/wrapper/gradle-wrapper.jar android/app/src/main/res/mipmap-*/ic_launcher.png
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: justlanguage-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
