@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/app_state.dart';
 import '../widgets/illustrations.dart';
-import '../widgets/premium.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState state;
@@ -57,7 +56,7 @@ class HomeScreen extends StatelessWidget {
                 const JLCoffeeCup(size: 40),
               ]),
               const SizedBox(height: 6),
-              Text("Today's Lesson", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              const Text("Today's Lesson", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               Text(lesson.title, style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(lesson.situation, style: const TextStyle(fontSize: 16)),
