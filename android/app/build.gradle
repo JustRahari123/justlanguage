@@ -38,7 +38,10 @@ android {
         applicationId = "com.justlanguage.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdk = flutter.minSdkVersion
+        // google_sign_in_android needs minSdk 21. Set it explicitly
+        // (do not rely on flutter.minSdkVersion) so a release build
+        // can never silently run on an unsupported API level.
+        minSdk = 21
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
@@ -49,6 +52,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
+            // Crash fix: never let R8 strip code in a release build.
+            // Flutter's default is off, but state it explicitly so a
+            // release-only crash from shrinking can never come back.
+            minifyEnabled = false
+            shrinkResources = false
         }
     }
 }
