@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'services/app_state.dart';
 import 'screens/splash_auth.dart';
@@ -7,7 +8,39 @@ import 'screens/quiz_review_profile.dart';
 export 'widgets/premium.dart';
 
 void main() {
-  runApp(const JustLanguageApp());
+  // Startup safety (crash fix): the Flutter binding must exist before
+  // anything touches platform channels or assets, and a startup error
+  // must be reported, not a silent instant quit. runZonedGuarded
+  // catches async startup errors; FlutterError.onError catches
+  // framework errors; ErrorWidget.builder shows a readable message
+  // instead of a red screen. None of these can fix a native crash,
+  // but they stop a Dart startup error from killing the app silently.
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    debugPrint('JustLanguage startup error: ${details.exception}');
+  };
+  ErrorWidget.builder = (FlutterErrorDetails details) => const Material(
+        color: Colors.white,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'JustLanguage could not open this screen.\n\n'
+              'Please close the app and try again. '
+              'If it keeps happening, use email and password to sign in.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, height: 1.5),
+            ),
+          ),
+        ),
+      );
+  runZonedGuarded(
+    () => runApp(const JustLanguageApp()),
+    (Object error, StackTrace stack) {
+      debugPrint('JustLanguage uncaught error: $error\n$stack');
+    },
+  );
 }
 
 class JustLanguageApp extends StatefulWidget {
