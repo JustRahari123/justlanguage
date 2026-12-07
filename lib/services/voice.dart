@@ -15,8 +15,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 /// sample of each real installed voice.
 ///
 /// Real recorded MP3s are still a future item; this speaks the lesson
-/// text live with the device voice. French-track voices (`fr-FR`) are
-/// a separate choice later, using the same settings screen.
+/// text live with the device voice. There is no French track, so no
+/// French voice is needed.
 class VoiceInfo {
   final String name;
   final String locale;
