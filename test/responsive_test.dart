@@ -101,9 +101,9 @@ void main() {
     }
   });
 
-  group('responsive: home + free teaser + pro gate at all sizes', () {
+  group('responsive: home + full lesson at all sizes', () {
     for (final e in kSizes.entries) {
-      testWidgets('${e.key}: home, teaser, pro gate, no overflow',
+      testWidgets('${e.key}: home, full lesson, no overflow',
           (tester) async {
         await setSize(tester, e.value);
         final state = await loadState(loggedIn: true);
@@ -120,29 +120,74 @@ void main() {
         await tester.pumpAndSettle();
         expectNoOverflow(tester);
 
-        // Lesson player: listen step.
+        // Lesson player: Duolingo-style free teaser, exercises 1-4.
         await tester.pumpWidget(MaterialApp(
             home: LessonPlayerScreen(
                 state: state, audio: LessonAudio(), onExit: () {})));
         await tester.pumpAndSettle();
         expectNoOverflow(tester);
 
-        // Words 1-3, then the Pro Gate.
-        await tapText(tester, 'Continue to words');
+        // Exercise 1 (listen): correct French option, Check, Continue.
+        await tapText(tester, 'Bonjour ! Bienvenue dans notre café. Que désirez-vous ?');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
-        await tapText(tester, 'Next word');
+        // Exercise 2 (translate EN->FR).
+        await tapText(tester, "Je voudrais un café, s'il vous plaît.");
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
-        await tapText(tester, 'Next word');
+        // Exercise 3 (match): tap each English word, then its French pair.
+        for (final pair in [('coffee', 'café'), ('please', "s'il vous plaît"), ('would like', 'voudrais'), ('hello', 'Bonjour')]) {
+          await tapText(tester, pair.$1);
+          await tapText(tester, pair.$2);
+        }
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
-        await tapText(tester, 'Finish free teaser');
-        expect(find.text('You finished the free teaser.'), findsOneWidget);
+        // Exercise 4 (fill in the word).
+        await tapText(tester, 'coffee');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
-
-        // Pro sheet opens and dismisses without overflow.
-        await tapText(tester, 'Unlock Pro');
-        expect(find.text('Not now'), findsOneWidget);
-        expectNoOverflow(tester);
-        await tapText(tester, 'Not now');
+        // Exercises 5-10: translate back, listen, grammar, match, fill, translate.
+        await tapText(tester, 'I would like a coffee, please.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'Yes, a little sugar, please. No milk, thank you.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'I would like a coffee, please.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        for (final pair in [('sugar', 'sucre'), ('milk', 'lait'), ('how much', 'combien')]) {
+          await tapText(tester, pair.$1);
+          await tapText(tester, pair.$2);
+        }
+        await tester.tap(find.text('menu').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('menu').last);
+        await tester.pumpAndSettle();
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'is');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'Merci beaucoup.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 11 (speak) and 12 (build the sentence).
+        await tester.tap(find.text('I said it').first);
+        await tester.pumpAndSettle();
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        for (final word in ['I', 'would', 'like', 'a', 'coffee']) {
+          await tapText(tester, word);
+        }
+        await tapText(tester, 'Check');
+        // After the last exercise the player goes straight to the
+        // completion screen — no 'See result' button in between.
+        expect(find.textContaining('Lesson complete'), findsOneWidget);
         expectNoOverflow(tester);
 
         resetSize(tester);
@@ -178,52 +223,75 @@ void main() {
         await tapText(tester, 'Learn English');
         expectNoOverflow(tester);
 
-        // Pro lesson: buy Pro in the sheet, continue from word 4,
-        // grammar, speak, quiz, result.
+        // Full lesson, free for everyone (no Pro gate any more):
+        // exercises 1-12, then the result screen.
         await tester.pumpWidget(MaterialApp(
             home: LessonPlayerScreen(
                 state: state, audio: LessonAudio(), onExit: () {})));
         await tester.pumpAndSettle();
-        await tapText(tester, 'Continue to words');
-        await tapText(tester, 'Next word');
-        await tapText(tester, 'Next word');
-        await tapText(tester, 'Finish free teaser');
-        await tapText(tester, 'Unlock Pro');
-        // The Pay button sits below the fold in the scrollable Pro sheet:
-  // scroll it into view first, or the tap misses and Pro never unlocks.
-        await tester.ensureVisible(find.textContaining('Pay with MVola'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.textContaining('Pay with MVola'));
-        // Mock payment waits 1s ("Contacting MVola..."): pump through it,
-        // or the delayed unlock never fires (pumpAndSettle alone won't).
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.text('Pro unlocked!'), findsOneWidget);
-        expectNoOverflow(tester);
-        await tapText(tester, 'Continue from word 4');
-        expect(find.textContaining('Word 4 of 8'), findsOneWidget);
-        // From word 4: 4x "Next word" (4->5, 5->6, 6->7, 7->8); word 8's
-        // button is "Finish words", so a 5th "Next word" would find nothing.
-        for (var i = 0; i < 4; i++) {
-          await tapText(tester, 'Next word');
+        await tapText(tester, 'Bonjour ! Bienvenue dans notre café. Que désirez-vous ?');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, "Je voudrais un café, s'il vous plaît.");
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        for (final pair in [('coffee', 'café'), ('please', "s'il vous plaît"), ('would like', 'voudrais'), ('hello', 'Bonjour')]) {
+          await tapText(tester, pair.$1);
+          await tapText(tester, pair.$2);
         }
-        await tapText(tester, 'Finish words');
-        await tapText(tester, 'Continue to grammar');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'coffee');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
-        await tapText(tester, 'Continue to speaking');
+        // Exercise 5 (translate FR->EN).
+        await tapText(tester, 'I would like a coffee, please.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 6 (listen).
+        await tapText(tester, 'Yes, a little sugar, please. No milk, thank you.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 7 (grammar: correct sentence).
+        await tapText(tester, 'I would like a coffee, please.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
         expectNoOverflow(tester);
+        // Exercise 8 (match). 'menu' appears twice (English + French):
+        // tap the first for the English side, the last for the French side.
+        for (final pair in [('sugar', 'sucre'), ('milk', 'lait'), ('how much', 'combien')]) {
+          await tapText(tester, pair.$1);
+          await tapText(tester, pair.$2);
+        }
+        await tester.tap(find.text('menu').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('menu').last);
+        await tester.pumpAndSettle();
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 9 (fill in the word).
+        await tapText(tester, 'is');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 10 (translate EN->FR).
+        await tapText(tester, 'Merci beaucoup.');
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        expectNoOverflow(tester);
+        // Exercise 11 (speak): "I said it" counts as practice.
         await tester.tap(find.text('I said it').first);
         await tester.pumpAndSettle();
-        await tapText(tester, 'Continue to quiz');
-        expectNoOverflow(tester);
-        for (var i = 0; i < 5; i++) {
-          await tester.tap(find.byType(JLSecondaryButton).first);
-          await tester.pumpAndSettle();
-          await tapText(
-              tester, i == 4 ? 'See result' : 'Next question');
-          expectNoOverflow(tester);
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Continue');
+        // Exercise 12 (build the sentence, in order).
+        for (final word in ['I', 'would', 'like', 'a', 'coffee']) {
+          await tapText(tester, word);
         }
-        expect(find.textContaining('Quiz result:'), findsOneWidget);
+        await tapText(tester, 'Check');
+        // After the last exercise the player goes straight to the
+        // completion screen — no 'See result' button in between.
+        expect(find.textContaining('Lesson complete'), findsOneWidget);
         expectNoOverflow(tester);
 
         // Daily quiz: all 5 questions, result screen.
