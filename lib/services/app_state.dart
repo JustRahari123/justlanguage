@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import '../models/duo_exercise.dart';
 import '../models/exam.dart';
 import '../models/lesson.dart';
+import '../models/subscription.dart';
 import 'google_auth.dart';
 import 'profile_store.dart';
 
 export 'google_auth.dart' show GoogleSignInResult, RealGoogleAuth;
 export 'voice.dart' show LessonAudio, VoiceInfo;
+export '../models/subscription.dart';
 
 /// App state — local in this version, real Google Sign-In included.
 /// v0.2 replaces the local account store with Supabase Auth + Edge
@@ -48,8 +50,209 @@ class AppState extends ChangeNotifier {
   /// like the placement test — never again after it is done.
   bool onboardingDone = false;
 
-  String track = 'english'; // English only — there is no French track.
+  String track = 'english';
   String level = 'A1';
+
+  // ------------------------------------------------------------------
+  // Paid model (2026-12-08): English AND French courses, each with
+  // its own plan, payment state and placement level. A class is
+  // active ONLY after a successful (simulated) payment. `track`
+  // stays as the legacy alias of the active course language.
+  // ------------------------------------------------------------------
+  final Map<String, CourseEnrollment> enrollments = {};
+  String activeCourseLang = 'english';
+  String? lastStreakDate; // yyyy-MM-dd of the last streak day
+  int streakFreezes = 0;
+  bool freezeUsed = false;
+  bool remindersEnabled = false;
+  final List<String> earnedBadges = [];
+
+  static const int lessonCompletionXp = 15;
+
+  String get activeCourseName =>
+      activeCourseLang == 'french' ? 'French' : 'English';
+
+  CourseEnrollment? enrollmentFor(String lang) => enrollments[lang];
+
+  bool isCourseActive(String lang) =>
+      enrollments[lang]?.isActive ?? false;
+
+  /// True when the learner has an active class to learn in. In
+  /// fresh in-memory states (tests, before any sign-in) there is no
+  /// enrolment yet, so the lesson screens still render — the gate
+  /// lives in the app flow (new users are sent to enrolment before
+  /// Home), not in the lesson widgets.
+  bool get hasActiveCourse => enrollments.values.any((e) => e.isActive);
+
+  ClassPaymentState paymentStateFor(String lang) =>
+      enrollments[lang]?.paymentState ?? ClassPaymentState.locked;
+
+  String get activePaymentLabel =>
+      paymentStateLabel(paymentStateFor(activeCourseLang));
+
+  void chooseCourseLanguage(String lang) {
+    if (lang != 'english' && lang != 'french') return;
+    activeCourseLang = lang;
+    track = lang;
+    enrollments.putIfAbsent(
+        lang, () => CourseEnrollment(language: lang));
+    _saveProfile();
+    notifyListeners();
+  }
+
+  void choosePlan(String lang, String plan) {
+    if (lang != 'english' && lang != 'french') return;
+    if (plan != 'starter' && plan != 'pro') return;
+    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
+    enrollments[lang] = current.copyWith(plan: plan);
+    activeCourseLang = lang;
+    track = lang;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  /// Start a simulated Papi payment for a class. The state becomes
+  /// pending; the class stays locked until [simulatePaymentResult]
+  /// succeeds. No real money, no real Papi call — ever.
+  void startPayment(String lang, String method) {
+    if (!papiPaymentMethods.contains(method)) return;
+    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
+    enrollments[lang] = current.copyWith(
+        paymentState: ClassPaymentState.pending, paymentMethod: method);
+    _saveProfile();
+    notifyListeners();
+  }
+
+  /// Resolve the pending simulated payment. `succeed: false`
+  /// simulates a failed payment: the class stays locked with a
+  /// retry message. Only success activates the class.
+  void simulatePaymentResult(String lang, {bool succeed = true}) {
+    final current = enrollments[lang];
+    if (current == null) return;
+    enrollments[lang] = current.copyWith(
+        paymentState: succeed
+            ? ClassPaymentState.successful
+            : ClassPaymentState.failed);
+    _saveProfile();
+    notifyListeners();
+  }
+
+  void cancelPayment(String lang) {
+    final current = enrollments[lang];
+    if (current == null) return;
+    enrollments[lang] =
+        current.copyWith(paymentState: ClassPaymentState.locked);
+    _saveProfile();
+    notifyListeners();
+  }
+
+  void enterGracePeriod(String lang) {
+    final current = enrollments[lang];
+    if (current == null) return;
+    enrollments[lang] =
+        current.copyWith(paymentState: ClassPaymentState.gracePeriod);
+    _saveProfile();
+    notifyListeners();
+  }
+
+  /// Placement level for one class (chosen after payment, once per
+  /// class). The global placement test stays once per account for
+  /// the first class — see [completePlacement].
+  void setClassPlacementLevel(String lang, String resultLevel) {
+    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
+    enrollments[lang] =
+        current.copyWith(placementLevel: resultLevel);
+    if (lang == activeCourseLang) level = resultLevel;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  bool classPlacementDone(String lang) =>
+      enrollments[lang]?.placementLevel != null;
+
+  // --- Streak freezes (Shop, Figma frame 30) ---
+  bool buyStreakFreeze() {
+    if (xp < streakFreezePriceXp) return false;
+    xp -= streakFreezePriceXp;
+    streakFreezes++;
+    _saveProfile();
+    notifyListeners();
+    return true;
+  }
+
+  /// A freeze saves the streak for one missed day. Returns true
+  /// when a freeze was spent.
+  bool useStreakFreeze() {
+    if (streakFreezes <= 0) return false;
+    streakFreezes--;
+    freezeUsed = true;
+    _saveProfile();
+    notifyListeners();
+    return true;
+  }
+
+  void setRemindersEnabled(bool value) {
+    remindersEnabled = value;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  // --- Streak: at most once per day (2026-12-08) ---
+  static String _dateKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Bump the streak for today. Same-day completions do not bump
+  /// it twice. A gap of more than one day resets the streak to 1 —
+  /// unless an owned freeze is spent, which saves it instead.
+  /// Returns true when the streak actually grew.
+  bool recordStreakDay({DateTime? now}) {
+    final today = _dateKey(now ?? DateTime.now());
+    if (lastStreakDate == today) return false;
+    if (lastStreakDate != null) {
+      final last = DateTime.tryParse(lastStreakDate!);
+      final todayDate = DateTime.tryParse(today);
+      if (last != null && todayDate != null) {
+        final gap = todayDate.difference(last).inDays;
+        if (gap == 1) {
+          streak = streak + 1;
+        } else if (gap > 1) {
+          if (streakFreezes > 0) {
+            streakFreezes--;
+            freezeUsed = true;
+            streak = streak + 1;
+          } else {
+            streak = 1;
+          }
+        } else {
+          streak = streak == 0 ? 1 : streak;
+        }
+      } else {
+        streak = streak == 0 ? 1 : streak;
+      }
+    } else {
+      streak = streak == 0 ? 1 : streak;
+    }
+    lastStreakDate = today;
+    _saveProfile();
+    return true;
+  }
+
+  // --- Badges (Figma Progress screen) ---
+  void _evaluateBadges({required int correct, required int total, DateTime? now}) {
+    final day = now ?? DateTime.now();
+    void award(String id) {
+      if (!earnedBadges.contains(id)) earnedBadges.add(id);
+    }
+    if (completedDuoLessons.isNotEmpty) award('first_words');
+    if (completedDuoLessons.contains(0)) award('cafe_regular');
+    if (streak >= 7) award('streak_7');
+    if (day.weekday == DateTime.saturday || day.weekday == DateTime.sunday) {
+      award('weekend_learner');
+    }
+    if (total > 0 && correct == total) award('perfect_lesson');
+  }
+
+  bool hasBadge(String id) => earnedBadges.contains(id);
 
   /// Translation language the user chose: 'french' (default) or
   /// 'malagasy'. It is a translation choice for the same lessons,
@@ -90,6 +293,13 @@ class AppState extends ChangeNotifier {
         photoBase64: profilePhotoBase64,
         examPrepUnlocked: examPrepUnlocked,
         examPrepPaymentMethod: examPrepPaymentMethod,
+        enrollments: Map.of(enrollments),
+        activeCourseLang: activeCourseLang,
+        lastStreakDate: lastStreakDate,
+        streakFreezes: streakFreezes,
+        freezeUsed: freezeUsed,
+        remindersEnabled: remindersEnabled,
+        earnedBadges: List.of(earnedBadges),
       );
 
   void _saveProfile() {
@@ -121,6 +331,29 @@ class AppState extends ChangeNotifier {
     profilePhotoBase64 = saved.photoBase64;
     examPrepUnlocked = saved.examPrepUnlocked;
     examPrepPaymentMethod = saved.examPrepPaymentMethod;
+    enrollments
+      ..clear()
+      ..addAll(saved.enrollments);
+    activeCourseLang = saved.activeCourseLang;
+    lastStreakDate = saved.lastStreakDate;
+    streakFreezes = saved.streakFreezes;
+    freezeUsed = saved.freezeUsed;
+    remindersEnabled = saved.remindersEnabled;
+    earnedBadges
+      ..clear()
+      ..addAll(saved.earnedBadges);
+    // Grandfathering: profiles saved before the paid model (no
+    // enrolments) that already have progress keep their English
+    // class active — a returning learner is never locked out of
+    // lessons they already started.
+    if (enrollments.isEmpty && (xp > 0 || completedDuoLessons.isNotEmpty)) {
+      enrollments['english'] = const CourseEnrollment(
+        language: 'english',
+        plan: 'starter',
+        paymentState: ClassPaymentState.successful,
+      );
+      activeCourseLang = 'english';
+    }
   }
 
   /// Restore the last signed-in account at startup. Returns true
@@ -379,6 +612,13 @@ class AppState extends ChangeNotifier {
     knownWords.clear();
     examPrepUnlocked = false;
     examPrepPaymentMethod = null;
+    enrollments.clear();
+    activeCourseLang = 'english';
+    lastStreakDate = null;
+    streakFreezes = 0;
+    freezeUsed = false;
+    remindersEnabled = false;
+    earnedBadges.clear();
     // isPro stays true: there is no Pro subscription any more.
     // Also sign out of Google (best effort, never blocks local log-out).
     unawaited(googleAuth.signOut());
@@ -394,18 +634,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// English only (locked 2026-12-07): there is no French-target
-  /// track. French and Malagasy are translation choices, not tracks.
+  /// Course language: English or French (2026-12-08). French and
+  /// Malagasy remain translation choices for the lessons, not
+  /// tracks — this chooses the course itself.
   void chooseTrack(String value) {
-    if (value != 'english') return;
+    if (value != 'english' && value != 'french') return;
     track = value;
+    activeCourseLang = value;
+    enrollments.putIfAbsent(
+        value, () => CourseEnrollment(language: value));
     notifyListeners();
   }
 
   void completeTeaser() {
     teaserDoneToday = true;
     xp += 5;
-    streak = streak == 0 ? 1 : streak;
+    recordStreakDay();
     if (lesson != null) {
       for (final w in lesson!.freeWords) {
         if (!knownWords.contains(w.word)) knownWords.add(w.word);
@@ -426,22 +670,30 @@ class AppState extends ChangeNotifier {
 
   void completeFullLesson(int score) {
     xp += 20;
-    streak = streak == 0 ? 1 : streak;
+    recordStreakDay();
     _saveProfile();
     notifyListeners();
   }
 
-  /// Duolingo-style lesson finished: adds the XP actually earned in
-  /// the lesson (2 XP per exercise correct on the first try), counts
-  /// the free words for a free teaser finish, all words for a Pro
-  /// finish, and keeps the streak going. The lesson is also marked
-  /// finished, which unlocks the next node on the Learn path.
+  /// Duolingo-style lesson finished (economy locked 2026-12-08):
+  /// +15 XP ONCE per completed lesson — replaying a finished lesson
+  /// awards 0 XP and does not bump the streak again. The `xpEarned`
+  /// argument is kept for call-site compatibility and is ignored:
+  /// the award is always the fixed lesson-completion bonus. The
+  /// per-exercise +2 XP lives only in DuoProgress (the in-lesson
+  /// score shown while playing). The lesson is marked finished,
+  /// which unlocks the next node on the Learn path.
   void completeDuoLesson(int xpEarned, int correct, int total) {
-    xp += xpEarned;
-    streak = streak == 0 ? 1 : streak;
+    final alreadyDone = duoLesson != null &&
+        completedDuoLessons.contains(duoLessons.indexOf(duoLesson!));
+    if (!alreadyDone) {
+      xp += lessonCompletionXp;
+      recordStreakDay();
+    }
     if (duoLesson != null) {
       completedDuoLessons.add(duoLessons.indexOf(duoLesson!));
     }
+    _evaluateBadges(correct: correct, total: total);
     if (lesson != null) {
       final seen = isPro ? lesson!.words : lesson!.freeWords;
       for (final w in seen) {
@@ -497,24 +749,24 @@ class AppState extends ChangeNotifier {
 
   // ------------------------------------------------------------------
   // Quests + hearts refill — Duolingo video study (2026-12-08).
-  // Quests are XP milestones with progress bars: 20 / 100 / 200 XP,
-  // plus a 1,000-point milestone. Hearts refill costs 50 points
-  // (XP is the points currency here): at 0 hearts the learner can
-  // spend 50 XP to refill and retry, or replay a finished lesson.
+  // Quests are XP milestones with progress bars: 20 / 50 / 100 /
+  // 200 / 500 / 1,000 XP. Hearts refill costs 10 points (XP is the
+  // points currency here): at 0 hearts the learner can spend 10 XP
+  // to refill and retry, or replay a finished lesson.
   // No Pro subscription and no unlimited-hearts paywall: every
   // lesson is free, so hearts are a practice gate, not a paywall.
   // ------------------------------------------------------------------
 
-  static const List<int> questTargets = [20, 100, 200, 1000];
-  static const int heartRefillCost = 50;
+  static const List<int> questTargets = [20, 50, 100, 200, 500, 1000];
+  static const int heartRefillCost = 10;
 
   double questProgress(int target) =>
       target <= 0 ? 1 : (xp / target).clamp(0.0, 1.0);
 
   bool questDone(int target) => xp >= target;
 
-  /// Spend 50 XP to refill hearts. Returns false when the learner
-  /// has fewer than 50 XP — nothing is spent, nothing changes.
+  /// Spend 10 XP to refill hearts. Returns false when the learner
+  /// has fewer than 10 XP — nothing is spent, nothing changes.
   bool refillHeartsWithPoints() {
     if (xp < heartRefillCost) return false;
     xp -= heartRefillCost;
@@ -528,7 +780,7 @@ class AppState extends ChangeNotifier {
     dailyQuizScore = score;
     dailyQuizTotal = total;
     xp += score * 2;
-    streak = streak == 0 ? 1 : streak;
+    recordStreakDay();
     _saveProfile();
     notifyListeners();
   }
