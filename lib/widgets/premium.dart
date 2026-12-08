@@ -21,43 +21,62 @@ import 'logo_data.dart';
 ///   L3 animation that shows the change happening.
 ///   L4 refined, intentional animation (tested, purposeful motion).
 
-/// JustLanguage color system — Duolingo-style, colorful and playful.
-///
-/// The user asked (2026-12-08) for the app to look like real Duolingo:
-/// bright green primary, a different bright color per section, chunky
-/// rounded buttons with a darker bottom edge (3D feel), colorful
-/// hearts / XP / streak. This is an original JustLanguage palette —
-/// no Duolingo logo, mascot or artwork is copied; only the *feel*
-/// (bright, chunky, playful) is followed. Text stays dark slate
-/// (#3C3C3C) on white for readability; color is carried by buttons,
-/// banners, chips and icons.
+/// JustLanguage color system — premium violet (see JLColors).
+/// Premium identity (Figma premium redesign, 2026-12-08):
+/// white #FFFFFF + charcoal #171321 base, royal violet #6D28D9
+/// primary (gradient #7C3AED -> #4F46E5), coral #FF6B5B hearts,
+/// amber #F5A623 XP, mint #00BFA6 correct, lavender-grey #F6F5FB
+/// surfaces, #E9E7F2 borders, 20px card radii, pill buttons.
+/// The old Duolingo-green / blue / red / gold names are kept as
+/// aliases mapped to the new tokens, so existing call sites keep
+/// working while every pixel is now violet.
 class JLColors {
   const JLColors._();
-  static const Color green = Color(0xFF58CC02);
-  static const Color greenDark = Color(0xFF46A302);
-  static const Color greenLight = Color(0xFFD7FFB8);
-  static const Color greenTint = Color(0xFFEFFFD9);
-  static const Color blue = Color(0xFF1CB0F6);
-  static const Color blueDark = Color(0xFF1899D6);
-  static const Color blueLight = Color(0xFFDDF4FF);
-  static const Color purple = Color(0xFFCE82FF);
-  static const Color purpleDark = Color(0xFFA568CC);
-  static const Color purpleLight = Color(0xFFF1E4FF);
-  static const Color orange = Color(0xFFFF9600);
-  static const Color orangeDark = Color(0xFFE08600);
-  static const Color orangeLight = Color(0xFFFFE8CC);
-  static const Color pink = Color(0xFFFF86D0);
-  static const Color pinkDark = Color(0xFFE06BAE);
-  static const Color pinkLight = Color(0xFFFFE3F3);
-  static const Color red = Color(0xFFFF4B4B);
-  static const Color redDark = Color(0xFFD33131);
-  static const Color redLight = Color(0xFFFFDFDF);
-  static const Color gold = Color(0xFFFFC800);
-  static const Color goldDark = Color(0xFFD9A400);
-  static const Color goldLight = Color(0xFFFFF3C4);
-  static const Color ink = Color(0xFF3C3C3C);
-  static const Color muted = Color(0xFF777777);
-  static const Color line = Color(0xFFE5E5E5);
+  // New tokens.
+  static const Color violet = Color(0xFF6D28D9);
+  static const Color violetLight = Color(0xFF7C3AED);
+  static const Color indigo = Color(0xFF4F46E5);
+  static const Color indigoDeep = Color(0xFF3730A3);
+  static const Color coral = Color(0xFFFF6B5B);
+  static const Color coralDark = Color(0xFFE05244);
+  static const Color coralLight = Color(0xFFFFE9E6);
+  static const Color amber = Color(0xFFF5A623);
+  static const Color amberDark = Color(0xFFB7791F);
+  static const Color amberLight = Color(0xFFFFF3D6);
+  static const Color mint = Color(0xFF00BFA6);
+  static const Color mintDark = Color(0xFF00897B);
+  static const Color mintLight = Color(0xFFD9F5F0);
+  static const Color surface = Color(0xFFF6F5FB);
+  static const Color violetTint = Color(0xFFF3EFFC);
+  static const Color lavenderFill = Color(0xFFEFEAFB);
+  static const LinearGradient violetGradient =
+      LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)]);
+  // Legacy names, mapped per the spec §2 palette mapping.
+  static const Color green = violet;
+  static const Color greenDark = indigo;
+  static const Color greenLight = violetTint;
+  static const Color greenTint = violetTint;
+  static const Color blue = violet;
+  static const Color blueDark = indigo;
+  static const Color blueLight = violetTint;
+  static const Color purple = violet;
+  static const Color purpleDark = indigo;
+  static const Color purpleLight = violetTint;
+  static const Color orange = amber;
+  static const Color orangeDark = amberDark;
+  static const Color orangeLight = amberLight;
+  static const Color pink = violet;
+  static const Color pinkDark = indigo;
+  static const Color pinkLight = violetTint;
+  static const Color red = coral;
+  static const Color redDark = coralDark;
+  static const Color redLight = coralLight;
+  static const Color gold = amber;
+  static const Color goldDark = amberDark;
+  static const Color goldLight = amberLight;
+  static const Color ink = Color(0xFF171321);
+  static const Color muted = Color(0xFF6B6580);
+  static const Color line = Color(0xFFE9E7F2);
 }
 
 /// The JustLanguage logo — the user's own logo (smiling open-book
@@ -77,6 +96,53 @@ class JLLogo extends StatelessWidget {
           height: size,
           fit: BoxFit.cover,
         ),
+      );
+}
+
+/// The learner's profile photo (base64 text from the image picker),
+/// or their initials on a violet circle when no photo was chosen.
+/// Used on Home and Profile. A bad photo string never breaks the
+/// screen — it falls back to initials.
+class JLProfileAvatar extends StatelessWidget {
+  final String? photoBase64;
+  final String name;
+  final double size;
+  const JLProfileAvatar({super.key, required this.photoBase64, required this.name, this.size = 56});
+
+  String get _initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = photoBase64;
+    if (photo != null && photo.isNotEmpty) {
+      try {
+        return ClipOval(
+          child: Image.memory(
+            base64Decode(photo),
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _fallback(),
+          ),
+        );
+      } catch (_) {
+        return _fallback();
+      }
+    }
+    return _fallback();
+  }
+
+  Widget _fallback() => Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(color: JLColors.violet, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: Text(_initials, style: TextStyle(color: Colors.white, fontSize: size * 0.36, fontWeight: FontWeight.w900)),
       );
 }
 
@@ -224,20 +290,20 @@ class JLCelebration extends StatelessWidget {
               clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                const Positioned(left: -34, top: -6, child: _ConfettiDot(JLColors.blue)),
-                const Positioned(right: -36, top: 2, child: _ConfettiDot(JLColors.orange)),
-                const Positioned(left: -28, bottom: -8, child: _ConfettiDot(JLColors.gold)),
-                const Positioned(right: -30, bottom: -4, child: _ConfettiDot(JLColors.pink)),
-                const Positioned(left: -8, top: -26, child: _ConfettiDot(JLColors.purple)),
-                const Positioned(right: -6, top: -24, child: _ConfettiDot(JLColors.red)),
+                const Positioned(left: -34, top: -6, child: _ConfettiDot(JLColors.violet)),
+                const Positioned(right: -36, top: 2, child: _ConfettiDot(JLColors.amber)),
+                const Positioned(left: -28, bottom: -8, child: _ConfettiDot(JLColors.coral)),
+                const Positioned(right: -30, bottom: -4, child: _ConfettiDot(JLColors.mint)),
+                const Positioned(left: -8, top: -26, child: _ConfettiDot(JLColors.violetLight)),
+                const Positioned(right: -6, top: -24, child: _ConfettiDot(JLColors.amber)),
                 Container(
                   width: 72,
                   height: 72,
                   decoration: const BoxDecoration(
-                    color: JLColors.green,
+                    color: JLColors.mint,
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: JLColors.greenDark, offset: Offset(0, 4)),
+                      BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 12),
                     ],
                   ),
                   child: const Icon(Icons.check, color: Colors.white, size: 40),
@@ -256,7 +322,7 @@ class JLCelebration extends StatelessWidget {
                 style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: JLColors.orange),
+                    color: JLColors.amber),
               ),
             ),
           const SizedBox(height: 4),
@@ -317,7 +383,7 @@ class JLLoadingState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 32),
-          const CircularProgressIndicator(color: JLColors.green),
+          const CircularProgressIndicator(color: JLColors.violet),
           const SizedBox(height: 16),
           Text(message,
               textAlign: TextAlign.center,
@@ -423,10 +489,10 @@ class JLRecoveryCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: const BoxDecoration(
-                color: JLColors.orange,
+                color: JLColors.amber,
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(color: JLColors.orangeDark, offset: Offset(0, 3)),
+                  BoxShadow(color: Color(0x14000000), offset: Offset(0, 3), blurRadius: 8),
                 ],
               ),
               child: const Center(
@@ -573,7 +639,7 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
           const SizedBox(height: 6),
           const Text(
             'Recorded 3s ✓ — counts as practice.',
-            style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark),
+            style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.mintDark),
           ),
         ],
       );
@@ -633,7 +699,7 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
                 child: Container(
                   height: 36 * _barHeight(i),
                   decoration: BoxDecoration(
-                    color: JLColors.green,
+                    color: JLColors.violet,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -657,9 +723,12 @@ class JLCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: tint ?? Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor ?? JLColors.line, width: 2)),
+            color: tint ?? JLColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor ?? JLColors.line, width: 1),
+            boxShadow: const [
+              BoxShadow(color: Color(0x0F171321), offset: Offset(0, 8), blurRadius: 24),
+            ]),
         child: child,
       );
 }
@@ -680,8 +749,8 @@ class JLPrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.color = JLColors.green,
-    this.shadowColor = JLColors.greenDark,
+    this.color = JLColors.violet,
+    this.shadowColor = JLColors.indigo,
     this.keepColorWhenDisabled = false,
   });
   @override
@@ -690,27 +759,33 @@ class JLPrimaryButton extends StatelessWidget {
     return JLPressable(
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(28),
+          gradient: disabled
+              ? null
+              : LinearGradient(colors: [color, shadowColor]),
+          color: disabled ? const Color(0xFFE9E7F2) : null,
           boxShadow: [
             BoxShadow(
-              color: disabled ? const Color(0xFFB8B8B8) : shadowColor,
-              offset: const Offset(0, 4),
+              color: disabled
+                  ? Colors.transparent
+                  : color.withOpacity(0.35),
+              offset: const Offset(0, 8),
+              blurRadius: 16,
             ),
           ],
         ),
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: color,
+            backgroundColor: Colors.transparent,
             foregroundColor: Colors.white,
-            disabledBackgroundColor:
-                keepColorWhenDisabled ? color : const Color(0xFFE5E5E5),
-            disabledForegroundColor:
-                keepColorWhenDisabled ? Colors.white : const Color(0xFFAFAFAF),
-            minimumSize: const Size.fromHeight(52),
+            disabledBackgroundColor: Colors.transparent,
+            disabledForegroundColor: const Color(0xFFAFAFAF),
+            minimumSize: const Size.fromHeight(56),
             elevation: 0,
+            shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(28)),
           ),
           child: Text(label,
               textAlign: TextAlign.center,
@@ -781,11 +856,12 @@ class JLSpeakerButton extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: playing ? JLColors.blueDark : JLColors.blue,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+                colors: [JLColors.violetLight, JLColors.indigo]),
             shape: BoxShape.circle,
-            boxShadow: const [
-              BoxShadow(color: JLColors.blueDark, offset: Offset(0, 4)),
+            boxShadow: [
+              BoxShadow(color: Color(0x40171321), offset: Offset(0, 4), blurRadius: 12),
             ],
           ),
           child: Material(
@@ -822,22 +898,22 @@ class JLOptionButton extends StatelessWidget {
       required this.onPressed});
 
   Color get _bg => switch (state) {
-        JLOptionState.normal => Colors.white,
-        JLOptionState.selected => JLColors.blueLight,
-        JLOptionState.correct => JLColors.greenTint,
-        JLOptionState.wrong => JLColors.redLight,
+        JLOptionState.normal => JLColors.surface,
+        JLOptionState.selected => JLColors.violetTint,
+        JLOptionState.correct => JLColors.mint,
+        JLOptionState.wrong => JLColors.coral,
       };
   Color get _border => switch (state) {
         JLOptionState.normal => JLColors.line,
-        JLOptionState.selected => JLColors.blue,
-        JLOptionState.correct => JLColors.green,
-        JLOptionState.wrong => JLColors.red,
+        JLOptionState.selected => JLColors.violet,
+        JLOptionState.correct => JLColors.mint,
+        JLOptionState.wrong => JLColors.coral,
       };
   Color get _text => switch (state) {
         JLOptionState.normal => JLColors.ink,
-        JLOptionState.selected => JLColors.blueDark,
-        JLOptionState.correct => JLColors.greenDark,
-        JLOptionState.wrong => JLColors.redDark,
+        JLOptionState.selected => JLColors.violet,
+        JLOptionState.correct => Colors.white,
+        JLOptionState.wrong => Colors.white,
       };
 
   @override
@@ -845,16 +921,16 @@ class JLOptionButton extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: _bg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _border, width: 2),
             boxShadow: [
-              BoxShadow(color: _border.withOpacity(0.35), offset: const Offset(0, 4)),
+              BoxShadow(color: _border.withOpacity(0.25), offset: const Offset(0, 4), blurRadius: 8),
             ],
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               onTap: onPressed,
               child: Padding(
                 padding:
@@ -891,13 +967,13 @@ class JLBarButton extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(28),
             boxShadow: [BoxShadow(color: color, offset: const Offset(0, 4))],
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(28),
               onTap: onPressed,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
