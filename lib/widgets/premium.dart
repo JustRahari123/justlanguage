@@ -753,3 +753,151 @@ class JLSecondaryButton extends StatelessWidget {
     );
   }
 }
+
+/// Big round speaker button, Duolingo-style: a blue circle with a
+/// white speaker icon. Tap to hear the sentence (Female American
+/// English TTS); tap again to stop. Used by listen / translate /
+/// speak exercises. [playing] switches the icon to Stop.
+class JLSpeakerButton extends StatelessWidget {
+  final bool playing;
+  final VoidCallback onPressed;
+  final double size;
+  const JLSpeakerButton(
+      {super.key, required this.playing, required this.onPressed, this.size = 72});
+  @override
+  Widget build(BuildContext context) => JLPressable(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: playing ? JLColors.blueDark : JLColors.blue,
+            shape: BoxShape.circle,
+            boxShadow: const [
+              BoxShadow(color: JLColors.blueDark, offset: Offset(0, 4)),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: Icon(
+                playing ? Icons.stop : Icons.volume_up,
+                color: Colors.white,
+                size: size * 0.5,
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Answer choice state, Duolingo-style.
+enum JLOptionState { normal, selected, correct, wrong }
+
+/// One big answer choice — a full-width rounded card, Duolingo-style.
+/// Default: white with a light-grey border. Selected: light-blue fill
+/// with a blue border. After answering: green for the correct answer,
+/// red for a wrong pick.
+class JLOptionButton extends StatelessWidget {
+  final String label;
+  final JLOptionState state;
+  final VoidCallback? onPressed;
+  const JLOptionButton(
+      {super.key,
+      required this.label,
+      this.state = JLOptionState.normal,
+      required this.onPressed});
+
+  Color get _bg => switch (state) {
+        JLOptionState.normal => Colors.white,
+        JLOptionState.selected => JLColors.blueLight,
+        JLOptionState.correct => JLColors.greenTint,
+        JLOptionState.wrong => JLColors.redLight,
+      };
+  Color get _border => switch (state) {
+        JLOptionState.normal => JLColors.line,
+        JLOptionState.selected => JLColors.blue,
+        JLOptionState.correct => JLColors.green,
+        JLOptionState.wrong => JLColors.red,
+      };
+  Color get _text => switch (state) {
+        JLOptionState.normal => JLColors.ink,
+        JLOptionState.selected => JLColors.blueDark,
+        JLOptionState.correct => JLColors.greenDark,
+        JLOptionState.wrong => JLColors.redDark,
+      };
+
+  @override
+  Widget build(BuildContext context) => JLPressable(
+        child: Container(
+          decoration: BoxDecoration(
+            color: _bg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _border, width: 2),
+            boxShadow: [
+              BoxShadow(color: _border.withOpacity(0.35), offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onPressed,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: _text)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Big button for use on a colored bar: white fill, colored bold text,
+/// darker bottom edge. Used by the lesson feedback bar (green/red).
+class JLBarButton extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+  const JLBarButton(
+      {super.key,
+      required this.label,
+      required this.color,
+      required this.onPressed});
+  @override
+  Widget build(BuildContext context) => JLPressable(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [BoxShadow(color: color, offset: const Offset(0, 4))],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Text(label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: color)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
