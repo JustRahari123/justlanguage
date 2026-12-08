@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'cloud_tts.dart';
 
 /// Real voice for JustLanguage — the phone's own text-to-speech engine
 /// (flutter_tts), NOT a recording and NOT a simulation.
@@ -135,6 +136,14 @@ class InMemoryVoiceStore implements VoiceStore {
 /// Real lesson audio. Replaces the old simulated `AudioPreview`
 /// (2-second fake "playing" with no sound) — there is no fake audio
 /// left anywhere in the app.
+///
+/// Voice, in order (user chose Google Cloud TTS, 2026-12-08):
+/// 1. Google Cloud TTS live (en-US-Neural2-F, female American
+///    English) when a `GOOGLE_TTS_API_KEY` was supplied at build
+///    time and the phone is online — with a per-sentence cache.
+/// 2. The phone's own voice (flutter_tts) when there is no key,
+///    no internet, or the cloud call fails. The lesson never goes
+///    silent because the cloud voice is unavailable.
 class LessonAudio extends ChangeNotifier {
   static const String defaultLocale = 'en-US';
   static const String sampleText =
@@ -143,13 +152,104 @@ class LessonAudio extends ChangeNotifier {
   static const double normalRate = 1.0;
   static const double pitch = 1.0;
 
+  /// Cloud speaking rates (a neural voice at 0.5x sounds stretched;
+  /// 0.75x is slow and still natural).
+  static const double cloudSlowRate = GoogleCloudTts.slowRate;
+  static const double cloudNormalRate = GoogleCloudTts.normalRate;
+
+  /// True when a cloud key was supplied at build time (or injected
+  /// in tests) — the cloud voice is available to try.
+  bool get cloudEnabled => _cloudApiKey.isNotEmpty;
+
+  /// Which voice is actually speaking now: 'cloud' or 'device'.
+  /// Shown in Voice settings so the user can see what they hear.
+  String get voiceSource => _lastSpokeCloud ? 'cloud' : 'device';
+
   final TtsEngine _engine;
   final VoiceStore _store;
+  final CloudTtsClient? _cloudTts;
+  final CloudAudioPlayer? _cloudPlayer;
+  final String _cloudApiKey;
+  bool _lastSpokeCloud = false;
 
-  LessonAudio({TtsEngine? engine, VoiceStore? store})
-      : _engine = engine ?? RealTtsEngine(),
-        _store = store ?? InMemoryVoiceStore() {
+  LessonAudio({
+    TtsEngine? engine,
+    VoiceStore? store,
+    CloudTtsClient? cloudTts,
+    CloudAudioPlayer? cloudPlayer,
+    String? cloudApiKey,
+  })  : _engine = engine ?? RealTtsEngine(),
+        _store = store ?? InMemoryVoiceStore(),
+        _cloudTts = cloudTts,
+        _cloudPlayer = cloudPlayer,
+        _cloudApiKey = cloudApiKey ?? GoogleCloudTts.apiKey {
     _engine.setCompletionHandler(_onUtteranceComplete);
+    _cloudPlayer?.setCompletionHandler(_onUtteranceComplete);
+  }
+
+  /// Cloud rate for the current speed toggle.
+  double get _cloudRate => slow ? cloudSlowRate : cloudNormalRate;
+
+  /// Lazy real cloud client — only created when a key exists, so a
+  /// build without a key never touches the network or a plugin.
+  /// Cached in a field: a new client per call would lose the
+  /// per-sentence audio cache.
+  CloudTtsClient? _cloudClient;
+  CloudTtsClient get _cloud =>
+      _cloudTts ?? (_cloudClient ??= RealCloudTtsClient(apiKey: _cloudApiKey));
+
+  CloudAudioPlayer? _cloudPlayerInstance;
+  CloudAudioPlayer get _player {
+    final injected = _cloudPlayer;
+    if (injected != null) return injected;
+    final player = _cloudPlayerInstance ??= RealCloudAudioPlayer();
+    player.setCompletionHandler(_onUtteranceComplete);
+    return player;
+  }
+
+  /// Speaks one piece of text: cloud first (when enabled), device
+  /// voice on any cloud failure. Returns true when something spoke.
+  /// Never throws — a failure is reported in [audioError] instead.
+  Future<bool> _speakText(String text) async {
+    if (cloudEnabled) {
+      try {
+        final bytes = await _cloud.synthesize(text, _cloudRate);
+        if (bytes != null && bytes.isNotEmpty) {
+          _lastSpokeCloud = true;
+          await _player.playBytes(bytes);
+          return true;
+        }
+      } catch (e) {
+        debugPrint('JustLanguage cloud voice failed, using device: $e');
+      }
+      // Cloud failed: fall through to the device voice below.
+      try {
+        await _player.stop();
+      } catch (_) {}
+    }
+    _lastSpokeCloud = false;
+    await loadVoices();
+    await _engine.awaitSpeakCompletion(true);
+    await _applyVoice();
+    await _engine.speak(text);
+    return true;
+  }
+
+  /// Stops both the cloud player and the device engine. The cloud
+  /// player is only touched when it was actually created (cloud
+  /// enabled or injected in tests) — a build without a key must
+  /// never construct an audio player just to stop it.
+  Future<void> _stopAll() async {
+    if (_cloudPlayer != null || _cloudPlayerInstance != null) {
+      try {
+        await _player.stop();
+      } catch (_) {}
+    }
+    try {
+      await _engine.stop();
+    } catch (_) {
+      // Stopping must never crash the app.
+    }
   }
 
   /// Label of what is playing now (`'dialogue'`, a dialogue line, a
@@ -259,12 +359,9 @@ class LessonAudio extends ChangeNotifier {
     await stop();
     audioError = null;
     try {
-      await loadVoices();
-      await _engine.awaitSpeakCompletion(true);
-      await _applyVoice();
       playingLabel = label;
       notifyListeners();
-      await _engine.speak(label);
+      await _speakText(label);
       if (playingLabel == label) {
         playingLabel = null;
         notifyListeners();
@@ -292,14 +389,11 @@ class LessonAudio extends ChangeNotifier {
     final token = ++_dialogueToken;
     _sequential = true;
     try {
-      await loadVoices();
-      await _engine.awaitSpeakCompletion(true);
-      await _applyVoice();
       playingLabel = 'dialogue';
       notifyListeners();
       for (final line in lines) {
         if (token != _dialogueToken) return false; // stopped / replaced
-        await _engine.speak(line);
+        await _speakText(line);
       }
       if (token == _dialogueToken) {
         playingLabel = null;
@@ -331,14 +425,11 @@ class LessonAudio extends ChangeNotifier {
     final token = ++_dialogueToken;
     _sequential = true;
     try {
-      await loadVoices();
-      await _engine.awaitSpeakCompletion(true);
-      await _applyVoice();
       playingLabel = word;
       notifyListeners();
-      await _engine.speak(word);
+      await _speakText(word);
       if (token != _dialogueToken) return false;
-      await _engine.speak(example);
+      await _speakText(example);
       if (token == _dialogueToken) {
         playingLabel = null;
         notifyListeners();
@@ -410,11 +501,7 @@ class LessonAudio extends ChangeNotifier {
       playingLabel = null;
       notifyListeners();
     }
-    try {
-      await _engine.stop();
-    } catch (_) {
-      // Stopping must never crash the app.
-    }
+    await _stopAll();
   }
 
   @override
