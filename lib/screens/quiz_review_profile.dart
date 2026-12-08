@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../main.dart';
 import '../services/app_state.dart';
 import '../widgets/illustrations.dart';
@@ -241,7 +243,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 }
 
-class ProfileScreen extends StatelessWidget {
+/// Profile — the learner's own page. Photo, name and daily goal are
+/// editable here and saved at once, so they survive a restart and
+/// show on Home too. The placement test is NOT here: it is for new
+/// users only, and a returning learner never sees it again.
+class ProfileScreen extends StatefulWidget {
   final AppState state;
   final LessonAudio audio;
   final VoidCallback onExit;
@@ -249,18 +255,130 @@ class ProfileScreen extends StatelessWidget {
   final VoidCallback? onExam;
   const ProfileScreen({super.key, required this.state, required this.audio, required this.onExit, required this.onVoice, this.onExam});
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final TextEditingController _nameCtrl;
+  bool _photoBusy = false;
+  String? _photoError;
+
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: _s.userName ?? '');
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  /// Pick a photo from the gallery or the camera. The image is
+  /// downscaled to 512px so the saved photo stays small. A failure
+  /// (no permission, no camera) shows a plain message, never a crash.
+  Future<void> _pickPhoto(ImageSource source) async {
+    setState(() {
+      _photoBusy = true;
+      _photoError = null;
+    });
+    try {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 70,
+      );
+      if (file == null) {
+        if (mounted) setState(() => _photoBusy = false);
+        return; // The learner cancelled the picker — nothing to do.
+      }
+      final bytes = await file.readAsBytes();
+      _s.setProfilePhoto(base64Encode(bytes));
+      if (mounted) setState(() => _photoBusy = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _photoBusy = false;
+          _photoError =
+              'Could not use that photo. Please check the permission and try again.';
+        });
+      }
+    }
+  }
+
+  void _saveName() {
+    final clean = _nameCtrl.text.trim();
+    if (clean.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please enter a name first.')));
+      return;
+    }
+    _s.updateDisplayName(clean);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Name saved: $clean')));
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: JLAppBar(title: 'Profile', onBack: onExit),
+        appBar: JLAppBar(title: 'Profile', onBack: widget.onExit),
         body: SafeArea(
           child: JLPage(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(state.userName ?? 'Learner', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-            Text(state.userEmail ?? ''),
-            Text('Learning English • Level ${state.level} • All lessons free'),
+            Row(children: [
+              JLProfileAvatar(photoBase64: _s.profilePhotoBase64, name: _s.userName ?? 'Learner', size: 72),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_s.userName ?? 'Learner', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+                  Text(_s.userEmail ?? ''),
+                  Text('Learning English • Level ${_s.level} • All lessons free'),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: JLSecondaryButton(label: _photoBusy ? 'Choosing photo…' : 'Change photo', onPressed: _photoBusy ? null : () => _pickPhoto(ImageSource.gallery))),
+              const SizedBox(width: 12),
+              Expanded(child: JLSecondaryButton(label: 'Take a photo', onPressed: _photoBusy ? null : () => _pickPhoto(ImageSource.camera))),
+            ]),
+            if (_s.profilePhotoBase64 != null) ...[
+              const SizedBox(height: 12),
+              JLSecondaryButton(label: 'Remove photo', onPressed: () => _s.removeProfilePhoto()),
+            ],
+            if (_photoError != null) ...[
+              const SizedBox(height: 12),
+              JLInlineError(message: _photoError!),
+            ],
+            const SizedBox(height: 20),
+            const Text('Your name', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
+            const SizedBox(height: 8),
+            TextField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'Display name', border: OutlineInputBorder())),
+            const SizedBox(height: 12),
+            JLPrimaryButton(label: 'Save name', onPressed: _saveName),
+            const SizedBox(height: 20),
+            const Text('Daily goal', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
+            const SizedBox(height: 8),
+            const Text('How much XP do you want to earn every day? Your streak keeps going when you reach it.'),
+            const SizedBox(height: 12),
+            Row(children: [
+              for (final goal in [10, 20, 50])
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: goal == 50 ? 0 : 12),
+                    child: _s.dailyGoalXp == goal
+                        ? JLPrimaryButton(label: '$goal XP ✓', onPressed: null)
+                        : JLSecondaryButton(label: '$goal XP', onPressed: () => _s.setDailyGoal(goal)),
+                  ),
+                ),
+            ]),
             const SizedBox(height: 16),
-            Row(children: [Expanded(child: _Info('Streak', '${state.streak} days', JLColors.orange, JLColors.orangeLight)), const SizedBox(width: 12), Expanded(child: _Info('XP', '${state.xp}', JLColors.goldDark, JLColors.goldLight)), const SizedBox(width: 12), Expanded(child: _Info('Words', '${state.knownWords.length}', JLColors.blue, JLColors.blueLight))]),
+            Row(children: [Expanded(child: _Info('Streak', '${_s.streak} days', JLColors.orange, JLColors.orangeLight)), const SizedBox(width: 12), Expanded(child: _Info('XP', '${_s.xp}', JLColors.goldDark, JLColors.goldLight)), const SizedBox(width: 12), Expanded(child: _Info('Words', '${_s.knownWords.length}', JLColors.blue, JLColors.blueLight))]),
             const SizedBox(height: 20),
             const Text('Lessons & Exam', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
             const SizedBox(height: 8),
@@ -272,13 +390,13 @@ class ProfileScreen extends StatelessWidget {
               Text('• Free mock practice test\n• Book the real test: Single \$70 or 2 tests \$118\n• Pay with Mobile Money, get a voucher code'),
             ])),
             const SizedBox(height: 16),
-            JLPrimaryButton(label: 'Exam — practice & book the real test', onPressed: onExam ?? () {}),
+            JLPrimaryButton(label: 'Exam — practice & book the real test', onPressed: widget.onExam ?? () {}),
             const SizedBox(height: 12),
-            JLSecondaryButton(label: 'Voice: ${audio.selectedVoice?.displayName ?? 'Female • American English'} — change voice', onPressed: onVoice),
+            JLSecondaryButton(label: 'Voice: ${widget.audio.selectedVoice?.displayName ?? 'Female • American English'} — change voice', onPressed: widget.onVoice),
             const SizedBox(height: 12),
-            JLSecondaryButton(label: 'Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'} — tap to switch', onPressed: () { state.chooseTranslationLang(state.translationLang == 'malagasy' ? 'french' : 'malagasy'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'}.'))); }),
+            JLSecondaryButton(label: 'Translation language: ${_s.translationLang == 'malagasy' ? 'Malagasy' : 'French'} — tap to switch', onPressed: () { _s.chooseTranslationLang(_s.translationLang == 'malagasy' ? 'french' : 'malagasy'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Translation language: ${_s.translationLang == 'malagasy' ? 'Malagasy' : 'French'}.'))); }),
             const SizedBox(height: 12),
-            JLSecondaryButton(label: 'Log out', onPressed: () { state.logOut(); onExit(); }),
+            JLSecondaryButton(label: 'Log out', onPressed: () { _s.logOut(); widget.onExit(); }),
             const SizedBox(height: 16),
             const Center(child: Text('JustLanguage v0.1 • No live payments yet.\nExam booking payment in v0.1 is a mock — no money is taken.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 13))),
           ]),
