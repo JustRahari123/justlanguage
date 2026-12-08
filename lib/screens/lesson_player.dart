@@ -7,6 +7,12 @@ import '../models/lesson.dart';
 
 /// Duolingo-style Lesson Player — one small exercise at a time.
 ///
+/// Layout, like real Duolingo: X close button + green progress bar +
+/// hearts + XP at the top; big question text; a big round speaker
+/// button to hear the sentence; answer choices as big rounded cards;
+/// after answering, a green (correct) or red (wrong) feedback bar is
+/// fixed at the bottom with a big CONTINUE button.
+///
 /// English lessons only (locked 2026-12-07). Translations are French
 /// (default) or Malagasy, chosen by the user — never a French track. One lesson = 12 exercises, ~5 minutes:
 /// listen → translate → match → fill → translate back → listen →
@@ -116,6 +122,29 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         DuoExerciseType.chooseSentence => 'Choose the correct sentence',
         DuoExerciseType.speak => 'Speak — listen and repeat',
         DuoExerciseType.wordOrder => 'Build the sentence',
+      };
+
+  /// Bright color per exercise type, Duolingo-style.
+  Color _typeColor(DuoExerciseType type) => switch (type) {
+        DuoExerciseType.listenChoose => JLColors.blueDark,
+        DuoExerciseType.translateEnFr => JLColors.greenDark,
+        DuoExerciseType.translateFrEn => JLColors.purpleDark,
+        DuoExerciseType.match => JLColors.orangeDark,
+        DuoExerciseType.fillBlank => JLColors.pinkDark,
+        DuoExerciseType.chooseSentence => JLColors.goldDark,
+        DuoExerciseType.speak => JLColors.redDark,
+        DuoExerciseType.wordOrder => JLColors.blueDark,
+      };
+
+  Color _typeTint(DuoExerciseType type) => switch (type) {
+        DuoExerciseType.listenChoose => JLColors.blueLight,
+        DuoExerciseType.translateEnFr => JLColors.greenTint,
+        DuoExerciseType.translateFrEn => JLColors.purpleLight,
+        DuoExerciseType.match => JLColors.orangeLight,
+        DuoExerciseType.fillBlank => JLColors.pinkLight,
+        DuoExerciseType.chooseSentence => JLColors.goldLight,
+        DuoExerciseType.speak => JLColors.redLight,
+        DuoExerciseType.wordOrder => JLColors.blueLight,
       };
 
   /// Translation-language choice (French default, Malagasy optional).
@@ -254,28 +283,44 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
     final ex = d.exercises[p.index];
     return Scaffold(
-      appBar: JLAppBar(title: d.title, onBack: widget.onExit),
+      // Duolingo-style feedback bar, fixed at the bottom after answering.
+      bottomNavigationBar: _answered ? _feedbackBar(ex, _wasCorrect) : null,
       body: SafeArea(
         child: JLPage(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // Top bar: X to quit + green progress bar + hearts + XP.
               Row(children: [
+                IconButton(
+                  icon: const Icon(Icons.close, color: JLColors.muted),
+                  onPressed: widget.onExit,
+                  tooltip: 'Quit lesson',
+                ),
                 Expanded(
-                  child: LinearProgressIndicator(
-                    value: p.index / total,
-                    backgroundColor: const Color(0xFFEEEEEE),
-                    color: const Color(0xFF111111),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: p.index / total,
+                      minHeight: 16,
+                      backgroundColor: JLColors.greenLight,
+                      color: JLColors.green,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Icon(Icons.favorite, color: Colors.red, size: 20),
-                Text(' ${p.hearts}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                const SizedBox(width: 12),
-                Text('${p.xp} XP', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                const Icon(Icons.favorite, color: JLColors.red, size: 22),
+                Text(' ${p.hearts}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: JLColors.red)),
+                const SizedBox(width: 8),
+                const Icon(Icons.star, color: JLColors.gold, size: 22),
+                Text(' ${p.xp} XP', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: JLColors.goldDark)),
               ]),
-              const SizedBox(height: 8),
-              Text('Exercise ${p.index + 1} of $total — ${_typeLabel(ex.type)}', style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: _typeTint(ex.type), borderRadius: BorderRadius.circular(20)),
+                child: Text('Exercise ${p.index + 1} of $total — ${_typeLabel(ex.type)}', style: TextStyle(color: _typeColor(ex.type), fontWeight: FontWeight.w800)),
+              ),
               const SizedBox(height: 4),
               Text('Goal: ${d.goal}', style: const TextStyle(fontSize: 15)),
               const Padding(
@@ -320,23 +365,55 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   /// Option exercises: listen/translate/choose/fill — pick one, Check,
   /// instant feedback, Continue.
+  /// Option state for a multiple-choice exercise: blue when picked,
+  /// green for the right answer and red for a wrong pick (after Check).
+  JLOptionState _optionState(DuoExercise ex, int i) {
+    if (!_answered) {
+      return _selected == i ? JLOptionState.selected : JLOptionState.normal;
+    }
+    if (i == ex.correctIndex) return JLOptionState.correct;
+    if (i == _selected) return JLOptionState.wrong;
+    return JLOptionState.normal;
+  }
+
   Widget _optionsExercise(DuoExercise ex, {String? playText}) {
     final displayOptions = _optionsFor(ex);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (playText != null) ...[
-        JLSecondaryButton(
-          label: widget.audio.playingLabel == playText ? 'Stop' : 'Hear it',
-          onPressed: () => widget.audio.play(playText),
-        ),
-        const SizedBox(height: 12),
+        Row(children: [
+          JLSpeakerButton(
+            playing: widget.audio.playingLabel == playText,
+            onPressed: () => widget.audio.play(playText),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              widget.audio.playingLabel == playText
+                  ? 'Playing…'
+                  : 'Tap the speaker to hear it',
+              style: const TextStyle(
+                  color: JLColors.muted, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 16),
       ],
-      Text(_promptFor(ex), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 16),
+      Text(_promptFor(ex),
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w900, color: JLColors.ink)),
+      const SizedBox(height: 20),
       ...List.generate(displayOptions.length, (i) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _selected == i
-                ? JLPrimaryButton(label: displayOptions[i], onPressed: _answered ? null : () => setState(() => _selected = i))
-                : JLSecondaryButton(label: displayOptions[i], onPressed: _answered ? null : () { jlTapFeedback(); setState(() => _selected = i); }),
+            child: JLOptionButton(
+              label: displayOptions[i],
+              state: _optionState(ex, i),
+              onPressed: _answered
+                  ? null
+                  : () {
+                      jlTapFeedback();
+                      setState(() => _selected = i);
+                    },
+            ),
           )),
       if (!_answered) ...[
         const SizedBox(height: 4),
@@ -344,8 +421,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           label: 'Check',
           onPressed: _selected == null ? null : () => _check(ex, _selected == ex.correctIndex),
         ),
-      ] else
-        _feedback(ex, _wasCorrect),
+      ],
     ]);
   }
 
@@ -354,15 +430,24 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final shown = sentence.replaceAll('___', '_____');
     final displayOptions = _optionsFor(ex);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_promptFor(ex), style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w700)),
+      Text(_promptFor(ex), style: const TextStyle(color: JLColors.muted, fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
-      Text(shown, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 16),
+      Text(shown,
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w900, color: JLColors.ink)),
+      const SizedBox(height: 20),
       ...List.generate(displayOptions.length, (i) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _selected == i
-                ? JLPrimaryButton(label: displayOptions[i], onPressed: _answered ? null : () => setState(() => _selected = i))
-                : JLSecondaryButton(label: displayOptions[i], onPressed: _answered ? null : () { jlTapFeedback(); setState(() => _selected = i); }),
+            child: JLOptionButton(
+              label: displayOptions[i],
+              state: _optionState(ex, i),
+              onPressed: _answered
+                  ? null
+                  : () {
+                      jlTapFeedback();
+                      setState(() => _selected = i);
+                    },
+            ),
           )),
       if (!_answered) ...[
         const SizedBox(height: 4),
@@ -370,8 +455,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           label: 'Check',
           onPressed: _selected == null ? null : () => _check(ex, _selected == ex.correctIndex),
         ),
-      ] else
-        _feedback(ex, _wasCorrect),
+      ],
     ]);
   }
 
@@ -381,8 +465,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final rightValues = [...ex.pairs.map((p) => s.useMalagasy ? p.mg : p.fr)].reversed.toList();
     final done = _matched.length == ex.pairs.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_promptFor(ex), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 16),
+      Text(_promptFor(ex),
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w900, color: JLColors.ink)),
+      const SizedBox(height: 20),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(
@@ -391,13 +477,21 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               final isSelected = _selectedEn == pair.en;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: isMatched
-                      ? JLPrimaryButton(label: '✓ ${pair.en}', onPressed: null)
+                child: JLOptionButton(
+                  label: isMatched ? '✓ ${pair.en}' : pair.en,
+                  state: isMatched
+                      ? JLOptionState.correct
                       : (isSelected
-                          ? JLPrimaryButton(label: pair.en, onPressed: _answered ? null : () => setState(() => _selectedEn = null))
-                          : JLSecondaryButton(label: pair.en, onPressed: _answered ? null : () { jlTapFeedback(); setState(() => _selectedEn = pair.en); }))),
+                          ? JLOptionState.selected
+                          : JLOptionState.normal),
+                  onPressed: _answered
+                      ? null
+                      : () {
+                          jlTapFeedback();
+                          setState(() => _selectedEn =
+                              isSelected ? null : pair.en);
+                        },
+                ),
               );
             }).toList(),
           ),
@@ -412,28 +506,26 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               final isMatched = _matched.containsKey(en);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: isMatched
-                      ? JLPrimaryButton(label: '✓ $rightValue', onPressed: null)
-                      : JLSecondaryButton(
-                          label: rightValue,
-                          onPressed: _answered || _selectedEn == null
-                              ? null
-                              : () {
-                                  jlTapFeedback();
-                                  setState(() {
-                                    if (ex.pairs.any((p) =>
-                                        p.en == _selectedEn &&
-                                        (s.useMalagasy ? p.mg : p.fr) == rightValue)) {
-                                      _matched[_selectedEn!] = rightValue;
-                                    } else {
-                                      _mistakes++;
-                                    }
-                                    _selectedEn = null;
-                                  });
-                                },
-                        ),
+                child: JLOptionButton(
+                  label: isMatched ? '✓ $rightValue' : rightValue,
+                  state: isMatched
+                      ? JLOptionState.correct
+                      : JLOptionState.normal,
+                  onPressed: _answered || _selectedEn == null
+                      ? null
+                      : () {
+                          jlTapFeedback();
+                          setState(() {
+                            if (ex.pairs.any((p) =>
+                                p.en == _selectedEn &&
+                                (s.useMalagasy ? p.mg : p.fr) == rightValue)) {
+                              _matched[_selectedEn!] = rightValue;
+                            } else {
+                              _mistakes++;
+                            }
+                            _selectedEn = null;
+                          });
+                        },
                 ),
               );
             }).toList(),
@@ -450,20 +542,25 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           label: 'Check',
           onPressed: !done ? null : () => _check(ex, _mistakes == 0),
         ),
-      ] else
-        _feedback(ex, _wasCorrect),
+      ],
     ]);
   }
 
   Widget _speak(DuoExercise ex) {
     final text = ex.audioText ?? '';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_promptFor(ex), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+      Text(_promptFor(ex),
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w900, color: JLColors.ink)),
       const SizedBox(height: 12),
       JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-          IconButton(icon: Icon(widget.audio.playingLabel == text ? Icons.stop : Icons.play_arrow), onPressed: () => widget.audio.play(text)),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.ink))),
+          JLSpeakerButton(
+            playing: widget.audio.playingLabel == text,
+            onPressed: () => widget.audio.play(text),
+            size: 56,
+          ),
         ]),
         if (s.useMalagasy && ex.audioTextMg != null)
           Padding(
@@ -490,13 +587,13 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                       _spokenLines.remove(_progress!.index);
                     }
                   }),
-          child: Text(_spoken ? 'Done ✓ — tap to undo' : 'I said it', style: const TextStyle(color: Color(0xFF111111), fontWeight: FontWeight.w700)),
+          child: Text(_spoken ? 'Done ✓ — tap to undo' : 'I said it', style: const TextStyle(color: JLColors.blue, fontWeight: FontWeight.w700)),
         ),
       ])),
       const SizedBox(height: 8),
       TextButton(
         onPressed: () => setState(() => _micHelp = !_micHelp),
-        child: const Text('Microphone not working?', style: TextStyle(color: Color(0xFF111111), fontWeight: FontWeight.w700)),
+        child: const Text('Microphone not working?', style: TextStyle(color: JLColors.blue, fontWeight: FontWeight.w700)),
       ),
       if (_micHelp) ...[
         JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -515,16 +612,17 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           label: 'Check',
           onPressed: !_spoken ? null : () => _check(ex, true),
         ),
-      ] else
-        _feedback(ex, true),
+      ],
     ]);
   }
 
   Widget _wordOrder(DuoExercise ex) {
     final complete = _built.length == ex.words.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_promptFor(ex), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 16),
+      Text(_promptFor(ex),
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w900, color: JLColors.ink)),
+      const SizedBox(height: 20),
       JLCard(
         child: _built.isEmpty
             ? const Text('Tap the words below, in order.', style: TextStyle(color: Colors.grey))
@@ -532,7 +630,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: _built.asMap().entries.map((e) => ActionChip(
-                      label: Text(e.value, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      backgroundColor: JLColors.greenLight,
+                      label: Text(e.value, style: const TextStyle(fontWeight: FontWeight.w700, color: JLColors.greenDark)),
                       onPressed: _answered ? null : () => setState(() => _built.removeAt(e.key)),
                     )).toList(),
               ),
@@ -549,7 +648,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               ? '$w (${ex.wordsMg[entry.key]})'
               : w;
           return ActionChip(
-            label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            backgroundColor: JLColors.blueLight,
+            label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: JLColors.blueDark)),
             onPressed: _answered || used ? null : () { jlTapFeedback(); setState(() => _built.add(w)); },
           );
         }).toList(),
@@ -570,42 +670,88 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   _check(ex, correct);
                 },
         ),
-      ] else
-        _feedback(ex, _wasCorrect),
+      ],
     ]);
   }
 
-  Widget _feedback(DuoExercise ex, bool correct) {
+  /// Duolingo-style feedback bar, fixed at the bottom of the screen
+  /// after answering: green when correct ("Correct! +2 XP"), red when
+  /// wrong ("Not quite. −1 heart" + the correct answer), with a big
+  /// white CONTINUE button. A wrong answer shakes once (JLAnswerFeedback).
+  Widget _feedbackBar(DuoExercise ex, bool correct) {
     final p = _progress!;
     final isLast = p.index >= duo!.exercises.length;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 12),
-      JLAnswerFeedback(
-        correct: correct,
-        child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(
-            correct ? 'Correct! +2 XP' : 'Not quite. −1 heart',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-          ),
-          const SizedBox(height: 4),
-          Text(_explanationFor(ex)),
-          if (!correct && ex.correctIndex != null && ex.options.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('Correct answer: ${_optionsFor(ex)[ex.correctIndex!]}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          if (!correct && ex.type == DuoExerciseType.wordOrder)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                'Correct order: ${s.useMalagasy && ex.correctMg != null ? ex.correctMg! : ex.correctOrder.join(' ')}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+    final color = correct ? JLColors.green : JLColors.red;
+    final dark = correct ? JLColors.greenDark : JLColors.redDark;
+    return JLAnswerFeedback(
+      correct: correct,
+      child: Container(
+        width: double.infinity,
+        color: color,
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Icon(
+                        correct ? Icons.check_circle : Icons.cancel,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          correct ? 'Correct! +2 XP' : 'Not quite. −1 heart',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              color: Colors.white),
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text(_explanationFor(ex),
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 15, height: 1.4)),
+                    if (!correct &&
+                        ex.correctIndex != null &&
+                        ex.options.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Correct answer: ${_optionsFor(ex)[ex.correctIndex!]}',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, color: Colors.white),
+                        ),
+                      ),
+                    if (!correct && ex.type == DuoExerciseType.wordOrder)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Correct order: ${s.useMalagasy && ex.correctMg != null ? ex.correctMg! : ex.correctOrder.join(' ')}',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, color: Colors.white),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    JLBarButton(
+                      label: isLast ? 'See result' : 'Continue',
+                      color: dark,
+                      onPressed: _continue,
+                    ),
+                  ],
+                ),
               ),
             ),
-        ])),
+          ),
+        ),
       ),
-      const SizedBox(height: 12),
-      JLPrimaryButton(label: isLast ? 'See result' : 'Continue', onPressed: _continue),
-    ]);
+    );
   }
 }
