@@ -66,6 +66,36 @@ void main() {
       expect(reopened.nextDuoLessonIndex, 0); // only one lesson loaded.
     });
 
+    test('Exam Prep unlock survives a restart (the success path saves)', () async {
+      final store = MemoryProfileStore();
+      final first = AppState(store: store);
+      await first.signUp('Justino', 'justino@example.com');
+      expect(first.examPrepUnlocked, isFalse);
+      first.purchaseExamPrepMock('MVola', succeed: true);
+      expect(first.examPrepUnlocked, isTrue);
+      // Let the fire-and-forget save land in the memory store.
+      await Future<void>.delayed(Duration.zero);
+
+      // A brand-new AppState = the app reopened after a restart.
+      final reopened = AppState(store: store);
+      expect(await reopened.restoreSession(), isTrue);
+      expect(reopened.examPrepUnlocked, isTrue);
+      expect(reopened.examPrepPaymentMethod, 'MVola');
+    });
+
+    test('chooseTrack survives a restart (the track choice saves)', () async {
+      final store = MemoryProfileStore();
+      final first = AppState(store: store);
+      await first.signUp('Justino', 'justino@example.com');
+      first.chooseTrack('french');
+      expect(first.activeCourseLang, 'french');
+      await Future<void>.delayed(Duration.zero);
+
+      final reopened = AppState(store: store);
+      expect(await reopened.restoreSession(), isTrue);
+      expect(reopened.activeCourseLang, 'french');
+    });
+
     test('no saved account means no session to restore', () async {
       final reopened = AppState(store: MemoryProfileStore());
       expect(await reopened.restoreSession(), isFalse);
