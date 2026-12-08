@@ -323,6 +323,16 @@ class DuoProgress {
   bool get isFailed => hearts <= 0;
   bool get isDone => isComplete || isFailed;
 
+  /// A wrong answer does NOT move the lesson on any more: the
+  /// learner retries the SAME exercise (2026-12-08). [record]
+  /// still advances on a correct answer and still advances after a
+  /// wrong one, so [retryCurrent] steps back to the same exercise.
+  /// Hearts are already lost by the wrong [record] call; retrying
+  /// costs no extra heart.
+  void retryCurrent() {
+    if (index > 0 && !isComplete) index--;
+  }
+
   /// Record one exercise. Correct on the first try earns XP; a wrong
   /// answer costs one heart. Either way, the lesson moves on.
   void record(bool correctFirstTry) {
