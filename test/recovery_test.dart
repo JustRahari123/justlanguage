@@ -16,12 +16,11 @@ import 'package:justlanguage/services/app_state.dart';
 /// tester.pump(Duration) — never pumpAndSettle (the periodic timer
 /// would never settle).
 
-Future<AppState> loadState({bool pro = false}) async {
+Future<AppState> loadState() async {
   final s = AppState();
   await s.loadLesson();
   expect(s.lesson, isNotNull, reason: 'lesson JSON must load for UI tests');
   await s.signUp('Test Learner', 'test@example.com');
-  if (pro) s.unlockProMock('MVola');
   return s;
 }
 
@@ -256,7 +255,7 @@ void main() {
     });
 
     testWidgets('marking a word can be undone', (tester) async {
-      final state = await loadState(pro: true);
+      final state = await loadState();
       await tester.pumpWidget(MaterialApp(
           home: ReviewScreen(state: state, onExit: () {})));
       await tester.pumpAndSettle();
