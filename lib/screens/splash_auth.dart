@@ -19,15 +19,27 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: JLColors.green,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(color: JLColors.greenDark, offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: const JLLogo(size: 96),
+                ),
+                const SizedBox(height: 16),
                 Text('JustLanguage', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: jlFont(context, 36), fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text('Learn English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 16)),
+                const Text('Learn English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 24),
                 const CircularProgressIndicator(color: Colors.white),
               ]),
@@ -59,7 +71,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: JLPage(
           child: JLScrollColumn(
             children: [
-              const Text('JustLanguage', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              const Row(children: [
+                JLLogo(size: 32),
+                SizedBox(width: 8),
+                Text('JustLanguage', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
+              ]),
               const Spacer(),
               const Center(child: JLMascot(size: 120)),
               const SizedBox(height: 24),
@@ -67,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(height: 12),
               Text(s['body']!, style: const TextStyle(fontSize: 18, height: 1.5)),
               const Spacer(),
-              Row(children: List.generate(3, (i) => Container(margin: const EdgeInsets.only(right: 6), width: page == i ? 28 : 10, height: 10, decoration: BoxDecoration(color: page == i ? const Color(0xFF111111) : const Color(0xFFDDDDDD), borderRadius: BorderRadius.circular(5))))),
+              Row(children: List.generate(3, (i) => Container(margin: const EdgeInsets.only(right: 6), width: page == i ? 28 : 10, height: 10, decoration: BoxDecoration(color: page == i ? JLColors.green : JLColors.greenLight, borderRadius: BorderRadius.circular(5))))),
               const SizedBox(height: 20),
               JLPrimaryButton(label: page == 2 ? 'Start' : 'Next', onPressed: () {
                 if (page == 2) { widget.onDone(); } else { setState(() => page++); }
@@ -142,7 +158,9 @@ class _AuthScreenState extends State<AuthScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('JustLanguage', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900)),
+                const Center(child: JLLogo(size: 72)),
+                const SizedBox(height: 12),
+                Text('JustLanguage', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900, color: JLColors.green)),
               const SizedBox(height: 8),
               Text(isSignUp ? 'Create your account' : 'Welcome back', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -166,7 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
               Center(
                 child: TextButton(
                   onPressed: () => setState(() { isSignUp = !isSignUp; error = null; }),
-                  child: Text(isSignUp ? 'Already have an account? Log in' : 'No account yet? Create one', style: const TextStyle(color: Color(0xFF111111), fontWeight: FontWeight.w700)),
+                  child: Text(isSignUp ? 'Already have an account? Log in' : 'No account yet? Create one', style: const TextStyle(color: JLColors.green, fontWeight: FontWeight.w700)),
                 ),
               ),
             ]),
@@ -208,7 +226,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
                 const SizedBox(height: 16),
                 Text('You scored $score / ${questions.length}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
-                Text('Your level is $level.', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900)),
+                Text('Your level is $level.', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900, color: JLColors.green)),
                 const SizedBox(height: 12),
                 const Text('You can start at A1 instead if you prefer. You can retake this test once.', style: TextStyle(fontSize: 16, height: 1.5)),
                 const Spacer(),
@@ -267,8 +285,8 @@ class TrackScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text('JustLanguage teaches English only. Translations are shown in French or Malagasy — your choice below.', textAlign: TextAlign.center),
                 const SizedBox(height: 24),
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Translation language', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                JLCard(tint: JLColors.purpleLight, borderColor: JLColors.purple, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Translation language', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: JLColors.purpleDark)),
                   const Text('Translations in lessons are shown in this language. You can switch later in Profile.'),
                   const SizedBox(height: 12),
                   Row(children: [
@@ -278,7 +296,7 @@ class TrackScreen extends StatelessWidget {
                   ]),
                 ])),
                 const SizedBox(height: 16),
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('English', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), const Text('Explanations in French + Malagasy'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn English', onPressed: () { state.chooseTrack('english'); onDone(); })])),
+                JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('English', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: JLColors.greenDark)), const Text('Explanations in French + Malagasy'), const SizedBox(height: 12), JLPrimaryButton(label: 'Learn English', onPressed: () { state.chooseTrack('english'); onDone(); })])),
                 const SizedBox(height: 16),
               ],
             ),
