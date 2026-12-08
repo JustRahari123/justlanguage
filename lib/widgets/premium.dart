@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'logo_data.dart';
+
 /// Premium feel for JustLanguage, from Chris Raroque's
 /// "How I Make Apps FEEL Premium" (https://youtu.be/MXLF8b15GhQ).
 ///
-/// Adapted to our locks: white + charcoal black only, clean, easy to use,
+/// Adapted to our locks: colorful Duolingo-style look, clean, easy to use,
 /// fully responsive, fast on low-end phones. No packages, no image assets,
 /// no heavy physics. Every animation is short (120-700ms), runs once,
 /// then stops — premium is felt, not seen.
@@ -17,6 +20,64 @@ import 'package:flutter/services.dart';
 ///   L2 toast / message that something happened.
 ///   L3 animation that shows the change happening.
 ///   L4 refined, intentional animation (tested, purposeful motion).
+
+/// JustLanguage color system — Duolingo-style, colorful and playful.
+///
+/// The user asked (2026-12-08) for the app to look like real Duolingo:
+/// bright green primary, a different bright color per section, chunky
+/// rounded buttons with a darker bottom edge (3D feel), colorful
+/// hearts / XP / streak. This is an original JustLanguage palette —
+/// no Duolingo logo, mascot or artwork is copied; only the *feel*
+/// (bright, chunky, playful) is followed. Text stays dark slate
+/// (#3C3C3C) on white for readability; color is carried by buttons,
+/// banners, chips and icons.
+class JLColors {
+  const JLColors._();
+  static const Color green = Color(0xFF58CC02);
+  static const Color greenDark = Color(0xFF46A302);
+  static const Color greenLight = Color(0xFFD7FFB8);
+  static const Color greenTint = Color(0xFFEFFFD9);
+  static const Color blue = Color(0xFF1CB0F6);
+  static const Color blueDark = Color(0xFF1899D6);
+  static const Color blueLight = Color(0xFFDDF4FF);
+  static const Color purple = Color(0xFFCE82FF);
+  static const Color purpleDark = Color(0xFFA568CC);
+  static const Color purpleLight = Color(0xFFF1E4FF);
+  static const Color orange = Color(0xFFFF9600);
+  static const Color orangeDark = Color(0xFFE08600);
+  static const Color orangeLight = Color(0xFFFFE8CC);
+  static const Color pink = Color(0xFFFF86D0);
+  static const Color pinkDark = Color(0xFFE06BAE);
+  static const Color pinkLight = Color(0xFFFFE3F3);
+  static const Color red = Color(0xFFFF4B4B);
+  static const Color redDark = Color(0xFFD33131);
+  static const Color redLight = Color(0xFFFFDFDF);
+  static const Color gold = Color(0xFFFFC800);
+  static const Color goldDark = Color(0xFFD9A400);
+  static const Color goldLight = Color(0xFFFFF3C4);
+  static const Color ink = Color(0xFF3C3C3C);
+  static const Color muted = Color(0xFF777777);
+  static const Color line = Color(0xFFE5E5E5);
+}
+
+/// The JustLanguage logo — the user's own logo (black open book inside
+/// a black cloud outline, on white). Shown as-is, never recolored.
+/// The bytes live in logo_data.dart (base64 text) because the repo push
+/// only accepts text files — see that file.
+class JLLogo extends StatelessWidget {
+  final double size;
+  const JLLogo({super.key, this.size = 64});
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.22),
+        child: Image.memory(
+          base64Decode(jlLogoBase64),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+        ),
+      );
+}
 
 /// One short haptic tick on the moments that matter (quiz answer,
 /// lesson done, Pro unlocked). Free on Android, silent on web.
@@ -138,8 +199,9 @@ class _JLAnswerFeedbackState extends State<JLAnswerFeedback>
 }
 
 /// L4: lesson / quiz done celebration.
-/// A black circle with a white check scales in, XP counts up.
-/// 600-700ms, once, then still. No confetti, no noise.
+/// A green circle with a white check scales in, colorful confetti
+/// dots pop around it, XP counts up in gold.
+/// 600-700ms, once, then still.
 class JLCelebration extends StatelessWidget {
   final int xp;
   final String title;
@@ -157,14 +219,29 @@ class JLCelebration extends StatelessWidget {
               scale: value,
               child: child,
             ),
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: Color(0xFF111111),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.check, color: Colors.white, size: 40),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                const Positioned(left: -34, top: -6, child: _ConfettiDot(JLColors.blue)),
+                const Positioned(right: -36, top: 2, child: _ConfettiDot(JLColors.orange)),
+                const Positioned(left: -28, bottom: -8, child: _ConfettiDot(JLColors.gold)),
+                const Positioned(right: -30, bottom: -4, child: _ConfettiDot(JLColors.pink)),
+                const Positioned(left: -8, top: -26, child: _ConfettiDot(JLColors.purple)),
+                const Positioned(right: -6, top: -24, child: _ConfettiDot(JLColors.red)),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: const BoxDecoration(
+                    color: JLColors.green,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: JLColors.greenDark, offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 40),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -175,8 +252,10 @@ class JLCelebration extends StatelessWidget {
               curve: Curves.easeOutCubic,
               builder: (context, value, child) => Text(
                 '+$value XP',
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: JLColors.orange),
               ),
             ),
           const SizedBox(height: 4),
@@ -186,6 +265,18 @@ class JLCelebration extends StatelessWidget {
             style: const TextStyle(fontSize: 16, height: 1.5),
           ),
         ],
+      );
+}
+
+/// One confetti dot for the celebration.
+class _ConfettiDot extends StatelessWidget {
+  final Color color;
+  const _ConfettiDot(this.color);
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       );
 }
 
@@ -205,7 +296,7 @@ class JLCelebration extends StatelessWidget {
 ///      screen. (Service recovery paradox: a failure handled really well
 ///      can leave users happier than if nothing went wrong.)
 ///
-/// Locks kept: white + charcoal black, clean, responsive, fast on
+/// Locks kept: colorful Duolingo-style look, clean, responsive, fast on
 /// low-end phones. No packages, no image assets.
 /// ---------------------------------------------------------------------------
 
@@ -236,9 +327,9 @@ class JLLimitBadge extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F5),
+          color: JLColors.greenTint,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: JLColors.greenLight, width: 2),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,18 +340,13 @@ class JLLimitBadge extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: isPro
-                        ? const Color(0xFF111111)
-                        : Colors.white,
+                    color: isPro ? JLColors.green : JLColors.blue,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF111111)),
                   ),
                   child: Text(
                     isPro ? 'PRO' : 'FREE',
-                    style: TextStyle(
-                      color: isPro
-                          ? Colors.white
-                          : const Color(0xFF111111),
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontWeight: FontWeight.w900,
                       fontSize: 12,
                     ),
@@ -282,7 +368,7 @@ class JLLimitBadge extends StatelessWidget {
               isPro
                   ? 'Unlimited lessons, offline, speaking practice.'
                   : 'New free teaser + daily quiz tomorrow at 00:00 (Antananarivo time).',
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: const TextStyle(color: JLColors.muted, fontSize: 13),
             ),
           ],
         ),
@@ -321,7 +407,24 @@ class JLRecoveryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: JLColors.orange,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: JLColors.orangeDark, offset: Offset(0, 3)),
+                ],
+              ),
+              child: const Center(
+                child: Text('!',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white)),
+              ),
+            ),
             const SizedBox(height: 4),
             Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
@@ -458,7 +561,7 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
           const SizedBox(height: 6),
           const Text(
             'Recorded 3s ✓ — counts as practice.',
-            style: TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark),
           ),
         ],
       );
@@ -472,7 +575,7 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
           const SizedBox(height: 6),
           Text(
             'Too short — $secs s. Say the full line (at least 3 seconds) to count.',
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: FontWeight.w800, color: JLColors.red),
           ),
           const SizedBox(height: 8),
           JLSecondaryButton(label: 'Try again', onPressed: _retry),
@@ -518,7 +621,7 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
                 child: Container(
                   height: 36 * _barHeight(i),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
+                    color: JLColors.green,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -531,38 +634,122 @@ class _JLSpeakRecorderState extends State<JLSpeakRecorder> {
 
 class JLCard extends StatelessWidget {
   final Widget child;
-  const JLCard({super.key, required this.child});
+  /// Soft background tint (default white) and border color, so a card
+  /// can carry its section color — blue for practice, orange for Exam
+  /// Prep, green for a correct answer, red for a wrong one.
+  final Color? tint;
+  final Color? borderColor;
+  const JLCard({super.key, required this.child, this.tint, this.borderColor});
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE5E5E5))),
+        decoration: BoxDecoration(
+            color: tint ?? Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor ?? JLColors.line, width: 2)),
         child: child,
       );
 }
 
+/// Primary action — chunky Duolingo-style button: bright fill, rounded
+/// corners, and a darker bottom edge (the 3D feel) drawn as a shadow
+/// under the button. [color]/[shadowColor] pick the section color
+/// (green by default, blue for Exam, orange for Quiz). When
+/// [keepColorWhenDisabled] is true (a matched pair), the button stays
+/// its color even though it cannot be tapped.
 class JLPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  const JLPrimaryButton({super.key, required this.label, required this.onPressed});
+  final Color color;
+  final Color shadowColor;
+  final bool keepColorWhenDisabled;
+  const JLPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = JLColors.green,
+    this.shadowColor = JLColors.greenDark,
+    this.keepColorWhenDisabled = false,
+  });
   @override
-  Widget build(BuildContext context) => JLPressable(
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null && !keepColorWhenDisabled;
+    return JLPressable(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: disabled ? const Color(0xFFB8B8B8) : shadowColor,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: ElevatedButton(
           onPressed: onPressed,
-          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor:
+                keepColorWhenDisabled ? color : const Color(0xFFE5E5E5),
+            disabledForegroundColor:
+                keepColorWhenDisabled ? Colors.white : const Color(0xFFAFAFAF),
+            minimumSize: const Size.fromHeight(52),
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+          ),
+          child: Text(label,
+              textAlign: TextAlign.center,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         ),
-      );
+      ),
+    );
+  }
 }
 
+/// Secondary action — white button with a light-grey border and the
+/// same darker bottom edge, so it matches the primary button's shape.
 class JLSecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  const JLSecondaryButton({super.key, required this.label, required this.onPressed});
+  const JLSecondaryButton(
+      {super.key, required this.label, required this.onPressed});
   @override
-  Widget build(BuildContext context) => JLPressable(
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null;
+    return JLPressable(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: disabled
+                  ? const Color(0xFFD7D7D7)
+                  : JLColors.line,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: OutlinedButton(
           onPressed: onPressed,
-          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: JLColors.ink,
+            disabledForegroundColor: const Color(0xFFAFAFAF),
+            minimumSize: const Size.fromHeight(52),
+            side: const BorderSide(color: JLColors.line, width: 2),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+          ),
+          child: Text(label,
+              textAlign: TextAlign.center,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         ),
-      );
+      ),
+    );
+  }
 }
