@@ -6,6 +6,7 @@ import '../models/duo_exercise.dart';
 import '../models/exam.dart';
 import '../models/lesson.dart';
 import 'google_auth.dart';
+import 'profile_store.dart';
 
 export 'google_auth.dart' show GoogleSignInResult, RealGoogleAuth;
 export 'voice.dart' show LessonAudio, VoiceInfo;
@@ -23,11 +24,29 @@ class AppState extends ChangeNotifier {
   /// is why creating AppState at startup cannot crash the app.
   final RealGoogleAuth googleAuth;
 
-  AppState({RealGoogleAuth? googleAuth})
-      : googleAuth = googleAuth ?? RealGoogleAuth();
+  /// Persistent profile storage (SharedPreferences on the phone,
+  /// injectable for tests). Every account change is saved here, so a
+  /// returning learner never re-does the placement test and never
+  /// loses progress, hearts, XP or their photo.
+  final ProfileStore store;
+
+  AppState({RealGoogleAuth? googleAuth, ProfileStore? store})
+      : googleAuth = googleAuth ?? RealGoogleAuth(),
+        store = store ?? SharedPrefsProfileStore();
   String? userName;
   String? userEmail;
   bool get isLoggedIn => userEmail != null;
+
+  /// The learner's profile photo, base64 text (downscaled at pick
+  /// time). Null when no photo was chosen yet.
+  String? profilePhotoBase64;
+
+  /// Daily XP goal the learner chose in Profile (default 20 XP).
+  int dailyGoalXp = 20;
+
+  /// Onboarding (the 3 intro slides) is shown once per account,
+  /// like the placement test — never again after it is done.
+  bool onboardingDone = false;
 
   String track = 'english'; // English only — there is no French track.
   String level = 'A1';
@@ -41,6 +60,141 @@ class AppState extends ChangeNotifier {
   void chooseTranslationLang(String value) {
     if (value != 'french' && value != 'malagasy') return;
     translationLang = value;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------------
+  // Persistence — profile saved per account (2026-12-08).
+  // The placement test is for NEW users only: a saved profile with
+  // placementDone == true is never shown the test again, on any
+  // path (reopen, restart, update, logout + login with the same
+  // account). Only an email with no saved profile ever sees it.
+  // Saving never throws: a storage failure must never crash the
+  // app or block learning, so every save is fire-and-forget with
+  // errors swallowed.
+  // ------------------------------------------------------------------
+
+  LearnerProfile _currentProfile() => LearnerProfile(
+        name: userName ?? 'Learner',
+        email: userEmail ?? '',
+        level: level,
+        placementDone: placementDone,
+        onboardingDone: onboardingDone,
+        translationLang: translationLang,
+        xp: xp,
+        streak: streak,
+        completedDuoLessons: completedDuoLessons.toList()..sort(),
+        knownWords: List.of(knownWords),
+        dailyGoalXp: dailyGoalXp,
+        photoBase64: profilePhotoBase64,
+        examPrepUnlocked: examPrepUnlocked,
+        examPrepPaymentMethod: examPrepPaymentMethod,
+      );
+
+  void _saveProfile() {
+    final email = userEmail;
+    if (email == null || email.isEmpty) return;
+    try {
+      unawaited(store.save(_currentProfile()).catchError((_) {}));
+    } catch (_) {
+      // Intentionally ignored: saving must never break learning.
+    }
+  }
+
+  void _applyProfile(LearnerProfile saved) {
+    userName = saved.name;
+    userEmail = saved.email;
+    level = saved.level;
+    placementDone = saved.placementDone;
+    onboardingDone = saved.onboardingDone;
+    translationLang = saved.translationLang;
+    xp = saved.xp;
+    streak = saved.streak;
+    completedDuoLessons
+      ..clear()
+      ..addAll(saved.completedDuoLessons);
+    knownWords
+      ..clear()
+      ..addAll(saved.knownWords);
+    dailyGoalXp = saved.dailyGoalXp;
+    profilePhotoBase64 = saved.photoBase64;
+    examPrepUnlocked = saved.examPrepUnlocked;
+    examPrepPaymentMethod = saved.examPrepPaymentMethod;
+  }
+
+  /// Restore the last signed-in account at startup. Returns true
+  /// when a saved profile was found and applied (the app then opens
+  /// straight to Home — no auth, no onboarding, no placement test).
+  /// Returns false for a brand-new install / no saved account.
+  Future<bool> restoreSession() async {
+    try {
+      final email = await store.lastEmail();
+      if (email == null || email.isEmpty) return false;
+      final saved = await store.load(email);
+      if (saved == null) return false;
+      _applyProfile(saved);
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sign-in for an email that may already have a saved profile:
+  /// a returning account gets its saved name, level, placement
+  /// result and progress back; a new email starts fresh with the
+  /// name given at sign-up. Called after email/password sign-up,
+  /// email login and Google sign-in alike.
+  Future<void> _restoreOrCreate(String email, String fallbackName) async {
+    try {
+      final saved = await store.load(email);
+      if (saved != null) {
+        _applyProfile(saved);
+      } else {
+        _saveProfile();
+      }
+    } catch (_) {
+      // Intentionally ignored: a storage failure must never block
+      // sign-in; the learner just starts with the given name.
+    }
+    notifyListeners();
+  }
+
+  /// True only for a signed-in learner who has never taken the
+  /// placement test — the only case that ever sees it.
+  bool get needsPlacement => isLoggedIn && !placementDone;
+
+  /// Change the display name (Profile screen). Saved at once, so
+  /// the new name shows on Home and survives a restart.
+  void updateDisplayName(String name) {
+    final clean = name.trim();
+    if (clean.isEmpty) return;
+    userName = clean;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  /// Save a new profile photo (base64 text from the image picker).
+  /// Pass null to remove the photo.
+  void setProfilePhoto(String? base64) {
+    profilePhotoBase64 = base64;
+    _saveProfile();
+    notifyListeners();
+  }
+
+  void removeProfilePhoto() => setProfilePhoto(null);
+
+  /// Daily XP goal (10, 20 or 50 XP). Saved at once.
+  void setDailyGoal(int goalXp) {
+    dailyGoalXp = goalXp.clamp(5, 100);
+    _saveProfile();
+    notifyListeners();
+  }
+
+  void markOnboardingDone() {
+    onboardingDone = true;
+    _saveProfile();
     notifyListeners();
   }
 
@@ -172,10 +326,15 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void signUp(String name, String email) {
+  Future<void> signUp(String name, String email) async {
     userName = name;
     userEmail = email;
     notifyListeners();
+    // A returning email gets its saved profile back (name, level,
+    // placement, progress); a new email starts fresh and is saved.
+    // Awaited by the auth screen, so the next screen already knows
+    // whether this learner still needs onboarding or placement.
+    await _restoreOrCreate(email, name);
   }
 
   /// Real Google Sign-In: opens the Google account picker and signs in
@@ -189,14 +348,37 @@ class AppState extends ChangeNotifier {
       userName = result.name;
       userEmail = result.email;
       notifyListeners();
+      // Same rule as email sign-in: a returning Google account gets
+      // its saved profile back; a new one starts fresh.
+      await _restoreOrCreate(result.email!, result.name ?? 'Learner');
     }
     return result;
   }
 
   void logOut() {
+    // The saved profile stays on the phone: logging back in with
+    // the same account restores placement, progress and photo, and
+    // never shows the placement test again. Only the "last signed
+    // in" marker is cleared, so the next launch asks to sign in.
+    try {
+      unawaited(store.setLastEmail(null).catchError((_) {}));
+    } catch (_) {
+      // Intentionally ignored.
+    }
     userName = null;
     userEmail = null;
     placementDone = false;
+    onboardingDone = false;
+    profilePhotoBase64 = null;
+    level = 'A1';
+    translationLang = 'french';
+    xp = 0;
+    streak = 0;
+    dailyGoalXp = 20;
+    completedDuoLessons.clear();
+    knownWords.clear();
+    examPrepUnlocked = false;
+    examPrepPaymentMethod = null;
     // isPro stays true: there is no Pro subscription any more.
     // Also sign out of Google (best effort, never blocks local log-out).
     unawaited(googleAuth.signOut());
@@ -206,6 +388,9 @@ class AppState extends ChangeNotifier {
   void completePlacement(String resultLevel) {
     level = resultLevel;
     placementDone = true;
+    // Placement is once per account: saved at once, so this learner
+    // never sees the test again.
+    _saveProfile();
     notifyListeners();
   }
 
@@ -226,6 +411,7 @@ class AppState extends ChangeNotifier {
         if (!knownWords.contains(w.word)) knownWords.add(w.word);
       }
     }
+    _saveProfile();
     notifyListeners();
   }
 
@@ -241,6 +427,7 @@ class AppState extends ChangeNotifier {
   void completeFullLesson(int score) {
     xp += 20;
     streak = streak == 0 ? 1 : streak;
+    _saveProfile();
     notifyListeners();
   }
 
@@ -262,6 +449,7 @@ class AppState extends ChangeNotifier {
       }
     }
     if (!isPro) teaserDoneToday = true;
+    _saveProfile();
     notifyListeners();
   }
 
@@ -330,6 +518,7 @@ class AppState extends ChangeNotifier {
   bool refillHeartsWithPoints() {
     if (xp < heartRefillCost) return false;
     xp -= heartRefillCost;
+    _saveProfile();
     notifyListeners();
     return true;
   }
@@ -340,6 +529,7 @@ class AppState extends ChangeNotifier {
     dailyQuizTotal = total;
     xp += score * 2;
     streak = streak == 0 ? 1 : streak;
+    _saveProfile();
     notifyListeners();
   }
 
@@ -430,7 +620,8 @@ class AppState extends ChangeNotifier {
       examPrepUnlocked = false;
       examPrepPaymentError =
           'Payment did not go through — Exam Prep is still locked. Please try again.';
-      notifyListeners();
+      _saveProfile();
+    notifyListeners();
       return;
     }
     examPrepUnlocked = true;
