@@ -4,15 +4,15 @@ import '../services/app_state.dart';
 
 /// Quests & Leaderboard — Duolingo video study (2026-12-08).
 ///
-/// Quests are XP milestones with green progress bars: earn 20, 100,
-/// 200 XP, plus a 1,000-point milestone. The leaderboard ranks by
+/// Quests are XP milestones with green progress bars: earn 20, 50,
+/// 100, 200, 500, 1,000 XP. The leaderboard ranks by
 /// points (the lightning bolt) — and it is honest: it lists only
 /// the learner, because there are no other players in this app yet.
 /// No fake users, no invented scores. The learner's own points are
 /// real, earned lesson by lesson.
 ///
 /// No Pro subscription: quests and the leaderboard are free for
-/// every user. Hearts are never sold here — the 50-point heart
+/// every user. Hearts are never sold here — the 10-point heart
 /// refill lives on the out-of-hearts screen in the lesson player.
 class QuestsScreen extends StatelessWidget {
   final AppState state;
