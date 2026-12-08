@@ -1,0 +1,288 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Hello! My flight is at ten o'clock. Where is check-in?",
+      "audio_text_mg": "Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Hello! My flight is at ten o'clock. Where is check-in?\"",
+      "explanation_mg": "Henoy: \"Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?\"",
+      "id": "ex01",
+      "options": [
+        "Bonjour ! Mon vol est à dix heures. Où est l'enregistrement ?",
+        "L'enregistrement est à la porte trois. Voici votre passeport, s'il vous plaît.",
+        "Merci. C'est mon sac ? Oui, c'est mon sac.",
+        "L'avion part à l'heure. Bon voyage !"
+      ],
+      "options_mg": [
+        "Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?",
+        "Ao amin'ny vavahady fahatelo ny fisoratana anarana. Ity ny pasipaoronao, azafady.",
+        "Misaotra. Kitapoko ve ity? Eny, kitapoko ity.",
+        "Miala ara-potoana ny fiaramanidina. Mirary dia soa!"
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Hello! My flight is at ten o'clock. Where is check-in?\" = \"Bonjour ! Mon vol est à dix heures. Où est l'enregistrement ?\".",
+      "explanation_mg": "\"Hello! My flight is at ten o'clock. Where is check-in?\" = \"Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?\".",
+      "id": "ex02",
+      "options": [
+        "Mon vol est à dix heures.",
+        "Mon vol est à midi.",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi un passeport."
+      ],
+      "options_mg": [
+        "Amin'ny folo ora ny sidiko.",
+        "Amin'ny roa ambin'ny folo ora ny sidiko.",
+        "Te handeha aho, azafady.",
+        "Omeo pasipaoro aho."
+      ],
+      "prompt": "Hello! My flight is at ten o'clock. Where is check-in?",
+      "prompt_mg": "Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "airport = aéroport, flight = vol, plane = avion, passport = passeport.",
+      "explanation_mg": "airport = seranam-piaramanidina, flight = sidina, plane = fiaramanidina, passport = pasipaoro.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "airport",
+          "fr": "aéroport",
+          "mg": "seranam-piaramanidina"
+        },
+        {
+          "en": "flight",
+          "fr": "vol",
+          "mg": "sidina"
+        },
+        {
+          "en": "plane",
+          "fr": "avion",
+          "mg": "fiaramanidina"
+        },
+        {
+          "en": "passport",
+          "fr": "passeport",
+          "mg": "pasipaoro"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Sara's flight: \"My flight is at ten o'clock.\"",
+      "explanation_mg": "Ny sidin'i Sara: \"Amin'ny folo ora ny sidiko.\"",
+      "id": "ex04",
+      "options": [
+        "o'clock",
+        "time",
+        "late"
+      ],
+      "options_mg": [
+        "ora",
+        "fotoana",
+        "tara"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "My flight is at ten ___.",
+      "sentence_mg": "Amin'ny folo ___ ny sidiko.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Bonjour ! Mon vol est à dix heures. Où est l'enregistrement ?\" = \"Hello! My flight is at ten o'clock. Where is check-in?\".",
+      "explanation_mg": "\"Bonjour ! Mon vol est à dix heures. Où est l'enregistrement ?\" = \"Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?\".",
+      "id": "ex05",
+      "options": [
+        "My flight is at ten o'clock.",
+        "I want to leave, please.",
+        "My flight is at twelve o'clock.",
+        "Give me a passport."
+      ],
+      "options_mg": [
+        "Amin'ny folo ora ny sidiko.",
+        "Te handeha aho, azafady.",
+        "Amin'ny roa ambin'ny folo ora ny sidiko.",
+        "Omeo pasipaoro aho."
+      ],
+      "prompt": "Bonjour ! Mon vol est à dix heures. Où est l'enregistrement ?",
+      "prompt_mg": "Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Thank you. Is this my bag? Yes, it is my bag.",
+      "audio_text_mg": "Misaotra. Kitapoko ve ity? Eny, kitapoko ity.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Thank you. Is this my bag? Yes, it is my bag.\"",
+      "explanation_mg": "Henoy: \"Misaotra. Kitapoko ve ity? Eny, kitapoko ity.\"",
+      "id": "ex06",
+      "options": [
+        "Thank you. Is this my bag? Yes, it is my bag.",
+        "Thank you. Is this my passport?",
+        "No bag, thank you.",
+        "I want a flight, please."
+      ],
+      "options_mg": [
+        "Misaotra. Kitapoko ve ity? Eny, kitapoko ity.",
+        "Misaotra. Pasipaoroko ve ity?",
+        "Tsy misy kitapo, misaotra.",
+        "Te sidina aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Talk about your flight: \"My flight is at ten o'clock.\"",
+      "explanation_mg": "Miresaha momba ny sidinao: \"Amin'ny folo ora ny sidiko.\"",
+      "id": "ex07",
+      "options": [
+        "My flight is at ten o'clock.",
+        "My flight are at ten o'clock.",
+        "My flight is ten o'clock at."
+      ],
+      "options_mg": [
+        "Amin'ny folo ora ny sidiko.",
+        "Amin'ny folo ora ny sidiko izy.",
+        "Ny sidiko amin'ny folo ora."
+      ],
+      "prompt": "Grammar: My flight is at + time.. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: My flight is at + fotoana.. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "bag = sac, check-in = enregistrement, gate = porte, travel = voyage.",
+      "explanation_mg": "bag = kitapo, check-in = fisoratana anarana, gate = vavahady, travel = fitsangatsanganana.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "bag",
+          "fr": "sac",
+          "mg": "kitapo"
+        },
+        {
+          "en": "check-in",
+          "fr": "enregistrement",
+          "mg": "fisoratana anarana"
+        },
+        {
+          "en": "gate",
+          "fr": "porte",
+          "mg": "vavahady"
+        },
+        {
+          "en": "travel",
+          "fr": "voyage",
+          "mg": "fitsangatsanganana"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Sara asks: \"Is this my bag? Yes, it is my bag.\"",
+      "explanation_mg": "Sara dia manontany: \"Kitapoko ve ity? Eny, kitapoko ity.\"",
+      "id": "ex09",
+      "options": [
+        "bag",
+        "passport",
+        "gate"
+      ],
+      "options_mg": [
+        "Kitapoko",
+        "Pasipaoroko",
+        "Vavahady"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Is this my ___?",
+      "sentence_mg": "___ ve ity?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Hello! My flight is at ten o'clock. Where is check-in?",
+      "audio_text_mg": "Salama! Amin'ny folo ora ny sidiko. Aiza ny fisoratana anarana?",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Amin'ny folo ora ny sidiko.",
+      "correct_order": [
+        "My",
+        "flight",
+        "is",
+        "at",
+        "ten",
+        "o'clock"
+      ],
+      "explanation": "Correct order: \"My flight is at ten o'clock.\"",
+      "explanation_mg": "Filaharana marina: \"Amin'ny folo ora ny sidiko.\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "o'clock",
+        "ten",
+        "at",
+        "is",
+        "flight",
+        "My"
+      ],
+      "words_mg": [
+        "ora",
+        "folo",
+        "amin'ny",
+        "dia",
+        "sidina",
+        "Ny"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now talk about a flight simply.",
+  "lesson_id": "en-a1-06-05",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 6,
+  "title": "At the Airport",
+  "xp_per_exercise": 2
+}
