@@ -129,16 +129,19 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  void submit() {
+  Future<void> submit() async {
     final email = emailCtrl.text.trim();
     final pass = passCtrl.text;
     if (!email.contains('@') || email.isEmpty) { setState(() => error = 'Please enter a valid email.'); return; }
     if (pass.length < 6) { setState(() => error = 'Password must be at least 6 characters.'); return; }
     if (isSignUp && nameCtrl.text.trim().isEmpty) { setState(() => error = 'Please enter your name.'); return; }
     // Email/password auth is local in this version — v0.2 uses Supabase
-    // Auth. No password is stored.
-    widget.state.signUp(isSignUp ? nameCtrl.text.trim() : 'JustLanguage Learner', email);
-    widget.onDone();
+    // Auth. No password is stored. Awaiting signUp loads the saved
+    // profile for a returning email, so the next screen is already
+    // right (a returning learner never sees onboarding or the
+    // placement test again).
+    await widget.state.signUp(isSignUp ? nameCtrl.text.trim() : 'JustLanguage Learner', email);
+    if (mounted) widget.onDone();
   }
 
   /// Real Google Sign-In: shows "Signing in with Google…" while the
@@ -261,7 +264,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
                 const SizedBox(height: 12),
                 Text('Your level is $level.', style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900, color: JLColors.green)),
                 const SizedBox(height: 12),
-                const Text('You can start at A1 instead if you prefer. You can retake this test once.', style: TextStyle(fontSize: 16, height: 1.5)),
+                const Text('This test is only for new learners — you take it once, and you never see it again.', style: TextStyle(fontSize: 16, height: 1.5)),
                 const Spacer(),
                 JLPrimaryButton(label: 'Start at $level', onPressed: () { jlTapFeedback(); widget.state.completePlacement(level); widget.onDone(); }),
                 const SizedBox(height: 12),
