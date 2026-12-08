@@ -91,6 +91,20 @@ class _ExamScreenState extends State<ExamScreen> {
               _sectionHeader('2', 'Exam Prep', JLColors.orange),
               const SizedBox(height: 8),
               if (!s.examPrepUnlocked) ...[
+                // Tim Gabe — service recovery: if Exam Prep failed to
+                // load, say so and offer Try again in the same screen,
+                // instead of silently showing a locked card.
+                if (s.examPrepError != null && s.examPrepUnits.isEmpty) ...[
+                  JLRecoveryCard(
+                    title: 'Exam Prep is being checked.',
+                    whatHappened: s.examPrepError!,
+                    fixLabel: 'Try again',
+                    onFix: () => s.loadExamPrep(),
+                    altLabel: 'Back to Home',
+                    onAlt: widget.onExit,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 JLCard(tint: JLColors.orangeLight, borderColor: JLColors.orange, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     _t(
@@ -139,7 +153,14 @@ class _ExamScreenState extends State<ExamScreen> {
                 ])),
                 const SizedBox(height: 12),
                 if (s.examPrepError != null)
-                  Text(s.examPrepError!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
+                  JLRecoveryCard(
+                    title: 'Exam Prep is being checked.',
+                    whatHappened: s.examPrepError!,
+                    fixLabel: 'Try again',
+                    onFix: () => s.loadExamPrep(),
+                    altLabel: 'Back to Home',
+                    onAlt: widget.onExit,
+                  ),
                 ...s.examPrepUnits.map((unit) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -212,7 +233,22 @@ class _ExamScreenState extends State<ExamScreen> {
               const Text('My bookings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.purpleDark)),
               const SizedBox(height: 8),
               if (s.bookings.isEmpty)
-                Text(_t('No booking yet. Choose Single test or 2-test bundle above.', 'Mbola tsy misy famandrihana. Safidio ny fanadinana tokana na ny roa etsy ambony.'), style: const TextStyle(color: Colors.grey)),
+                const JLCard(
+                  tint: JLColors.purpleLight,
+                  borderColor: JLColors.purple,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('No booking yet.',
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w800)),
+                      SizedBox(height: 4),
+                      Text(
+                          'Choose Single test or 2-test bundle above, then tap "Request booking help".',
+                          style: TextStyle(fontSize: 15, height: 1.5)),
+                    ],
+                  ),
+                ),
               ...s.bookings.map((b) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: JLCard(tint: JLColors.purpleLight, borderColor: JLColors.purple, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -415,7 +451,13 @@ class _PracticeTestScreenState extends State<PracticeTestScreen> {
     if (qs.isEmpty) {
       return Scaffold(
         appBar: JLAppBar(title: 'Practice test', onBack: () => Navigator.of(context).pop()),
-        body: const SafeArea(child: Center(child: Text('Loading practice test…'))),
+        body: const SafeArea(
+          child: JLPage(
+            child: JLScrollColumn(children: [
+              JLLoadingState(message: 'Loading practice test…'),
+            ]),
+          ),
+        ),
       );
     }
     if (done) {
@@ -456,30 +498,70 @@ class _PracticeTestScreenState extends State<PracticeTestScreen> {
             ]),
             const SizedBox(height: 12),
             if (q.kind == 'listen' && q.audioText != null) ...[
-              JLSecondaryButton(
-                label: widget.audio.playingLabel == q.audioText ? 'Stop' : 'Hear it',
-                onPressed: () => widget.audio.play(q.audioText!),
-              ),
+              // Cohesion: the same big round speaker button as the
+              // lesson player — one way to hear audio, everywhere.
+              Row(children: [
+                JLSpeakerButton(
+                  playing: widget.audio.playingLabel == q.audioText,
+                  onPressed: () => widget.audio.play(q.audioText!),
+                  size: 56,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    widget.audio.playingLabel == q.audioText
+                        ? 'Playing…'
+                        : 'Tap the speaker to hear it',
+                    style: const TextStyle(
+                        color: JLColors.muted, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 12),
             ],
             Text(q.prompt, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
-            ...List.generate(q.options.length, (i) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: JLSecondaryButton(
-                    label: q.options[i],
-                    onPressed: showAnswer
-                        ? null
-                        : () {
-                            jlTapFeedback();
-                            setState(() {
-                              selected = i;
-                              showAnswer = true;
-                              if (i == q.correctIndex) score++;
-                            });
-                          },
-                  ),
-                )),
+            // Cohesion: answers exactly like a lesson exercise and
+            // the Daily Quiz — pick an answer, Check, then feedback.
+            ...List.generate(q.options.length, (i) {
+              final state = !showAnswer
+                  ? (selected == i
+                      ? JLOptionState.selected
+                      : JLOptionState.normal)
+                  : (i == q.correctIndex
+                      ? JLOptionState.correct
+                      : (i == selected
+                          ? JLOptionState.wrong
+                          : JLOptionState.normal));
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: JLOptionButton(
+                  label: q.options[i],
+                  state: state,
+                  onPressed: showAnswer
+                      ? null
+                      : () {
+                          jlTapFeedback();
+                          setState(() => selected = i);
+                        },
+                ),
+              );
+            }),
+            if (!showAnswer) ...[
+              const SizedBox(height: 4),
+              JLPrimaryButton(
+                label: 'Check',
+                onPressed: selected == null
+                    ? null
+                    : () {
+                        jlTapFeedback();
+                        setState(() {
+                          showAnswer = true;
+                          if (selected == q.correctIndex) score++;
+                        });
+                      },
+              ),
+            ],
             if (showAnswer) ...[
               JLAnswerFeedback(
                 correct: selected == q.correctIndex,
