@@ -433,10 +433,6 @@ class AppState extends ChangeNotifier {
 
   bool get useMalagasy => translationLang == 'malagasy';
   bool placementDone = false;
-  // No Pro subscription (locked 2026-12-07): all lessons are free,
-  // so every user has full lesson access. The field stays so old
-  // call sites keep working; the paywall is gone.
-  bool isPro = true;
   int xp = 0;
   int streak = 0;
 
@@ -619,7 +615,6 @@ class AppState extends ChangeNotifier {
     freezeUsed = false;
     remindersEnabled = false;
     earnedBadges.clear();
-    // isPro stays true: there is no Pro subscription any more.
     // Also sign out of Google (best effort, never blocks local log-out).
     unawaited(googleAuth.signOut());
     notifyListeners();
@@ -643,34 +638,6 @@ class AppState extends ChangeNotifier {
     activeCourseLang = value;
     enrollments.putIfAbsent(
         value, () => CourseEnrollment(language: value));
-    notifyListeners();
-  }
-
-  void completeTeaser() {
-    teaserDoneToday = true;
-    xp += 5;
-    recordStreakDay();
-    if (lesson != null) {
-      for (final w in lesson!.freeWords) {
-        if (!knownWords.contains(w.word)) knownWords.add(w.word);
-      }
-    }
-    _saveProfile();
-    notifyListeners();
-  }
-
-  /// Mock Pro purchase — REMOVED with the Pro subscription (2026-12-07).
-  /// Kept as a no-op so old call sites keep compiling; it does nothing
-  /// because every user already has full lesson access. Money now
-  /// comes from DET exam bookings (below), not from a subscription.
-  void unlockProMock(String method) {
-    isPro = true;
-    notifyListeners();
-  }
-
-  void completeFullLesson(int score) {
-    xp += 20;
-    recordStreakDay();
     _saveProfile();
     notifyListeners();
   }
@@ -695,12 +662,11 @@ class AppState extends ChangeNotifier {
     }
     _evaluateBadges(correct: correct, total: total);
     if (lesson != null) {
-      final seen = isPro ? lesson!.words : lesson!.freeWords;
-      for (final w in seen) {
+      // No Pro subscription: every user sees all words.
+      for (final w in lesson!.words) {
         if (!knownWords.contains(w.word)) knownWords.add(w.word);
       }
     }
-    if (!isPro) teaserDoneToday = true;
     _saveProfile();
     notifyListeners();
   }
@@ -879,6 +845,7 @@ class AppState extends ChangeNotifier {
     examPrepUnlocked = true;
     examPrepPaymentMethod = method;
     examPrepPaymentError = null;
+    _saveProfile();
     notifyListeners();
   }
 
