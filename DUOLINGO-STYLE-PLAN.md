@@ -53,8 +53,9 @@ Duolingo's strategy, in plain words:
 
 What is **NOT** copied and **NOT** in scope: leagues, leaderboards, gems,
 a shop, friends, stories, or Duolingo's exact lesson text, characters,
-mascot or branding. JustLanguage keeps its own white + charcoal design,
-its own name, and its own Female American English voice.
+mascot or branding. JustLanguage keeps its own name and its own colorful
+Duolingo-style design (bright green primary, a bright color per
+section, chunky 3D buttons), and its own Female American English voice.
 
 ## 2. Lesson structure — one Duolingo-style lesson (~5 minutes)
 
@@ -160,7 +161,7 @@ lesson by lesson — never invented in bulk for all 180 lessons at once.
   settings with hear-sample.
 - Translation language choice (French default, Malagasy optional) at
   onboarding and in Profile; every Duolingo exercise carries both.
-- White + charcoal black design, fully responsive, no clipping.
+- Colorful Duolingo-style design (bright green primary, bright colors per section, chunky 3D buttons), fully responsive, no clipping.
 - Lesson data is validated JSON; a bad lesson never crashes the app.
 - DET booking payment is still mock in v0.1 (Papi test mode is v0.2).
 
