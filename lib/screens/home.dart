@@ -137,23 +137,36 @@ class _PathNode extends StatelessWidget {
   final bool current;
   const _PathNode({required this.color, this.icon, this.label, this.current = false});
   @override
-  Widget build(BuildContext context) => Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: [
-            BoxShadow(color: color.withOpacity(0.45), offset: const Offset(0, 4)),
-          ],
-        ),
-        child: Center(
-          child: icon != null
-              ? Icon(icon, color: Colors.white, size: 26)
-              : Text(label ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
-        ),
-      );
+  Widget build(BuildContext context) {
+    // Raroque L4: the current node pops in once (600ms, then still),
+    // so the learner feels where they are on the path.
+    final node = Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: [
+          BoxShadow(color: color.withOpacity(0.45), offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Center(
+        child: icon != null
+            ? Icon(icon, color: Colors.white, size: 26)
+            : Text(label ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+      ),
+    );
+    if (!current) return node;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.6, end: 1.0),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) =>
+          Transform.scale(scale: value, child: child),
+      child: node,
+    );
+  }
 }
 
 class _Stat extends StatelessWidget {
