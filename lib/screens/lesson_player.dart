@@ -23,6 +23,67 @@ import '../widgets/illustrations.dart';
 ///
 /// No Pro subscription (locked 2026-12-07): all 12 exercises are
 /// free for every user. There is no gate and no paywall.
+
+/// Lesson intro (Figma 01 Learn / lesson intro): the lesson title,
+/// an "about 3 minutes" estimate and the one goal, with a clear
+/// Start button. Shown before the player opens.
+class LessonIntroScreen extends StatelessWidget {
+  final AppState state;
+  final VoidCallback onStart;
+  final VoidCallback onExit;
+  const LessonIntroScreen(
+      {super.key, required this.state, required this.onStart, required this.onExit});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = state.duoLesson;
+    final title = d?.title ?? state.lesson?.title ?? 'Lesson';
+    final goal = d?.goal ?? state.lesson?.situation ?? '';
+    return Scaffold(
+      appBar: JLAppBar(title: 'Lesson', onBack: onExit),
+      body: SafeArea(
+        child: JLPage(
+          child: JLScrollColumn(
+            children: [
+              const Center(child: JLMascot(size: 96)),
+              const SizedBox(height: 16),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: jlFont(context, 28),
+                      fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              const Center(
+                  child: Text('About 3 minutes • 12 quick exercises',
+                      style: TextStyle(color: JLColors.muted, fontSize: 15))),
+              const SizedBox(height: 16),
+              JLCard(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('One goal',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(goal,
+                          style: const TextStyle(fontSize: 16, height: 1.5)),
+                    ]),
+              ),
+              const SizedBox(height: 16),
+              const Text('5 hearts • Wrong answers cost 1 heart — and you retry the same question. Finish the lesson to earn +15 XP.',
+                  style: TextStyle(fontSize: 15, height: 1.5)),
+              const Spacer(),
+              JLPrimaryButton(label: 'Start lesson', onPressed: onStart),
+              const SizedBox(height: 12),
+              JLSecondaryButton(label: 'Not now', onPressed: onExit),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class LessonPlayerScreen extends StatefulWidget {
   final AppState state;
   final LessonAudio audio;
@@ -104,6 +165,34 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   void _continue() {
     setState(() => _resetAnswer());
+  }
+
+  /// Wrong answer: return to the SAME question for a retry. The
+  /// heart is already lost; retrying costs no extra heart.
+  void _retryCurrent() {
+    _progress?.retryCurrent();
+    setState(() => _resetAnswer());
+  }
+
+  Future<void> _confirmExit(BuildContext context) async {
+    final quit = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Quit this lesson?'),
+        content: const Text(
+            'Your progress in this lesson will be lost. Your XP, streak and finished lessons are safe.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Keep learning')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Quit lesson',
+                  style: TextStyle(color: JLColors.coralDark))),
+        ],
+      ),
+    );
+    if (quit == true) widget.onExit();
   }
 
   void _retryLesson() {
@@ -249,8 +338,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 const SizedBox(height: 16),
                 JLPrimaryButton(
                   label: canRefill
-                      ? 'Refill hearts — 50 XP'
-                      : 'Refill hearts — 50 XP (you have ${s.xp} XP)',
+                      ? 'Refill hearts — ${AppState.heartRefillCost} XP'
+                      : 'Refill hearts — ${AppState.heartRefillCost} XP (you have ${s.xp} XP)',
                   onPressed: canRefill
                       ? () {
                           if (s.refillHeartsWithPoints()) _retryLesson();
@@ -274,7 +363,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         _finishRecorded = true;
         // Record on the next frame, never during build.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) s.completeDuoLesson(p.xp, p.correctCount, d.exercises.length);
+          if (mounted) s.completeDuoLesson(AppState.lessonCompletionXp, p.correctCount, d.exercises.length);
         });
       }
       return Scaffold(
@@ -283,7 +372,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           child: JLPage(
             child: JLScrollColumn(
               children: [
-                Center(child: JLCelebration(xp: p.xp, title: 'Lesson complete — you can now order a drink.')),
+                const Center(child: JLCelebration(xp: AppState.lessonCompletionXp, title: 'Lesson complete — you can now order a drink.')),
                 const SizedBox(height: 12),
                 // The mascot cheers the learner on (Duolingo video
                 // study, 2026-12-08): a good finish is celebrated,
@@ -294,7 +383,23 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 // Finish screen stats, as in the video: hearts left
                 // and points gained.
                 Text('Hearts left: ${p.hearts} / 5', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.redDark)),
-                Text('Points gained: ${p.xp} XP', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.goldDark)),
+                const Text('Points gained: +${AppState.lessonCompletionXp} XP — once per lesson', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.amberDark)),
+                Text('Exercise score in this try: ${p.xp} XP (${p.correctCount} correct)', style: const TextStyle(fontSize: 15, color: JLColors.muted)),
+                const SizedBox(height: 8),
+                JLCard(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('You can now…',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 4),
+                        Text(d.goal,
+                            style: const TextStyle(fontSize: 16, height: 1.5)),
+                      ]),
+                ),
+                const SizedBox(height: 8),
+                Text('Progress: ${s.xp} XP • ${s.completedDuoLessons.length} / ${s.duoLessons.length} lessons finished', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 Text(
                   p.correctCount == d.exercises.length
                       ? 'Excellent! You can now order a drink.'
@@ -302,7 +407,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   style: const TextStyle(fontSize: 16, height: 1.5),
                 ),
                 const SizedBox(height: 8),
-                Text('Daily goal: ${p.xp} / ${d.dailyGoalXp} XP today from this lesson.', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text('Daily goal: ${AppState.lessonCompletionXp} / ${d.dailyGoalXp} XP today from this lesson.', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 JLPrimaryButton(label: 'Finish lesson — back to Home', onPressed: () { jlTapFeedback(); widget.onExit(); }),
               ],
@@ -325,7 +430,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               Row(children: [
                 IconButton(
                   icon: const Icon(Icons.close, color: JLColors.muted),
-                  onPressed: widget.onExit,
+                  onPressed: () => _confirmExit(context),
                   tooltip: 'Quit lesson',
                 ),
                 Expanded(
@@ -735,14 +840,14 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   }
 
   /// Duolingo-style feedback bar, fixed at the bottom of the screen
-  /// after answering: green when correct ("Correct! +2 XP"), red when
+  /// after answering: mint when correct ("Correct! +2 XP"), coral when
   /// wrong ("Not quite. −1 heart" + the correct answer), with a big
   /// white CONTINUE button. A wrong answer shakes once (JLAnswerFeedback).
   Widget _feedbackBar(DuoExercise ex, bool correct) {
     final p = _progress!;
     final isLast = p.index >= duo!.exercises.length;
-    final color = correct ? JLColors.green : JLColors.red;
-    final dark = correct ? JLColors.greenDark : JLColors.redDark;
+    final color = correct ? JLColors.mint : JLColors.coral;
+    final dark = correct ? JLColors.mintDark : JLColors.coralDark;
     return JLAnswerFeedback(
       correct: correct,
       child: Container(
@@ -806,9 +911,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                       ),
                     const SizedBox(height: 12),
                     JLBarButton(
-                      label: isLast ? 'See result' : 'Continue',
+                      label: correct
+                          ? (isLast ? 'See result' : 'Continue')
+                          : 'Try again',
                       color: dark,
-                      onPressed: _continue,
+                      onPressed: correct ? _continue : _retryCurrent,
                     ),
                   ],
                 ),
