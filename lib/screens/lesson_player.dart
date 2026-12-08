@@ -4,6 +4,7 @@ import '../main.dart';
 import '../services/app_state.dart';
 import '../models/duo_exercise.dart';
 import '../models/lesson.dart';
+import '../widgets/illustrations.dart';
 
 /// Duolingo-style Lesson Player — one small exercise at a time.
 ///
@@ -218,8 +219,13 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final p = _ensureProgress(d);
     final total = _totalForUser(d);
 
-    // Out of hearts.
+    // Out of hearts — Duolingo video study (2026-12-08): at 0 hearts
+    // a pop-up appears. The learner can refill hearts for 50 points,
+    // replay a finished lesson to practise, retry this lesson for
+    // free, or go back home. Hearts are a practice gate here, not a
+    // paywall: there is no Pro subscription and no unlimited hearts.
     if (p.isFailed) {
+      final canRefill = s.xp >= AppState.heartRefillCost;
       return Scaffold(
         appBar: JLAppBar(title: d.title, onBack: widget.onExit),
         body: SafeArea(
@@ -239,6 +245,22 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 Text(
                   'You earned ${p.xp} XP in this try. Your streak, XP and words are safe — nothing was lost.',
                   style: const TextStyle(color: Colors.grey, fontSize: 13),
+                ),
+                const SizedBox(height: 16),
+                JLPrimaryButton(
+                  label: canRefill
+                      ? 'Refill hearts — 50 XP'
+                      : 'Refill hearts — 50 XP (you have ${s.xp} XP)',
+                  onPressed: canRefill
+                      ? () {
+                          if (s.refillHeartsWithPoints()) _retryLesson();
+                        }
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                JLSecondaryButton(
+                  label: 'Practice a finished lesson',
+                  onPressed: widget.onExit,
                 ),
               ],
             ),
@@ -262,8 +284,17 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             child: JLScrollColumn(
               children: [
                 Center(child: JLCelebration(xp: p.xp, title: 'Lesson complete — you can now order a drink.')),
+                const SizedBox(height: 12),
+                // The mascot cheers the learner on (Duolingo video
+                // study, 2026-12-08): a good finish is celebrated,
+                // not just ticked off.
+                const Center(child: JLMascotReaction(correct: true, size: 64)),
                 const SizedBox(height: 16),
                 Text('Correct: ${p.correctCount} / ${d.exercises.length}', style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900)),
+                // Finish screen stats, as in the video: hearts left
+                // and points gained.
+                Text('Hearts left: ${p.hearts} / 5', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.redDark)),
+                Text('Points gained: ${p.xp} XP', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.goldDark)),
                 Text(
                   p.correctCount == d.exercises.length
                       ? 'Excellent! You can now order a drink.'
@@ -303,7 +334,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                     child: LinearProgressIndicator(
                       value: p.index / total,
                       minHeight: 16,
-                      backgroundColor: JLColors.greenLight,
+                      // Grey bar, like the Duolingo lesson screen in
+                      // the video study (2026-12-08); the green fill
+                      // is the progress.
+                      backgroundColor: JLColors.line,
                       color: JLColors.green,
                     ),
                   ),
@@ -314,7 +348,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 // learner feels the heart / XP change happening.
                 JLCountLabel(value: ' ${p.hearts}', color: JLColors.red),
                 const SizedBox(width: 8),
-                const Icon(Icons.star, color: JLColors.gold, size: 22),
+                // Points are a lightning bolt (Duolingo video study).
+                const Icon(Icons.bolt, color: JLColors.gold, size: 22),
                 JLCountLabel(value: ' ${p.xp} XP', color: JLColors.goldDark),
               ]),
               const SizedBox(height: 12),
@@ -723,6 +758,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // The mascot reacts (Duolingo video study,
+                    // 2026-12-08): cheering on a right answer,
+                    // encouraging on a wrong one — not just a color.
+                    JLMascotReaction(correct: correct, size: 44),
+                    const SizedBox(height: 10),
                     Row(children: [
                       Icon(
                         correct ? Icons.check_circle : Icons.cancel,
