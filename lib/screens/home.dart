@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/app_state.dart';
-import '../widgets/illustrations.dart';
 
 /// Home — colorful Duolingo-style: logo + greeting, colorful streak /
-/// XP / words stats, a bright Unit banner with a lesson path of
-/// colorful nodes, then the lesson card, Exam card and links.
+/// XP / words stats, a winding lesson path (Duolingo video study,
+/// 2026-12-08), then the lesson card, Quests card, Exam card and links.
+///
+/// The Learn path is linear, like the Duolingo clone in the video:
+/// a finished lesson is a green circle with a white check, the next
+/// lesson is a star, locked lessons are grey with a lock, and a crown
+/// marks the end of each unit. Finishing a lesson unlocks the next
+/// one; finished lessons stay replayable. Points are shown with a
+/// lightning bolt, as in the video.
 class HomeScreen extends StatelessWidget {
   final AppState state;
   final VoidCallback onLesson, onQuiz, onReview, onProfile;
   final VoidCallback? onExam;
-  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile, this.onExam});
+  final VoidCallback? onQuests;
+  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile, this.onExam, this.onQuests});
 
   @override
   Widget build(BuildContext context) {
     final lesson = state.lesson;
     const trackName = 'English'; // JustLanguage teaches English only.
+    final nextIndex = state.nextDuoLessonIndex;
+    final nextDuo = state.duoLessons.isNotEmpty
+        ? state.duoLessons[nextIndex.clamp(0, state.duoLessons.length - 1)]
+        : null;
     return Scaffold(
       appBar: AppBar(
           title: const Text('JustLanguage', style: TextStyle(fontWeight: FontWeight.w900, color: JLColors.green)),
@@ -39,7 +50,9 @@ class HomeScreen extends StatelessWidget {
           Row(children: [
             Expanded(child: _Stat(label: 'Streak', value: '${state.streak} day${state.streak == 1 ? '' : 's'}', icon: Icons.local_fire_department, color: JLColors.orange, tint: JLColors.orangeLight)),
             const SizedBox(width: 12),
-            Expanded(child: _Stat(label: 'XP', value: '${state.xp}', icon: Icons.star, color: JLColors.goldDark, tint: JLColors.goldLight)),
+            // Points are shown with a lightning bolt (Duolingo video
+            // study, 2026-12-08), not a star.
+            Expanded(child: _Stat(label: 'XP', value: '${state.xp}', icon: Icons.bolt, color: JLColors.goldDark, tint: JLColors.goldLight)),
             const SizedBox(width: 12),
             Expanded(child: _Stat(label: 'Words', value: '${state.knownWords.length}', icon: Icons.book, color: JLColors.blue, tint: JLColors.blueLight)),
           ]),
@@ -56,54 +69,123 @@ class HomeScreen extends StatelessWidget {
               onAlt: onReview,
             ),
           ] else ...[
-            // Lesson path — Unit banner + colorful nodes, Duolingo-style.
-            // Only when a lesson loaded: with no lesson, the recovery
-            // card comes first instead.
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: const BoxDecoration(color: JLColors.green, borderRadius: BorderRadius.all(Radius.circular(20))),
-              child: const Text('UNIT 1 • FOOD & RESTAURANT', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
-            ),
-            const SizedBox(height: 12),
-            const SizedBox(
-              height: 56,
-              child: Stack(
-                children: [
-                  Positioned(left: 28, right: 28, top: 24, child: Divider(color: JLColors.line, thickness: 4, height: 4)),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _PathNode(color: JLColors.green, icon: Icons.star, current: true),
-                      _PathNode(color: JLColors.blue, label: '2'),
-                      _PathNode(color: JLColors.purple, label: '3'),
-                      _PathNode(color: JLColors.orange, label: '4'),
-                      _PathNode(color: JLColors.pink, label: '5'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
+            // Winding Learn path — one node per lesson, in order.
+            // Unit banners split the path: Unit 1 is Food &
+            // Restaurant (Theme 5), Unit 2 is Transport &
+            // Directions (Theme 6). A crown ends each unit.
+            if (state.duoLessons.isNotEmpty) ...[
+              _unitBanner('UNIT 1 • FOOD & RESTAURANT'),
+              const SizedBox(height: 12),
+              ..._windingPath(context, 0, 5),
+              _crownNode(context, unit: 1),
+              const SizedBox(height: 12),
+              _unitBanner('UNIT 2 • TRANSPORT & DIRECTIONS'),
+              const SizedBox(height: 12),
+              ..._windingPath(context, 5, 10),
+              _crownNode(context, unit: 2),
+              const SizedBox(height: 8),
+            ],
             JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text('${lesson.level} • Theme ${lesson.theme} • Food & Restaurant', style: const TextStyle(color: JLColors.muted, fontSize: 13))),
-                const JLCoffeeCup(size: 40),
-              ]),
+              Text('${nextDuo?.level ?? lesson.level} • Lesson ${nextIndex + 1} • ${nextDuo != null && nextDuo.theme == 6 ? 'Transport & Directions' : 'Food & Restaurant'}', style: const TextStyle(color: JLColors.muted, fontSize: 13)),
               const SizedBox(height: 6),
               const Text("Today's Lesson", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.greenDark)),
-              Text(lesson.title, style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900, color: JLColors.ink)),
+              Text(nextDuo?.title ?? lesson.title, style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900, color: JLColors.ink)),
               const SizedBox(height: 6),
-              Text(lesson.situation, style: const TextStyle(fontSize: 16, color: JLColors.ink)),
-              Text('Goal: ${lesson.goal}', style: const TextStyle(fontSize: 15, height: 1.5, color: JLColors.ink)),
+              Text(nextDuo?.goal ?? lesson.situation, style: const TextStyle(fontSize: 16, color: JLColors.ink)),
               const SizedBox(height: 6),
               // No Pro subscription: all lessons are free. The Exam
               // section is where the app earns money — booking the
               // real Duolingo English Test.
               const Text('All lessons free • 12 exercises each', style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark)),
               const SizedBox(height: 16),
-              JLPrimaryButton(label: 'Start full lesson', onPressed: onLesson),
+              // "Today's Lesson" is always the next unfinished
+              // lesson, so starting it picks that lesson first —
+              // otherwise it would replay whichever lesson the
+              // learner last picked from the list below.
+              JLPrimaryButton(label: 'Start lesson ${nextIndex + 1}', onPressed: () { state.selectDuoLesson(nextIndex); onLesson(); }),
               const SizedBox(height: 12),
               JLPrimaryButton(label: state.dailyQuizDoneToday ? 'Daily Quiz done — ${state.dailyQuizScore}/${state.dailyQuizTotal} • Replay for practice' : "Today's Quiz — 5 questions, free", color: JLColors.orange, shadowColor: JLColors.orangeDark, onPressed: onQuiz),
+            ])),
+            // All lessons — every Duolingo lesson in the app, in
+            // order: Unit 1 Food & Restaurant (1–5), Unit 2
+            // Transport & Directions (6–10). Tapping Start picks
+            // that lesson and opens the player. Same Duolingo flow
+            // for every lesson: 12 exercises, 5 hearts, +2 XP.
+            // Locked lessons cannot be started: finish the previous
+            // lesson first. Finished lessons stay replayable.
+            const SizedBox(height: 20),
+            const Text('All lessons', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: JLColors.ink)),
+            const SizedBox(height: 8),
+            ...state.duoLessons.asMap().entries.map((entry) {
+              final i = entry.key;
+              final duo = entry.value;
+              final colors = [JLColors.green, JLColors.blue, JLColors.purple, JLColors.orange, JLColors.pink];
+              final color = colors[i % colors.length];
+              final completed = state.isDuoLessonCompleted(i);
+              final unlocked = state.isDuoLessonUnlocked(i);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: JLCard(
+                  tint: color.withOpacity(0.08),
+                  borderColor: color.withOpacity(0.4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(color: unlocked ? color : JLColors.line, shape: BoxShape.circle),
+                        child: Center(
+                          child: completed
+                              ? const Icon(Icons.check, color: Colors.white, size: 24)
+                              : (unlocked
+                                  ? Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18))
+                                  : const Icon(Icons.lock, color: Colors.white, size: 20)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Lesson ${i + 1} • Unit ${duo.theme == 6 ? 2 : 1}', style: const TextStyle(color: JLColors.muted, fontSize: 13)),
+                        Text(duo.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: JLColors.ink)),
+                      ])),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text(duo.goal, style: const TextStyle(fontSize: 14, color: JLColors.ink)),
+                    const SizedBox(height: 10),
+                    if (!unlocked)
+                      JLSecondaryButton(
+                        label: 'Locked — finish Lesson $i first',
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Finish Lesson $i first to unlock this one.')),
+                          );
+                        },
+                      )
+                    else
+                      JLSecondaryButton(
+                        label: completed
+                            ? 'Replay lesson ${i + 1} ✓'
+                            : (state.currentDuoIndex == i
+                                ? 'Start lesson ${i + 1} — current'
+                                : 'Start lesson ${i + 1}'),
+                        onPressed: () { state.selectDuoLesson(i); onLesson(); },
+                      ),
+                  ]),
+                ),
+              );
+            }),
+          ],
+          if (onQuests != null) ...[
+            const SizedBox(height: 4),
+            JLCard(tint: JLColors.goldLight, borderColor: JLColors.gold, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Row(children: [
+                Icon(Icons.bolt, color: JLColors.goldDark, size: 26),
+                SizedBox(width: 8),
+                Text('Quests & Leaderboard', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.goldDark)),
+              ]),
+              const SizedBox(height: 6),
+              const Text('Earn 20, 100, 200 XP — and see your rank by points.', style: TextStyle(fontSize: 15, height: 1.5, color: JLColors.ink)),
+              const SizedBox(height: 12),
+              JLPrimaryButton(label: 'Quests & Leaderboard', color: JLColors.gold, shadowColor: JLColors.goldDark, onPressed: onQuests),
             ])),
           ],
           const SizedBox(height: 16),
@@ -126,16 +208,95 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _unitBanner(String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: const BoxDecoration(color: JLColors.green, borderRadius: BorderRadius.all(Radius.circular(20))),
+        child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+      );
+
+  /// One winding row of the Learn path: lessons [from, to).
+  /// Nodes zigzag left — centre — right, like the Duolingo path.
+  List<Widget> _windingPath(BuildContext context, int from, int to) {
+    const alignments = [-0.8, 0.0, 0.8, 0.0, -0.8];
+    const colors = [JLColors.green, JLColors.blue, JLColors.purple, JLColors.orange, JLColors.pink];
+    final widgets = <Widget>[];
+    for (var i = from; i < to && i < state.duoLessons.length; i++) {
+      final completed = state.isDuoLessonCompleted(i);
+      final unlocked = state.isDuoLessonUnlocked(i);
+      final current = i == state.nextDuoLessonIndex && !completed;
+      final color = colors[i % colors.length];
+      widgets.add(
+        Align(
+          alignment: Alignment(alignments[(i - from) % alignments.length], 0),
+          child: _PathNode(
+            color: unlocked ? color : JLColors.line,
+            completed: completed,
+            current: current,
+            locked: !unlocked,
+            label: '${i + 1}',
+            onTap: () {
+              if (!unlocked) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Finish Lesson $i first to unlock this one.')),
+                );
+                return;
+              }
+              state.selectDuoLesson(i);
+              onLesson();
+            },
+          ),
+        ),
+      );
+      widgets.add(const SizedBox(height: 10));
+    }
+    return widgets;
+  }
+
+  /// Crown at the end of a unit: gold when the whole unit is done,
+  /// grey until then.
+  Widget _crownNode(BuildContext context, {required int unit}) {
+    final done = state.isUnitComplete(unit);
+    return Align(
+      alignment: Alignment.center,
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: done ? JLColors.gold : JLColors.line,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: [
+                BoxShadow(color: (done ? JLColors.gold : JLColors.line).withOpacity(0.45), offset: const Offset(0, 4)),
+              ],
+            ),
+            child: const Center(child: Icon(Icons.emoji_events, color: Colors.white, size: 30)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            done ? 'Unit $unit complete!' : 'Unit $unit crown',
+            style: const TextStyle(fontWeight: FontWeight.w800, color: JLColors.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// One lesson-path node: a colorful circle. The current lesson is
-/// green with a star; later lessons show their number.
+/// One lesson-path node: a colorful circle.
+/// Finished = green with a white check; current = star that pops in
+/// once (600ms, then still); locked = grey with a lock. Tapping a
+/// node opens that lesson (or explains the lock).
 class _PathNode extends StatelessWidget {
   final Color color;
-  final IconData? icon;
-  final String? label;
+  final bool completed;
   final bool current;
-  const _PathNode({required this.color, this.icon, this.label, this.current = false});
+  final bool locked;
+  final String label;
+  final VoidCallback? onTap;
+  const _PathNode({required this.color, this.completed = false, this.current = false, this.locked = false, required this.label, this.onTap});
   @override
   Widget build(BuildContext context) {
     // Raroque L4: the current node pops in once (600ms, then still),
@@ -144,27 +305,32 @@ class _PathNode extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: color,
+        color: completed ? JLColors.green : color,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 3),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.45), offset: const Offset(0, 4)),
+          BoxShadow(color: (completed ? JLColors.green : color).withOpacity(0.45), offset: const Offset(0, 4)),
         ],
       ),
       child: Center(
-        child: icon != null
-            ? Icon(icon, color: Colors.white, size: 26)
-            : Text(label ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+        child: completed
+            ? const Icon(Icons.check, color: Colors.white, size: 28)
+            : locked
+                ? const Icon(Icons.lock, color: Colors.white, size: 24)
+                : current
+                    ? const Icon(Icons.star, color: Colors.white, size: 26)
+                    : Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
       ),
     );
-    if (!current) return node;
+    final tappable = GestureDetector(onTap: onTap, child: node);
+    if (!current) return tappable;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.6, end: 1.0),
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutBack,
       builder: (context, value, child) =>
           Transform.scale(scale: value, child: child),
-      child: node,
+      child: tappable,
     );
   }
 }
