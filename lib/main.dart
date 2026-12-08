@@ -8,6 +8,7 @@ import 'screens/exam.dart';
 import 'screens/quests.dart';
 import 'screens/lesson_player.dart';
 import 'screens/quiz_review_profile.dart';
+import 'screens/enrollment.dart';
 export 'widgets/premium.dart';
 
 void main() {
@@ -73,23 +74,25 @@ class _JustLanguageAppState extends State<JustLanguageApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        // Colorful Duolingo-style theme (user request 2026-12-08):
-        // bright green primary, dark-slate text, white background.
-        colorScheme: ColorScheme.fromSeed(seedColor: JLColors.green, brightness: Brightness.light),
+        // Premium violet theme (Figma premium redesign, 2026-12-08):
+        // white + charcoal base, royal violet primary.
+        colorScheme: ColorScheme.fromSeed(seedColor: JLColors.violet, brightness: Brightness.light),
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: JLColors.ink, elevation: 0, centerTitle: true),
         elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(backgroundColor: JLColors.green, foregroundColor: Colors.white, disabledBackgroundColor: const Color(0xFFE5E5E5), disabledForegroundColor: const Color(0xFFAFAFAF), minimumSize: const Size.fromHeight(52), elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+          style: ElevatedButton.styleFrom(backgroundColor: JLColors.violet, foregroundColor: Colors.white, disabledBackgroundColor: const Color(0xFFE9E7F2), disabledForegroundColor: const Color(0xFFAFAFAF), minimumSize: const Size.fromHeight(56), elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: JLColors.ink, minimumSize: const Size.fromHeight(52), side: const BorderSide(color: JLColors.line, width: 2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+          style: OutlinedButton.styleFrom(backgroundColor: JLColors.lavenderFill, foregroundColor: JLColors.violet, minimumSize: const Size.fromHeight(56), side: const BorderSide(color: JLColors.line, width: 1), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
         ),
         inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.line, width: 2)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.line, width: 2)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.green, width: 2)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: JLColors.line, width: 1)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: JLColors.line, width: 1)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: JLColors.violet, width: 2)),
+          fillColor: JLColors.surface,
+          filled: true,
         ),
-        chipTheme: const ChipThemeData(backgroundColor: JLColors.blueLight, labelStyle: TextStyle(fontWeight: FontWeight.w700, color: JLColors.ink)),
+        chipTheme: const ChipThemeData(backgroundColor: JLColors.violetTint, labelStyle: TextStyle(fontWeight: FontWeight.w700, color: JLColors.ink)),
       ),
       home: _Root(state: state, audio: audio),
       // Responsive: never let huge system text break a layout,
@@ -135,10 +138,18 @@ class _RootState extends State<_Root> {
   void go(String next) => setState(() => route = next);
 
   /// First screen after the splash, from the (restored) account.
+  /// Paid model (2026-12-08): a signed-in learner with no active
+  /// class goes to enrolment (course -> plan -> payment) before
+  /// Home; a class activates only after a successful payment, and
+  /// placement is then once per class. Returning learners with an
+  /// active class go straight to Home.
   String _startRoute(AppState s) {
     if (!s.isLoggedIn) return 'auth';
     if (!s.onboardingDone) return 'onboarding';
-    if (!s.placementDone) return 'placement';
+    if (!s.hasActiveCourse) return 'course';
+    if (!s.classPlacementDone(s.activeCourseLang) && !s.placementDone) {
+      return 'placement';
+    }
     return 'home';
   }
 
@@ -163,11 +174,44 @@ class _RootState extends State<_Root> {
         go(s.placementDone ? 'home' : 'placement');
       });
     }
-    if (route == 'placement' || !s.placementDone) {
+    if (route == 'course') {
+      return ChooseCourseScreen(state: s, onDone: () => go('plan'));
+    }
+    if (route == 'plan') {
+      return ChoosePlanScreen(state: s, onDone: () => go('payment'));
+    }
+    if (route == 'payment') {
+      return PaymentScreen(
+          state: s,
+          onDone: () {
+            if (s.isCourseActive(s.activeCourseLang)) {
+              go(s.classPlacementDone(s.activeCourseLang) ||
+                      s.placementDone
+                  ? 'home'
+                  : 'placement');
+            } else {
+              go('home');
+            }
+          });
+    }
+    if (route == 'courses') {
+      return MyCoursesScreen(
+          state: s,
+          onExit: () => go('home'),
+          onAddLanguage: () => go('plan'),
+          onPay: () => go('payment'));
+    }
+    if (route == 'shop') {
+      return ShopScreen(state: s, onExit: () => go('home'));
+    }
+    if (route == 'placement' || (!s.placementDone && !s.classPlacementDone(s.activeCourseLang))) {
       return PlacementScreen(state: s, onDone: () => go('track'));
     }
     if (route == 'track') {
       return TrackScreen(state: s, onDone: () => go('home'));
+    }
+    if (route == 'lesson_intro') {
+      return LessonIntroScreen(state: s, onStart: () => go('lesson'), onExit: () => go('home'));
     }
     if (route == 'lesson') {
       return LessonPlayerScreen(state: s, audio: widget.audio, onExit: () => go('home'));
@@ -190,7 +234,7 @@ class _RootState extends State<_Root> {
     if (route == 'voice') {
       return VoiceSettingsScreen(audio: widget.audio, onExit: () => go('profile'));
     }
-    return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'), onExam: () => go('exam'), onQuests: () => go('quests'));
+    return HomeScreen(state: s, onLesson: () => go('lesson_intro'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'), onExam: () => go('exam'), onQuests: () => go('quests'), onCourses: () => go('courses'), onShop: () => go('shop'));
   }
 }
 
