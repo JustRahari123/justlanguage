@@ -25,12 +25,11 @@ const Map<String, Size> kSizes = {
   'tablet landscape 1280x800': Size(1280, 800),
 };
 
-Future<AppState> loadState({bool pro = false, bool loggedIn = false}) async {
+Future<AppState> loadState({bool loggedIn = false}) async {
   final s = AppState();
   await s.loadLesson();
   expect(s.lesson, isNotNull, reason: 'lesson JSON must load for UI tests');
   if (loggedIn) await s.signUp('Test Learner', 'test@example.com');
-  if (pro) s.unlockProMock('MVola');
   return s;
 }
 
