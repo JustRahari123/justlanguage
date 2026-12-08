@@ -239,3 +239,47 @@ Leagues, leaderboards, gems/shop, friends, Duolingo stories, offline
 download, real recorded MP3s, Supabase, real Papi, lessons A1-02 to
 A1-60 / A2 / B1 as Duolingo exercises (only A1-01 is converted now —
 the other 179 lessons follow the same template in production batches).
+
+## 9. Premium-video rules, re-applied on the colorful redesign (2026-12-08)
+
+The user asked that the rules from the two YouTube design videos
+still apply on top of the colorful Duolingo look. They were
+re-audited and re-applied (not just carried over from the old
+white/charcoal MVP):
+
+- **Raroque — animation Levels 1–4:** every state change shows
+  feedback and motion — press-scale on all buttons, fade+slide
+  between onboarding slides and lesson exercises, animated
+  hearts/XP counts in the lesson top bar, a one-time pop on the
+  current lesson-path node, scale-in celebration with confetti
+  dots and XP count-up, one small shake on a wrong answer. No
+  looping animations; every motion runs once and stops.
+- **Raroque — custom illustrations:** the code-drawn Lingua
+  mascot (green face, purple graduation cap), coffee cup, book
+  and star stay original and colorful; the user's own black
+  book-in-cloud logo is used as-is, never recolored.
+- **Tim Gabe — design theater:** no dead ends, no "nothing".
+  Loading states show what the system is doing
+  (`JLLoadingState`); the placement test, practice test and
+  Exam Prep load failures all show the same recovery card
+  (what happened / what is safe / Try again + a way out);
+  audio failure in a lesson shows a recovery strip with
+  "Try the sound again"; auth errors use one inline error
+  style; Review's "I knew it" / "I didn't know" now say what
+  actually happened and both can be undone.
+- **Tim Gabe — cohesion:** Daily Quiz and the practice test now
+  answer exactly like a lesson exercise (pick → Check →
+  feedback → Next), and the practice test uses the same big
+  round speaker button as lessons. Stale "teaser / Pro"
+  copy was removed (the dead `JLLimitBadge` is gone); every
+  screen says "all lessons free" the same way.
+- **Tim Gabe — service recovery:** the worst moments are
+  designed like success screens — out of hearts, lesson
+  failed to load, Exam Prep load failed, payment cancelled
+  (still locked, retry any time), no English voice on the
+  phone (install one, come back, plus a way back to Profile).
+- **Responsiveness:** verified with no overflow at 360×640,
+  390×844, 430×932, 800×1280, 844×390 landscape,
+  1280×800 landscape, 1.3× text size, and keyboard open on
+  auth — for Home, Lesson, Quiz, Review, Profile, Exam,
+  Practice test and Voice settings.
