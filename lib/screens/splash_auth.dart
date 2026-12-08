@@ -77,11 +77,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Text('JustLanguage', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
               ]),
               const Spacer(),
-              const Center(child: JLMascot(size: 120)),
-              const SizedBox(height: 24),
-              Text(s['title']!, style: TextStyle(fontSize: jlFont(context, 30), fontWeight: FontWeight.w900)),
-              const SizedBox(height: 12),
-              Text(s['body']!, style: const TextStyle(fontSize: 18, height: 1.5)),
+              // Raroque L3: slides fade + slide instead of swapping
+              // instantly, so the learner feels the page change.
+              JLStepTransition(
+                stepKey: page,
+                child: Column(
+                  children: [
+                    const Center(child: JLMascot(size: 120)),
+                    const SizedBox(height: 24),
+                    Text(s['title']!, style: TextStyle(fontSize: jlFont(context, 30), fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 12),
+                    Text(s['body']!, style: const TextStyle(fontSize: 18, height: 1.5)),
+                  ],
+                ),
+              ),
               const Spacer(),
               Row(children: List.generate(3, (i) => Container(margin: const EdgeInsets.only(right: 6), width: page == i ? 28 : 10, height: 10, decoration: BoxDecoration(color: page == i ? JLColors.green : JLColors.greenLight, borderRadius: BorderRadius.circular(5))))),
               const SizedBox(height: 20),
@@ -173,7 +182,7 @@ class _AuthScreenState extends State<AuthScreen> {
               TextField(controller: emailCtrl, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
               const SizedBox(height: 12),
               TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder())),
-              if (error != null) ...[const SizedBox(height: 12), Text(error!, style: const TextStyle(color: Colors.red))],
+              if (error != null) ...[const SizedBox(height: 12), JLInlineError(message: error!)],
               const SizedBox(height: 20),
               JLPrimaryButton(label: isSignUp ? 'Create account' : 'Log in', onPressed: submit),
               const SizedBox(height: 12),
@@ -211,7 +220,31 @@ class _PlacementScreenState extends State<PlacementScreen> {
   Widget build(BuildContext context) {
     final lesson = widget.state.lesson;
     if (lesson == null) {
-      return Scaffold(appBar: const JLAppBar(title: 'Placement Test', onBack: null), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.state.lessonError ?? 'Lesson is being checked. Try again later.'))));
+      // Tim Gabe — service recovery: never a dead end. What happened,
+      // what is safe, Try again + a way out (start at A1).
+      return Scaffold(
+        appBar: const JLAppBar(title: 'Placement Test', onBack: null),
+        body: SafeArea(
+          child: JLPage(
+            child: JLScrollColumn(
+              children: [
+                JLRecoveryCard(
+                  title: 'The placement test is being checked.',
+                  whatHappened: widget.state.lessonError ??
+                      'The test didn\'t load. This can happen when the lesson file is being updated.',
+                  fixLabel: 'Try again',
+                  onFix: () => widget.state.loadLesson(),
+                  altLabel: 'Start at A1 instead',
+                  onAlt: () {
+                    widget.state.completePlacement('A1');
+                    widget.onDone();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     final questions = lesson.placementQuestions;
     if (index >= questions.length) {
