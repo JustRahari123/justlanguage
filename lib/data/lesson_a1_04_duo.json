@@ -1,0 +1,279 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Do you like coffee? I love coffee!",
+      "audio_text_mg": "Tianao ve ny kafe? Tiako be ny kafe!",
+      "correct_index": 0,
+      "explanation": "Listen: \"Do you like coffee? I love coffee!\"",
+      "explanation_mg": "Henoy: \"Tianao ve ny kafe? Tiako be ny kafe!\"",
+      "id": "ex01",
+      "options": [
+        "Aimes-tu le café ? J'adore le café !",
+        "Oui, j'aime le café. Il est chaud et délicieux.",
+        "Aimes-tu le thé ? Je n'aime pas le thé.",
+        "Non, je n'aime pas le thé. J'aime la nourriture sucrée."
+      ],
+      "options_mg": [
+        "Tianao ve ny kafe? Tiako be ny kafe!",
+        "Eny, tiako ny kafe. Mafana sy matsiro izy.",
+        "Tianao ve ny dite? Tsy tiako ny dite.",
+        "Tsia, tsy tiako ny dite. Tiako ny sakafo mamy."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Yes, I like coffee. It is hot and delicious.\" = \"Oui, j'aime le café. Il est chaud et délicieux.\".",
+      "explanation_mg": "\"Yes, I like coffee. It is hot and delicious.\" = \"Eny, tiako ny kafe. Mafana sy matsiro izy.\".",
+      "id": "ex02",
+      "options": [
+        "J'aime le café. Il est délicieux.",
+        "J'aime le thé. Il est délicieux.",
+        "Je n'aime pas le café.",
+        "Donnez-moi un café."
+      ],
+      "options_mg": [
+        "Tiako ny kafe. Matsiro izy.",
+        "Tiako ny dite. Matsiro izy.",
+        "Tsy tiako ny kafe.",
+        "Omeo kafe aho."
+      ],
+      "prompt": "Yes, I like coffee. It is hot and delicious.",
+      "prompt_mg": "Eny, tiako ny kafe. Mafana sy matsiro izy.",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "like = aimer, don't like = ne pas aimer, love = adorer, delicious = délicieux.",
+      "explanation_mg": "like = tia, don't like = tsy tia, love = tia be, delicious = matsiro.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "like",
+          "fr": "aimer",
+          "mg": "tia"
+        },
+        {
+          "en": "don't like",
+          "fr": "ne pas aimer",
+          "mg": "tsy tia"
+        },
+        {
+          "en": "love",
+          "fr": "adorer",
+          "mg": "tia be"
+        },
+        {
+          "en": "delicious",
+          "fr": "délicieux",
+          "mg": "matsiro"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom likes coffee: \"I like coffee.\" Use \"like\" with \"I\".",
+      "explanation_mg": "Tom dia tia kafe: \"Tiako ny kafe.\" Ampiasao ny \"tiako\" miaraka amin'ny \"Izaho\".",
+      "id": "ex04",
+      "options": [
+        "like",
+        "likes",
+        "liking"
+      ],
+      "options_mg": [
+        "tiako",
+        "tia",
+        "mitia"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "I ___ coffee. It is delicious.",
+      "sentence_mg": "___ ny kafe. Matsiro izy.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Oui, j'aime le café. Il est chaud et délicieux.\" = \"Yes, I like coffee. It is hot and delicious.\".",
+      "explanation_mg": "\"Oui, j'aime le café. Il est chaud et délicieux.\" = \"Eny, tiako ny kafe. Mafana sy matsiro izy.\".",
+      "id": "ex05",
+      "options": [
+        "I like coffee. It is delicious.",
+        "I like tea. It is delicious.",
+        "I don't like coffee.",
+        "Give me a coffee."
+      ],
+      "options_mg": [
+        "Tiako ny kafe. Matsiro izy.",
+        "Tiako ny dite. Matsiro izy.",
+        "Tsy tiako ny kafe.",
+        "Omeo kafe aho."
+      ],
+      "prompt": "Oui, j'aime le café. Il est chaud et délicieux.",
+      "prompt_mg": "Eny, tiako ny kafe. Mafana sy matsiro izy.",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Do you like tea? I don't like tea.",
+      "audio_text_mg": "Tianao ve ny dite? Tsy tiako ny dite.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Do you like tea? I don't like tea.\"",
+      "explanation_mg": "Henoy: \"Tianao ve ny dite? Tsy tiako ny dite.\"",
+      "id": "ex06",
+      "options": [
+        "Do you like tea? I don't like tea.",
+        "Do you like coffee? I love coffee!",
+        "No tea, thank you.",
+        "I want coffee, please."
+      ],
+      "options_mg": [
+        "Tianao ve ny dite? Tsy tiako ny dite.",
+        "Tianao ve ny kafe? Tiako be ny kafe!",
+        "Tsy misy dite, misaotra.",
+        "Te kafe aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Say what you like: \"I like coffee.\" Say what you don't like: \"I don't like tea.\"",
+      "explanation_mg": "Lazao izay tianao: \"Tiako ny kafe.\" Lazao izay tsy tianao: \"Tsy tiako ny dite.\"",
+      "id": "ex07",
+      "options": [
+        "I like coffee.",
+        "I likes coffee.",
+        "I don't likes coffee."
+      ],
+      "options_mg": [
+        "Tiako ny kafe.",
+        "Tiako kafe.",
+        "Tsy tiako kafe."
+      ],
+      "prompt": "Grammar: I like + noun / I don't like + noun. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: I like + anarana / I don't like + anarana. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "sweet = sucré, hot = chaud, cold = froid, favourite = préféré.",
+      "explanation_mg": "sweet = mamy, hot = mafana, cold = mangatsiaka, favourite = tiana indrindra.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "sweet",
+          "fr": "sucré",
+          "mg": "mamy"
+        },
+        {
+          "en": "hot",
+          "fr": "chaud",
+          "mg": "mafana"
+        },
+        {
+          "en": "cold",
+          "fr": "froid",
+          "mg": "mangatsiaka"
+        },
+        {
+          "en": "favourite",
+          "fr": "préféré",
+          "mg": "tiana indrindra"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "The coffee is hot and delicious.",
+      "explanation_mg": "Mafana sy matsiro ny kafe.",
+      "id": "ex09",
+      "options": [
+        "delicious",
+        "sweet",
+        "cold"
+      ],
+      "options_mg": [
+        "matsiro",
+        "mamy",
+        "mangatsiaka"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "It is hot and ___.",
+      "sentence_mg": "Mafana sy ___ izy.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Yes, I like coffee. It is hot and delicious.",
+      "audio_text_mg": "Eny, tiako ny kafe. Mafana sy matsiro izy.",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Tiako ny kafe.",
+      "correct_order": [
+        "I",
+        "like",
+        "coffee"
+      ],
+      "explanation": "Correct order: \"I like coffee.\"",
+      "explanation_mg": "Filaharana marina: \"Tiako ny kafe.\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "coffee",
+        "like",
+        "I"
+      ],
+      "words_mg": [
+        "kafe",
+        "tiako",
+        "Izaho"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now say what food you like and don't like.",
+  "lesson_id": "en-a1-05-04",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 5,
+  "title": "I Like It / I Don't Like It",
+  "xp_per_exercise": 2
+}
