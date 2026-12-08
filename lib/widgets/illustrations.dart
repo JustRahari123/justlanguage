@@ -6,15 +6,27 @@ import 'package:flutter/material.dart';
 ///
 /// Raroque's rule: generic AI illustrations make an app feel
 /// "vibe coded". Ours are drawn in code — one consistent style
-/// (charcoal line art on white, 2.5px strokes), zero image files,
-/// zero download, instant on low-end phones. No copied art,
-/// no Midjourney, no cost.
+/// (bright Duolingo-style colors: green, purple, orange, blue, gold),
+/// zero image files, zero download, instant on low-end phones.
+/// No copied art, no Midjourney, no cost. The user logo (black book
+/// in a cloud) is a separate image asset — these drawings stay
+/// colorful and original.
 ///
 /// The mascot is "Lingua": a friendly face in a graduation cap.
 /// One entrance motion (fade + rise, 600ms, once) — never a loop,
 /// so it stays fast and never blocks tests.
 
-const _ink = Color(0xFF111111);
+const _ink = Color(0xFF3C3C3C);
+const _green = Color(0xFF58CC02);
+const _greenLight = Color(0xFFD7FFB8);
+const _purple = Color(0xFFCE82FF);
+const _purpleDark = Color(0xFFA568CC);
+const _orange = Color(0xFFFF9600);
+const _orangeDark = Color(0xFFE08600);
+const _orangeLight = Color(0xFFFFE8CC);
+const _blue = Color(0xFF1CB0F6);
+const _blueLight = Color(0xFFDDF4FF);
+const _gold = Color(0xFFFFC800);
 
 /// Lingua, the JustLanguage mascot: face + graduation cap.
 /// [size] is the full width/height in logical pixels.
@@ -64,7 +76,7 @@ class _MascotPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final stroke = Paint()
-      ..color = _ink
+      ..color = _green
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5 * s
       ..strokeCap = StrokeCap.round
@@ -72,8 +84,21 @@ class _MascotPainter extends CustomPainter {
     final fill = Paint()
       ..color = _ink
       ..style = PaintingStyle.fill;
+    final faceFill = Paint()
+      ..color = _greenLight
+      ..style = PaintingStyle.fill;
+    final capFill = Paint()
+      ..color = _purple
+      ..style = PaintingStyle.fill;
+    final capStroke = Paint()
+      ..color = _purpleDark
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5 * s
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-    // Face: circle.
+    // Face: light-green circle with a green outline.
+    canvas.drawCircle(Offset(50 * s, 56 * s), 30 * s, faceFill);
     canvas.drawCircle(Offset(50 * s, 56 * s), 30 * s, stroke);
     // Eyes.
     canvas.drawCircle(Offset(40 * s, 52 * s), 2.5 * s, fill);
@@ -83,23 +108,28 @@ class _MascotPainter extends CustomPainter {
       ..moveTo(40 * s, 62 * s)
       ..quadraticBezierTo(50 * s, 72 * s, 60 * s, 62 * s);
     canvas.drawPath(smile, stroke);
-    // Graduation cap: diamond + band.
+    // Graduation cap: purple diamond + band, orange tassel.
     final cap = Path()
       ..moveTo(50 * s, 8 * s)
       ..lineTo(88 * s, 24 * s)
       ..lineTo(50 * s, 40 * s)
       ..lineTo(12 * s, 24 * s)
       ..close();
-    canvas.drawPath(cap, fill);
+    canvas.drawPath(cap, capFill);
     final band = Path()
       ..moveTo(32 * s, 32 * s)
       ..lineTo(32 * s, 44 * s)
       ..quadraticBezierTo(50 * s, 52 * s, 68 * s, 44 * s)
       ..lineTo(68 * s, 32 * s);
-    canvas.drawPath(band, stroke);
+    canvas.drawPath(band, capStroke);
     // Tassel.
+    final tassel = Paint()
+      ..color = _orange
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5 * s
+      ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-        Offset(88 * s, 24 * s), Offset(88 * s, 44 * s), stroke);
+        Offset(88 * s, 24 * s), Offset(88 * s, 44 * s), tassel);
     canvas.drawCircle(Offset(88 * s, 47 * s), 2.5 * s, fill);
   }
 
@@ -121,7 +151,15 @@ class _CoffeePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final stroke = Paint()
-      ..color = _ink
+      ..color = _orange
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3 * s
+      ..strokeCap = StrokeCap.round;
+    final cupFill = Paint()
+      ..color = _orangeLight
+      ..style = PaintingStyle.fill;
+    final steamPaint = Paint()
+      ..color = _green
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3 * s
       ..strokeCap = StrokeCap.round;
@@ -130,7 +168,7 @@ class _CoffeePainter extends CustomPainter {
       final steam = Path()
         ..moveTo(x * s, 34 * s)
         ..quadraticBezierTo((x - 6) * s, 24 * s, x * s, 14 * s);
-      canvas.drawPath(steam, stroke);
+      canvas.drawPath(steam, steamPaint);
     }
     // Cup.
     final cup = Path()
@@ -139,6 +177,7 @@ class _CoffeePainter extends CustomPainter {
       ..quadraticBezierTo(50 * s, 86 * s, 76 * s, 78 * s)
       ..lineTo(80 * s, 40 * s)
       ..close();
+    canvas.drawPath(cup, cupFill);
     canvas.drawPath(cup, stroke);
     // Handle.
     canvas.drawArc(Rect.fromLTWH(78 * s, 48 * s, 16 * s, 20 * s),
@@ -166,13 +205,13 @@ class _CapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final stroke = Paint()
-      ..color = _ink
+      ..color = _purpleDark
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3 * s
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fill = Paint()
-      ..color = _ink
+      ..color = _purple
       ..style = PaintingStyle.fill;
     final cap = Path()
       ..moveTo(50 * s, 6 * s)
@@ -210,11 +249,14 @@ class _BookPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final stroke = Paint()
-      ..color = _ink
+      ..color = _blue
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3 * s
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    final bookFill = Paint()
+      ..color = _blueLight
+      ..style = PaintingStyle.fill;
     final book = Path()
       ..moveTo(50 * s, 22 * s)
       ..quadraticBezierTo(35 * s, 10 * s, 12 * s, 18 * s)
@@ -223,6 +265,7 @@ class _BookPainter extends CustomPainter {
       ..quadraticBezierTo(65 * s, 66 * s, 88 * s, 74 * s)
       ..lineTo(88 * s, 18 * s)
       ..quadraticBezierTo(65 * s, 10 * s, 50 * s, 22 * s);
+    canvas.drawPath(book, bookFill);
     canvas.drawPath(book, stroke);
     canvas.drawLine(
         Offset(50 * s, 22 * s), Offset(50 * s, 78 * s), stroke);
@@ -251,11 +294,14 @@ class _StarPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final stroke = Paint()
-      ..color = _ink
+      ..color = _orangeDark
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3 * s
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    final starFill = Paint()
+      ..color = _gold
+      ..style = PaintingStyle.fill;
     final cx = 50 * s, cy = 52 * s, rOuter = 38 * s, rInner = 16 * s;
     final path = Path();
     for (var i = 0; i < 10; i++) {
@@ -270,6 +316,7 @@ class _StarPainter extends CustomPainter {
       }
     }
     path.close();
+    canvas.drawPath(path, starFill);
     canvas.drawPath(path, stroke);
   }
 
