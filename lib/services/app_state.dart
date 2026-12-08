@@ -1,13 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../models/duo_exercise.dart';
 import '../models/exam.dart';
 import '../models/lesson.dart';
 import '../models/subscription.dart';
+import 'enrollment_store.dart';
+import 'exam_store.dart';
 import 'google_auth.dart';
+import 'lesson_loader.dart';
+import 'profile_repository.dart';
 import 'profile_store.dart';
+import 'progress_store.dart';
 
 export 'google_auth.dart' show GoogleSignInResult, RealGoogleAuth;
 export 'voice.dart' show LessonAudio, VoiceInfo;
@@ -16,6 +19,15 @@ export '../models/subscription.dart';
 /// App state — local in this version, real Google Sign-In included.
 /// v0.2 replaces the local account store with Supabase Auth + Edge
 /// Functions (server-side gate, Antananarivo time). No live keys here.
+///
+/// Façade (Split Plan A): the domains live in one store each —
+/// [ProfileRepository] (persistence), [EnrollmentStore] (courses +
+/// simulated payments), [ProgressStore] (XP / streaks / badges /
+/// quests / hearts / Learn path), [ContentLoader] (lesson JSON),
+/// [ExamStore] (Exam Prep + DET bookings). This class keeps the
+/// public fields and API every screen and test uses, owns auth,
+/// and forwards to the stores. Do not add real Supabase/Papi logic
+/// here; it belongs in the stores.
 class AppState extends ChangeNotifier {
   /// Real Google Sign-In (google_sign_in package). Injectable for tests:
   /// tests use the default instance, which fails cleanly without a
@@ -32,9 +44,41 @@ class AppState extends ChangeNotifier {
   /// loses progress, hearts, XP or their photo.
   final ProfileStore store;
 
+  late final ProfileRepository _profiles;
+  late final EnrollmentStore _enrollment;
+  late final ProgressStore _progress;
+  late final ExamStore _exam;
+  final ContentLoader _loader = ContentLoader();
+
   AppState({RealGoogleAuth? googleAuth, ProfileStore? store})
       : googleAuth = googleAuth ?? RealGoogleAuth(),
-        store = store ?? SharedPrefsProfileStore();
+        store = store ?? SharedPrefsProfileStore() {
+    _profiles = ProfileRepository(this.store);
+    _enrollment = EnrollmentStore(this);
+    _progress = ProgressStore(this);
+    _exam = ExamStore(this);
+  }
+
+  /// Notify listeners. Public so the domain stores can refresh the
+  /// UI through the façade instead of reaching for the protected
+  /// [ChangeNotifier.notifyListeners] member.
+  void refresh() => notifyListeners();
+
+  /// The one mutate → persist → notify seam (review F-2): every
+  /// store mutation goes through here, so no method can forget
+  /// the save or the notify half of the pair.
+  void mutate(void Function() change) {
+    change();
+    _saveProfile();
+    notifyListeners();
+  }
+
+  /// Persist without notifying. Only [ProgressStore.recordStreakDay]
+  /// uses this: it saves, and its callers notify afterwards.
+  void persist() => _saveProfile();
+
+  void _saveProfile() => _profiles.saveProfile(this);
+
   String? userName;
   String? userEmail;
   bool get isLoggedIn => userEmail != null;
@@ -69,190 +113,45 @@ class AppState extends ChangeNotifier {
 
   static const int lessonCompletionXp = 15;
 
-  String get activeCourseName =>
-      activeCourseLang == 'french' ? 'French' : 'English';
-
-  CourseEnrollment? enrollmentFor(String lang) => enrollments[lang];
-
-  bool isCourseActive(String lang) =>
-      enrollments[lang]?.isActive ?? false;
-
-  /// True when the learner has an active class to learn in. In
-  /// fresh in-memory states (tests, before any sign-in) there is no
-  /// enrolment yet, so the lesson screens still render — the gate
-  /// lives in the app flow (new users are sent to enrolment before
-  /// Home), not in the lesson widgets.
-  bool get hasActiveCourse => enrollments.values.any((e) => e.isActive);
-
+  String get activeCourseName => _enrollment.activeCourseName;
+  CourseEnrollment? enrollmentFor(String lang) =>
+      _enrollment.enrollmentFor(lang);
+  bool isCourseActive(String lang) => _enrollment.isCourseActive(lang);
+  bool get hasActiveCourse => _enrollment.hasActiveCourse;
   ClassPaymentState paymentStateFor(String lang) =>
-      enrollments[lang]?.paymentState ?? ClassPaymentState.locked;
+      _enrollment.paymentStateFor(lang);
+  String get activePaymentLabel => _enrollment.activePaymentLabel;
 
-  String get activePaymentLabel =>
-      paymentStateLabel(paymentStateFor(activeCourseLang));
-
-  void chooseCourseLanguage(String lang) {
-    if (lang != 'english' && lang != 'french') return;
-    activeCourseLang = lang;
-    track = lang;
-    enrollments.putIfAbsent(
-        lang, () => CourseEnrollment(language: lang));
-    _saveProfile();
-    notifyListeners();
-  }
-
-  void choosePlan(String lang, String plan) {
-    if (lang != 'english' && lang != 'french') return;
-    if (plan != 'starter' && plan != 'pro') return;
-    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
-    enrollments[lang] = current.copyWith(plan: plan);
-    activeCourseLang = lang;
-    track = lang;
-    _saveProfile();
-    notifyListeners();
-  }
-
-  /// Start a simulated Papi payment for a class. The state becomes
-  /// pending; the class stays locked until [simulatePaymentResult]
-  /// succeeds. No real money, no real Papi call — ever.
-  void startPayment(String lang, String method) {
-    if (!papiPaymentMethods.contains(method)) return;
-    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
-    enrollments[lang] = current.copyWith(
-        paymentState: ClassPaymentState.pending, paymentMethod: method);
-    _saveProfile();
-    notifyListeners();
-  }
-
-  /// Resolve the pending simulated payment. `succeed: false`
-  /// simulates a failed payment: the class stays locked with a
-  /// retry message. Only success activates the class.
-  void simulatePaymentResult(String lang, {bool succeed = true}) {
-    final current = enrollments[lang];
-    if (current == null) return;
-    enrollments[lang] = current.copyWith(
-        paymentState: succeed
-            ? ClassPaymentState.successful
-            : ClassPaymentState.failed);
-    _saveProfile();
-    notifyListeners();
-  }
-
-  void cancelPayment(String lang) {
-    final current = enrollments[lang];
-    if (current == null) return;
-    enrollments[lang] =
-        current.copyWith(paymentState: ClassPaymentState.locked);
-    _saveProfile();
-    notifyListeners();
-  }
-
-  void enterGracePeriod(String lang) {
-    final current = enrollments[lang];
-    if (current == null) return;
-    enrollments[lang] =
-        current.copyWith(paymentState: ClassPaymentState.gracePeriod);
-    _saveProfile();
-    notifyListeners();
-  }
-
-  /// Placement level for one class (chosen after payment, once per
-  /// class). The global placement test stays once per account for
-  /// the first class — see [completePlacement].
-  void setClassPlacementLevel(String lang, String resultLevel) {
-    final current = enrollments[lang] ?? CourseEnrollment(language: lang);
-    enrollments[lang] =
-        current.copyWith(placementLevel: resultLevel);
-    if (lang == activeCourseLang) level = resultLevel;
-    _saveProfile();
-    notifyListeners();
-  }
-
+  void chooseCourseLanguage(String lang) =>
+      _enrollment.chooseCourseLanguage(lang);
+  void choosePlan(String lang, String plan) =>
+      _enrollment.choosePlan(lang, plan);
+  void startPayment(String lang, String method) =>
+      _enrollment.startPayment(lang, method);
+  void simulatePaymentResult(String lang, {bool succeed = true}) =>
+      _enrollment.simulatePaymentResult(lang, succeed: succeed);
+  void cancelPayment(String lang) => _enrollment.cancelPayment(lang);
+  void enterGracePeriod(String lang) => _enrollment.enterGracePeriod(lang);
+  void setClassPlacementLevel(String lang, String resultLevel) =>
+      _enrollment.setClassPlacementLevel(lang, resultLevel);
   bool classPlacementDone(String lang) =>
-      enrollments[lang]?.placementLevel != null;
+      _enrollment.classPlacementDone(lang);
+
+  /// Course language: English or French (2026-12-08). French and
+  /// Malagasy remain translation choices for the lessons, not
+  /// tracks — this chooses the course itself.
+  void chooseTrack(String value) => _enrollment.chooseTrack(value);
 
   // --- Streak freezes (Shop, Figma frame 30) ---
-  bool buyStreakFreeze() {
-    if (xp < streakFreezePriceXp) return false;
-    xp -= streakFreezePriceXp;
-    streakFreezes++;
-    _saveProfile();
-    notifyListeners();
-    return true;
-  }
-
-  /// A freeze saves the streak for one missed day. Returns true
-  /// when a freeze was spent.
-  bool useStreakFreeze() {
-    if (streakFreezes <= 0) return false;
-    streakFreezes--;
-    freezeUsed = true;
-    _saveProfile();
-    notifyListeners();
-    return true;
-  }
-
-  void setRemindersEnabled(bool value) {
-    remindersEnabled = value;
-    _saveProfile();
-    notifyListeners();
-  }
-
-  // --- Streak: at most once per day (2026-12-08) ---
-  static String _dateKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-  /// Bump the streak for today. Same-day completions do not bump
-  /// it twice. A gap of more than one day resets the streak to 1 —
-  /// unless an owned freeze is spent, which saves it instead.
-  /// Returns true when the streak actually grew.
-  bool recordStreakDay({DateTime? now}) {
-    final today = _dateKey(now ?? DateTime.now());
-    if (lastStreakDate == today) return false;
-    if (lastStreakDate != null) {
-      final last = DateTime.tryParse(lastStreakDate!);
-      final todayDate = DateTime.tryParse(today);
-      if (last != null && todayDate != null) {
-        final gap = todayDate.difference(last).inDays;
-        if (gap == 1) {
-          streak = streak + 1;
-        } else if (gap > 1) {
-          if (streakFreezes > 0) {
-            streakFreezes--;
-            freezeUsed = true;
-            streak = streak + 1;
-          } else {
-            streak = 1;
-          }
-        } else {
-          streak = streak == 0 ? 1 : streak;
-        }
-      } else {
-        streak = streak == 0 ? 1 : streak;
-      }
-    } else {
-      streak = streak == 0 ? 1 : streak;
-    }
-    lastStreakDate = today;
-    _saveProfile();
-    return true;
-  }
+  bool buyStreakFreeze() => _progress.buyStreakFreeze();
+  bool useStreakFreeze() => _progress.useStreakFreeze();
+  void setRemindersEnabled(bool value) =>
+      _progress.setRemindersEnabled(value);
+  bool recordStreakDay({DateTime? now}) =>
+      _progress.recordStreakDay(now: now);
 
   // --- Badges (Figma Progress screen) ---
-  void _evaluateBadges({required int correct, required int total, DateTime? now}) {
-    final day = now ?? DateTime.now();
-    void award(String id) {
-      if (!earnedBadges.contains(id)) earnedBadges.add(id);
-    }
-    if (completedDuoLessons.isNotEmpty) award('first_words');
-    if (completedDuoLessons.contains(0)) award('cafe_regular');
-    if (streak >= 7) award('streak_7');
-    if (day.weekday == DateTime.saturday || day.weekday == DateTime.sunday) {
-      award('weekend_learner');
-    }
-    if (total > 0 && correct == total) award('perfect_lesson');
-  }
-
-  bool hasBadge(String id) => earnedBadges.contains(id);
+  bool hasBadge(String id) => _progress.hasBadge(id);
 
   /// Translation language the user chose: 'french' (default) or
   /// 'malagasy'. It is a translation choice for the same lessons,
@@ -262,137 +161,22 @@ class AppState extends ChangeNotifier {
   String translationLang = 'french';
   void chooseTranslationLang(String value) {
     if (value != 'french' && value != 'malagasy') return;
-    translationLang = value;
-    _saveProfile();
-    notifyListeners();
-  }
-
-  // ------------------------------------------------------------------
-  // Persistence — profile saved per account (2026-12-08).
-  // The placement test is for NEW users only: a saved profile with
-  // placementDone == true is never shown the test again, on any
-  // path (reopen, restart, update, logout + login with the same
-  // account). Only an email with no saved profile ever sees it.
-  // Saving never throws: a storage failure must never crash the
-  // app or block learning, so every save is fire-and-forget with
-  // errors swallowed.
-  // ------------------------------------------------------------------
-
-  LearnerProfile _currentProfile() => LearnerProfile(
-        name: userName ?? 'Learner',
-        email: userEmail ?? '',
-        level: level,
-        placementDone: placementDone,
-        onboardingDone: onboardingDone,
-        translationLang: translationLang,
-        xp: xp,
-        streak: streak,
-        completedDuoLessons: completedDuoLessons.toList()..sort(),
-        knownWords: List.of(knownWords),
-        dailyGoalXp: dailyGoalXp,
-        photoBase64: profilePhotoBase64,
-        examPrepUnlocked: examPrepUnlocked,
-        examPrepPaymentMethod: examPrepPaymentMethod,
-        enrollments: Map.of(enrollments),
-        activeCourseLang: activeCourseLang,
-        lastStreakDate: lastStreakDate,
-        streakFreezes: streakFreezes,
-        freezeUsed: freezeUsed,
-        remindersEnabled: remindersEnabled,
-        earnedBadges: List.of(earnedBadges),
-      );
-
-  void _saveProfile() {
-    final email = userEmail;
-    if (email == null || email.isEmpty) return;
-    try {
-      unawaited(store.save(_currentProfile()).catchError((_) {}));
-    } catch (_) {
-      // Intentionally ignored: saving must never break learning.
-    }
-  }
-
-  void _applyProfile(LearnerProfile saved) {
-    userName = saved.name;
-    userEmail = saved.email;
-    level = saved.level;
-    placementDone = saved.placementDone;
-    onboardingDone = saved.onboardingDone;
-    translationLang = saved.translationLang;
-    xp = saved.xp;
-    streak = saved.streak;
-    completedDuoLessons
-      ..clear()
-      ..addAll(saved.completedDuoLessons);
-    knownWords
-      ..clear()
-      ..addAll(saved.knownWords);
-    dailyGoalXp = saved.dailyGoalXp;
-    profilePhotoBase64 = saved.photoBase64;
-    examPrepUnlocked = saved.examPrepUnlocked;
-    examPrepPaymentMethod = saved.examPrepPaymentMethod;
-    enrollments
-      ..clear()
-      ..addAll(saved.enrollments);
-    activeCourseLang = saved.activeCourseLang;
-    lastStreakDate = saved.lastStreakDate;
-    streakFreezes = saved.streakFreezes;
-    freezeUsed = saved.freezeUsed;
-    remindersEnabled = saved.remindersEnabled;
-    earnedBadges
-      ..clear()
-      ..addAll(saved.earnedBadges);
-    // Grandfathering: profiles saved before the paid model (no
-    // enrolments) that already have progress keep their English
-    // class active — a returning learner is never locked out of
-    // lessons they already started.
-    if (enrollments.isEmpty && (xp > 0 || completedDuoLessons.isNotEmpty)) {
-      enrollments['english'] = const CourseEnrollment(
-        language: 'english',
-        plan: 'starter',
-        paymentState: ClassPaymentState.successful,
-      );
-      activeCourseLang = 'english';
-    }
+    mutate(() => translationLang = value);
   }
 
   /// Restore the last signed-in account at startup. Returns true
   /// when a saved profile was found and applied (the app then opens
   /// straight to Home — no auth, no onboarding, no placement test).
   /// Returns false for a brand-new install / no saved account.
-  Future<bool> restoreSession() async {
-    try {
-      final email = await store.lastEmail();
-      if (email == null || email.isEmpty) return false;
-      final saved = await store.load(email);
-      if (saved == null) return false;
-      _applyProfile(saved);
-      notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> restoreSession() => _profiles.restoreSession(this);
 
   /// Sign-in for an email that may already have a saved profile:
   /// a returning account gets its saved name, level, placement
   /// result and progress back; a new email starts fresh with the
   /// name given at sign-up. Called after email/password sign-up,
   /// email login and Google sign-in alike.
-  Future<void> _restoreOrCreate(String email, String fallbackName) async {
-    try {
-      final saved = await store.load(email);
-      if (saved != null) {
-        _applyProfile(saved);
-      } else {
-        _saveProfile();
-      }
-    } catch (_) {
-      // Intentionally ignored: a storage failure must never block
-      // sign-in; the learner just starts with the given name.
-    }
-    notifyListeners();
-  }
+  Future<void> _restoreOrCreate(String email, String fallbackName) =>
+      _profiles.restoreOrCreate(this, email, fallbackName);
 
   /// True only for a signed-in learner who has never taken the
   /// placement test — the only case that ever sees it.
@@ -403,32 +187,24 @@ class AppState extends ChangeNotifier {
   void updateDisplayName(String name) {
     final clean = name.trim();
     if (clean.isEmpty) return;
-    userName = clean;
-    _saveProfile();
-    notifyListeners();
+    mutate(() => userName = clean);
   }
 
   /// Save a new profile photo (base64 text from the image picker).
   /// Pass null to remove the photo.
   void setProfilePhoto(String? base64) {
-    profilePhotoBase64 = base64;
-    _saveProfile();
-    notifyListeners();
+    mutate(() => profilePhotoBase64 = base64);
   }
 
   void removeProfilePhoto() => setProfilePhoto(null);
 
   /// Daily XP goal (10, 20 or 50 XP). Saved at once.
   void setDailyGoal(int goalXp) {
-    dailyGoalXp = goalXp.clamp(5, 100);
-    _saveProfile();
-    notifyListeners();
+    mutate(() => dailyGoalXp = goalXp.clamp(5, 100));
   }
 
   void markOnboardingDone() {
-    onboardingDone = true;
-    _saveProfile();
-    notifyListeners();
+    mutate(() => onboardingDone = true);
   }
 
   bool get useMalagasy => translationLang == 'malagasy';
@@ -453,24 +229,6 @@ class AppState extends ChangeNotifier {
   DuoLessonData? duoLesson;
   String? duoError;
 
-  /// All Duolingo lesson files (A1-01..A1-10): Theme 5 Food &
-  /// Restaurant (lessons 1–5) then Theme 6 Transport & Directions
-  /// (lessons 1–5). Every file is validated on load; a bad file is
-  /// skipped with an error instead of crashing the app.
-  static const List<String> duoLessonFiles = [
-    'lib/data/lesson_a1_01_duo.json',
-    'lib/data/lesson_a1_02_duo.json',
-    'lib/data/lesson_a1_03_duo.json',
-    'lib/data/lesson_a1_04_duo.json',
-    'lib/data/lesson_a1_05_duo.json',
-    'lib/data/lesson_a1_06_duo.json',
-    'lib/data/lesson_a1_07_duo.json',
-    'lib/data/lesson_a1_08_duo.json',
-    'lib/data/lesson_a1_09_duo.json',
-    'lib/data/lesson_a1_10_duo.json',
-  ];
-  static final Map<String, String> _cachedDuoJsons = {};
-
   /// Every loaded Duolingo lesson, in order. `duoLesson` is the one
   /// the player opens (the first by default, or the one the learner
   /// picked from the Home lesson list).
@@ -489,55 +247,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The bundled lesson file is immutable per app build, so a successful
-  /// read is cached: "Try again" after a failed load re-parses the same
-  /// bytes instead of re-reading the bundle, and a transient read failure
-  /// is not cached (the `??=` only stores a successful read), so a real
-  /// retry still re-reads. This also keeps widget tests fast: in the
-  /// test environment a second `rootBundle.loadString` for the same asset
-  /// never completes when awaited without a pump, so tests share the
-  /// first successful read.
-  static String? _cachedLessonJson;
-
   Future<void> loadLesson() async {
-    try {
-      _cachedLessonJson ??=
-          await rootBundle.loadString('lib/data/lesson_a1_01.json');
-      final data = jsonDecode(_cachedLessonJson!) as Map<String, dynamic>;
-      final parsed = Lesson.fromJson(data);
-      final error = parsed.validate();
-      if (error != null) {
-        lesson = null;
-        lessonError = error;
-      } else {
-        lesson = parsed;
-        lessonError = null;
-      }
-    } catch (e) {
-      lesson = null;
-      lessonError = 'This lesson could not be loaded: $e';
-    }
-    // Duolingo lessons A1-01..A1-10: load every file, validate each
-    // one, and keep only the valid ones. A bad file is skipped with
-    // an error instead of hiding the good lessons or crashing.
-    duoLessons = [];
-    duoLessonsError = null;
-    for (final path in duoLessonFiles) {
-      try {
-        _cachedDuoJsons[path] ??= await rootBundle.loadString(path);
-        final duoData =
-            jsonDecode(_cachedDuoJsons[path]!) as Map<String, dynamic>;
-        final parsedDuo = DuoLessonData.fromJson(duoData);
-        final duoErrorText = parsedDuo.validate();
-        if (duoErrorText != null) {
-          duoLessonsError ??= duoErrorText;
-        } else {
-          duoLessons.add(parsedDuo);
-        }
-      } catch (e) {
-        duoLessonsError ??= 'Duolingo exercises could not be loaded: $e';
-      }
-    }
+    final bundle = await _loader.loadLessonBundle();
+    lesson = bundle.lesson;
+    lessonError = bundle.lessonError;
+    duoLessons = bundle.duoLessons;
+    duoLessonsError = bundle.duoLessonsError;
     if (duoLessons.isNotEmpty) {
       duoLesson = duoLessons.first;
       duoError = null;
@@ -585,91 +300,24 @@ class AppState extends ChangeNotifier {
   }
 
   void logOut() {
-    // The saved profile stays on the phone: logging back in with
-    // the same account restores placement, progress and photo, and
-    // never shows the placement test again. Only the "last signed
-    // in" marker is cleared, so the next launch asks to sign in.
-    try {
-      unawaited(store.setLastEmail(null).catchError((_) {}));
-    } catch (_) {
-      // Intentionally ignored.
-    }
-    userName = null;
-    userEmail = null;
-    placementDone = false;
-    onboardingDone = false;
-    profilePhotoBase64 = null;
-    level = 'A1';
-    translationLang = 'french';
-    xp = 0;
-    streak = 0;
-    dailyGoalXp = 20;
-    completedDuoLessons.clear();
-    knownWords.clear();
-    examPrepUnlocked = false;
-    examPrepPaymentMethod = null;
-    enrollments.clear();
-    activeCourseLang = 'english';
-    lastStreakDate = null;
-    streakFreezes = 0;
-    freezeUsed = false;
-    remindersEnabled = false;
-    earnedBadges.clear();
+    _profiles.resetForLogout(this);
+    _exam.resetForLogout();
     // Also sign out of Google (best effort, never blocks local log-out).
     unawaited(googleAuth.signOut());
     notifyListeners();
   }
 
   void completePlacement(String resultLevel) {
-    level = resultLevel;
-    placementDone = true;
-    // Placement is once per account: saved at once, so this learner
-    // never sees the test again.
-    _saveProfile();
-    notifyListeners();
+    mutate(() {
+      level = resultLevel;
+      placementDone = true;
+    });
   }
 
-  /// Course language: English or French (2026-12-08). French and
-  /// Malagasy remain translation choices for the lessons, not
-  /// tracks — this chooses the course itself.
-  void chooseTrack(String value) {
-    if (value != 'english' && value != 'french') return;
-    track = value;
-    activeCourseLang = value;
-    enrollments.putIfAbsent(
-        value, () => CourseEnrollment(language: value));
-    _saveProfile();
-    notifyListeners();
-  }
-
-  /// Duolingo-style lesson finished (economy locked 2026-12-08):
-  /// +15 XP ONCE per completed lesson — replaying a finished lesson
-  /// awards 0 XP and does not bump the streak again. The `xpEarned`
-  /// argument is kept for call-site compatibility and is ignored:
-  /// the award is always the fixed lesson-completion bonus. The
-  /// per-exercise +2 XP lives only in DuoProgress (the in-lesson
-  /// score shown while playing). The lesson is marked finished,
-  /// which unlocks the next node on the Learn path.
-  void completeDuoLesson(int xpEarned, int correct, int total) {
-    final alreadyDone = duoLesson != null &&
-        completedDuoLessons.contains(duoLessons.indexOf(duoLesson!));
-    if (!alreadyDone) {
-      xp += lessonCompletionXp;
-      recordStreakDay();
-    }
-    if (duoLesson != null) {
-      completedDuoLessons.add(duoLessons.indexOf(duoLesson!));
-    }
-    _evaluateBadges(correct: correct, total: total);
-    if (lesson != null) {
-      // No Pro subscription: every user sees all words.
-      for (final w in lesson!.words) {
-        if (!knownWords.contains(w.word)) knownWords.add(w.word);
-      }
-    }
-    _saveProfile();
-    notifyListeners();
-  }
+  /// Duolingo-style lesson finished — see [ProgressStore.
+  /// completeDuoLesson] for the locked economy.
+  void completeDuoLesson(int xpEarned, int correct, int total) =>
+      _progress.completeDuoLesson(xpEarned, correct, total);
 
   // ------------------------------------------------------------------
   // Learn path — Duolingo video study (2026-12-08): the path is
@@ -682,36 +330,11 @@ class AppState extends ChangeNotifier {
   final Set<int> completedDuoLessons = {};
 
   bool isDuoLessonCompleted(int index) =>
-      completedDuoLessons.contains(index);
-
-  /// Open when it is the first lesson, or the previous one is done.
-  bool isDuoLessonUnlocked(int index) {
-    if (index <= 0) return true;
-    return completedDuoLessons.contains(index - 1);
-  }
-
-  /// The first lesson that is not finished yet (the "current" node),
-  /// or the last lesson when every lesson is done.
-  int get nextDuoLessonIndex {
-    if (duoLessons.isEmpty) return 0;
-    for (var i = 0; i < duoLessons.length; i++) {
-      if (!completedDuoLessons.contains(i)) return i;
-    }
-    return duoLessons.length - 1;
-  }
-
-  /// True when every lesson of a unit is finished — the crown node.
-  bool isUnitComplete(int unit) {
-    final indices = duoLessons.asMap().entries
-        .where((e) => (e.value.theme == 6 ? 2 : 1) == unit)
-        .map((e) => e.key);
-    var any = false;
-    for (final i in indices) {
-      any = true;
-      if (!completedDuoLessons.contains(i)) return false;
-    }
-    return any;
-  }
+      _progress.isDuoLessonCompleted(index);
+  bool isDuoLessonUnlocked(int index) =>
+      _progress.isDuoLessonUnlocked(index);
+  int get nextDuoLessonIndex => _progress.nextDuoLessonIndex;
+  bool isUnitComplete(int unit) => _progress.isUnitComplete(unit);
 
   // ------------------------------------------------------------------
   // Quests + hearts refill — Duolingo video study (2026-12-08).
@@ -726,30 +349,11 @@ class AppState extends ChangeNotifier {
   static const List<int> questTargets = [20, 50, 100, 200, 500, 1000];
   static const int heartRefillCost = 10;
 
-  double questProgress(int target) =>
-      target <= 0 ? 1 : (xp / target).clamp(0.0, 1.0);
-
-  bool questDone(int target) => xp >= target;
-
-  /// Spend 10 XP to refill hearts. Returns false when the learner
-  /// has fewer than 10 XP — nothing is spent, nothing changes.
-  bool refillHeartsWithPoints() {
-    if (xp < heartRefillCost) return false;
-    xp -= heartRefillCost;
-    _saveProfile();
-    notifyListeners();
-    return true;
-  }
-
-  void completeDailyQuiz(int score, int total) {
-    dailyQuizDoneToday = true;
-    dailyQuizScore = score;
-    dailyQuizTotal = total;
-    xp += score * 2;
-    recordStreakDay();
-    _saveProfile();
-    notifyListeners();
-  }
+  double questProgress(int target) => _progress.questProgress(target);
+  bool questDone(int target) => _progress.questDone(target);
+  bool refillHeartsWithPoints() => _progress.refillHeartsWithPoints();
+  void completeDailyQuiz(int score, int total) =>
+      _progress.completeDailyQuiz(score, total);
 
   // ------------------------------------------------------------------
   // Duolingo English Test (DET) — Exam section.
@@ -762,31 +366,11 @@ class AppState extends ChangeNotifier {
   /// Mock DET practice questions (original, Duolingo-style).
   List<DetPracticeQuestion> practiceQuestions = [];
   String? practiceError;
-  static String? _cachedPracticeJson;
 
   Future<void> loadPractice() async {
-    try {
-      _cachedPracticeJson ??=
-          await rootBundle.loadString('lib/data/det_practice.json');
-      final data = jsonDecode(_cachedPracticeJson!) as Map<String, dynamic>;
-      final parsed = (data['questions'] as List)
-          .map((e) => DetPracticeQuestion.fromJson(e as Map<String, dynamic>))
-          .toList();
-      for (final q in parsed) {
-        final error = q.validate();
-        if (error != null) {
-          practiceQuestions = [];
-          practiceError = error;
-          notifyListeners();
-          return;
-        }
-      }
-      practiceQuestions = parsed;
-      practiceError = null;
-    } catch (e) {
-      practiceQuestions = [];
-      practiceError = 'Practice test could not be loaded: $e';
-    }
+    final result = await _loader.loadPractice();
+    practiceQuestions = result.value ?? [];
+    practiceError = result.error;
     notifyListeners();
   }
 
@@ -794,31 +378,11 @@ class AppState extends ChangeNotifier {
   /// locked until a successful one-time Exam Prep purchase.
   List<ExamPrepUnit> examPrepUnits = [];
   String? examPrepError;
-  static String? _cachedExamPrepJson;
 
   Future<void> loadExamPrep() async {
-    try {
-      _cachedExamPrepJson ??=
-          await rootBundle.loadString('lib/data/exam_prep.json');
-      final data = jsonDecode(_cachedExamPrepJson!) as Map<String, dynamic>;
-      final parsed = (data['units'] as List)
-          .map((e) => ExamPrepUnit.fromJson(e as Map<String, dynamic>))
-          .toList();
-      for (final u in parsed) {
-        final error = u.validate();
-        if (error != null) {
-          examPrepUnits = [];
-          examPrepError = error;
-          notifyListeners();
-          return;
-        }
-      }
-      examPrepUnits = parsed;
-      examPrepError = null;
-    } catch (e) {
-      examPrepUnits = [];
-      examPrepError = 'Exam Prep lessons could not be loaded: $e';
-    }
+    final result = await _loader.loadExamPrep();
+    examPrepUnits = result.value ?? [];
+    examPrepError = result.error;
     notifyListeners();
   }
 
@@ -833,54 +397,21 @@ class AppState extends ChangeNotifier {
   /// the real Papi webhook: unlock ONLY on confirmed SUCCESS from
   /// Papi. `succeed: false` simulates a failed payment (used in
   /// tests): Exam Prep stays locked and an error message is set.
-  void purchaseExamPrepMock(String method, {bool succeed = true}) {
-    if (!succeed) {
-      examPrepUnlocked = false;
-      examPrepPaymentError =
-          'Payment did not go through — Exam Prep is still locked. Please try again.';
-      _saveProfile();
-    notifyListeners();
-      return;
-    }
-    examPrepUnlocked = true;
-    examPrepPaymentMethod = method;
-    examPrepPaymentError = null;
-    _saveProfile();
-    notifyListeners();
-  }
-
-  void cancelExamPrepPurchase() {
-    examPrepPaymentError =
-        'Payment cancelled — Exam Prep is still locked. You can try again any time.';
-    notifyListeners();
-  }
+  void purchaseExamPrepMock(String method, {bool succeed = true}) =>
+      _exam.purchaseExamPrepMock(method, succeed: succeed);
+  void cancelExamPrepPurchase() => _exam.cancelExamPrepPurchase();
 
   /// DET bookings made in this app (local in v0.1).
   final List<DetBooking> bookings = [];
 
   /// Creates a booking request. Status starts at Requested; payment
   /// moves it to Paid; a voucher is attached only by the owner.
-  DetBooking createBooking(DetBookingType type) {
-    final booking = DetBooking(
-      id: 'DET-${bookings.length + 1}',
-      type: type,
-    );
-    bookings.add(booking);
-    notifyListeners();
-    return booking;
-  }
+  DetBooking createBooking(DetBookingType type) =>
+      _exam.createBooking(type);
 
   /// Owner supplies a real voucher code (from Duolingo's Global
   /// Partner Network). The app never generates a code itself — this
   /// is the only way a booking becomes "Voucher sent".
-  void supplyVoucher(String bookingId, String code) {
-    final i = bookings.indexWhere((b) => b.id == bookingId);
-    if (i < 0) return;
-    if (code.trim().isEmpty) return;
-    bookings[i] = bookings[i].copyWith(
-      status: DetBookingStatus.voucherSent,
-      voucherCode: code.trim(),
-    );
-    notifyListeners();
-  }
+  void supplyVoucher(String bookingId, String code) =>
+      _exam.supplyVoucher(bookingId, code);
 }
