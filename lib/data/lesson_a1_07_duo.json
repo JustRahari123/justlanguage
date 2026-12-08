@@ -1,0 +1,285 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Hello! Please go to Main Street.",
+      "audio_text_mg": "Salama! Mandehana any amin'ny Arabe Main, azafady.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Hello! Please go to Main Street.\"",
+      "explanation_mg": "Henoy: \"Salama! Mandehana any amin'ny Arabe Main, azafady.\"",
+      "id": "ex01",
+      "options": [
+        "Bonjour ! Allez rue Principale, s'il vous plaît.",
+        "Bien sûr. Montez, s'il vous plaît. Nous allons au centre.",
+        "Allez vite, s'il vous plaît. Je suis en retard.",
+        "Pas de problème. Nous sommes près du centre. On s'arrête ici ?"
+      ],
+      "options_mg": [
+        "Salama! Mandehana any amin'ny Arabe Main, azafady.",
+        "Mazava ho azy. Midira, azafady. Mandeha any afovoany isika.",
+        "Mandehana haingana, azafady. Tara aho.",
+        "Tsy misy olana. Akaikin'ny afovoany isika izao. Mijanona eto?"
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Hello! Please go to Main Street.\" = \"Bonjour ! Allez rue Principale, s'il vous plaît.\".",
+      "explanation_mg": "\"Hello! Please go to Main Street.\" = \"Salama! Mandehana any amin'ny Arabe Main, azafady.\".",
+      "id": "ex02",
+      "options": [
+        "Allez rue Principale, s'il vous plaît.",
+        "Allez rue du Marché, s'il vous plaît.",
+        "Je veux partir, s'il vous plaît.",
+        "Arrêtez-vous ici."
+      ],
+      "options_mg": [
+        "Mandehana any amin'ny Arabe Main, azafady.",
+        "Mandehana any amin'ny Arabe du Marché, azafady.",
+        "Te handeha aho, azafady.",
+        "Mijanona eto."
+      ],
+      "prompt": "Hello! Please go to Main Street.",
+      "prompt_mg": "Salama! Mandehana any amin'ny Arabe Main, azafady.",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "taxi = taxi, driver = chauffeur, please = s'il vous plaît, go to = aller à.",
+      "explanation_mg": "taxi = taksi, driver = mpamily, please = azafady, go to = mandeha any.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "taxi",
+          "fr": "taxi",
+          "mg": "taksi"
+        },
+        {
+          "en": "driver",
+          "fr": "chauffeur",
+          "mg": "mpamily"
+        },
+        {
+          "en": "please",
+          "fr": "s'il vous plaît",
+          "mg": "azafady"
+        },
+        {
+          "en": "go to",
+          "fr": "aller à",
+          "mg": "mandeha any"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom tells the driver: \"Please go to Main Street.\"",
+      "explanation_mg": "Tom dia milaza amin'ny mpamily: \"Mandehana any amin'ny Arabe Main, azafady.\"",
+      "id": "ex04",
+      "options": [
+        "Main",
+        "First",
+        "Last"
+      ],
+      "options_mg": [
+        "Main",
+        "Voalohany",
+        "Farany"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Please go to ___ Street.",
+      "sentence_mg": "Mandehana any amin'ny Arabe ___ , azafady.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Bonjour ! Allez rue Principale, s'il vous plaît.\" = \"Hello! Please go to Main Street.\".",
+      "explanation_mg": "\"Bonjour ! Allez rue Principale, s'il vous plaît.\" = \"Salama! Mandehana any amin'ny Arabe Main, azafady.\".",
+      "id": "ex05",
+      "options": [
+        "Please go to Main Street.",
+        "I want to leave, please.",
+        "Please go to Market Street.",
+        "Stop here."
+      ],
+      "options_mg": [
+        "Mandehana any amin'ny Arabe Main, azafady.",
+        "Te handeha aho, azafady.",
+        "Mandehana any amin'ny Arabe du Marché, azafady.",
+        "Mijanona eto."
+      ],
+      "prompt": "Bonjour ! Allez rue Principale, s'il vous plaît.",
+      "prompt_mg": "Salama! Mandehana any amin'ny Arabe Main, azafady.",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Please go fast. I am late.",
+      "audio_text_mg": "Mandehana haingana, azafady. Tara aho.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Please go fast. I am late.\"",
+      "explanation_mg": "Henoy: \"Mandehana haingana, azafady. Tara aho.\"",
+      "id": "ex06",
+      "options": [
+        "Please go fast. I am late.",
+        "Please go slow. I am late.",
+        "No taxi, thank you.",
+        "I want a bus, please."
+      ],
+      "options_mg": [
+        "Mandehana haingana, azafady. Tara aho.",
+        "Mandehana miadana, azafady. Tara aho.",
+        "Tsy misy taksi, misaotra.",
+        "Te bus aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tell the driver where to go: \"Please go to Main Street.\"",
+      "explanation_mg": "Lazao amin'ny mpamily hoe aiza no haleha: \"Mandehana any amin'ny Arabe Main, azafady.\"",
+      "id": "ex07",
+      "options": [
+        "Please go to Main Street.",
+        "Please go Main Street.",
+        "Please to go Main Street."
+      ],
+      "options_mg": [
+        "Mandehana any amin'ny Arabe Main, azafady.",
+        "Mandehana Arabe Main, azafady.",
+        "Mandehana any Arabe Main azafady."
+      ],
+      "prompt": "Grammar: Please go to + place.. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: Please go to + toerana.. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "street = rue, centre = centre, stop here = arrêtez-vous ici, fast = vite.",
+      "explanation_mg": "street = arabe, centre = afovoany, stop here = mijanona eto, fast = haingana.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "street",
+          "fr": "rue",
+          "mg": "arabe"
+        },
+        {
+          "en": "centre",
+          "fr": "centre",
+          "mg": "afovoany"
+        },
+        {
+          "en": "stop here",
+          "fr": "arrêtez-vous ici",
+          "mg": "mijanona eto"
+        },
+        {
+          "en": "fast",
+          "fr": "vite",
+          "mg": "haingana"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom is late: \"Please go fast. I am late.\"",
+      "explanation_mg": "Tara i Tom: \"Mandehana haingana, azafady. Tara aho.\"",
+      "id": "ex09",
+      "options": [
+        "fast",
+        "slow",
+        "late"
+      ],
+      "options_mg": [
+        "haingana",
+        "miadana",
+        "tara"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Please go ___ . I am late.",
+      "sentence_mg": "Mandehana ___ , azafady. Tara aho.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Hello! Please go to Main Street.",
+      "audio_text_mg": "Salama! Mandehana any amin'ny Arabe Main, azafady.",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Mandehana any amin'ny Arabe Main, azafady.",
+      "correct_order": [
+        "Please",
+        "go",
+        "to",
+        "Main",
+        "Street"
+      ],
+      "explanation": "Correct order: \"Please go to Main Street.\"",
+      "explanation_mg": "Filaharana marina: \"Mandehana any amin'ny Arabe Main, azafady.\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "Street",
+        "Main",
+        "to",
+        "go",
+        "Please"
+      ],
+      "words_mg": [
+        "Arabe",
+        "Main",
+        "any amin'ny",
+        "Mandehana",
+        "Azafady"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now tell a driver where you want to go.",
+  "lesson_id": "en-a1-06-02",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 6,
+  "title": "Taking a Taxi",
+  "xp_per_exercise": 2
+}
