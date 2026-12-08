@@ -60,8 +60,9 @@ class JLColors {
   static const Color line = Color(0xFFE5E5E5);
 }
 
-/// The JustLanguage logo — the user's own logo (black open book inside
-/// a black cloud outline, on white). Shown as-is, never recolored.
+/// The JustLanguage logo — the user's own logo (smiling open-book
+/// character inside a blue cloud outline, on white), supplied
+/// 2026-12-08. Shown as-is, never recolored.
 /// The bytes live in logo_data.dart (base64 text) because the repo push
 /// only accepts text files — see that file.
 class JLLogo extends StatelessWidget {
