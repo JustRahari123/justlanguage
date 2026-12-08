@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:justlanguage/screens/exam.dart';
 import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
@@ -19,7 +20,7 @@ Future<AppState> loadState({bool pro = false}) async {
   final s = AppState();
   await s.loadLesson();
   expect(s.lesson, isNotNull, reason: 'lesson JSON must load for UI tests');
-  s.signUp('Test Learner', 'test@example.com');
+  await s.signUp('Test Learner', 'test@example.com');
   if (pro) s.unlockProMock('MVola');
   return s;
 }
@@ -79,6 +80,10 @@ Future<void> goToSpeak(WidgetTester tester, AppState state) async {
 }
 
 void main() {
+  // Profile persistence uses SharedPreferences on the phone; in
+  // tests the plugin has no platform, so use the in-memory mock
+  // (otherwise getInstance() never answers and tests hang).
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
   group('service recovery: lesson failed to load', () {
     testWidgets('lesson player shows recovery card, Try again reloads',
         (tester) async {
