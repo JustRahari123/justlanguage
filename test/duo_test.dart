@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:justlanguage/models/duo_exercise.dart';
 import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
@@ -94,6 +95,10 @@ Future<List<DuoLessonData>> loadAllDuos() async {
 }
 
 void main() {
+  // Profile persistence uses SharedPreferences on the phone; in
+  // tests the plugin has no platform, so use the in-memory mock
+  // (otherwise getInstance() never answers and tests hang).
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
   test('A1-01 Duolingo exercises validate: 12 exercises, free 4, hearts 5', () async {
     final duo = await loadDuo();
     expect(duo.validate(), isNull);
@@ -284,27 +289,30 @@ void main() {
     expect(s.nextDuoLessonIndex, 5);
   });
 
-  test('Quests: 20 / 100 / 200 / 1000 XP milestones with progress', () {
+  test('Quests: 20 / 50 / 100 / 200 / 500 / 1000 XP milestones with progress', () {
     final s = AppState();
-    expect(AppState.questTargets, [20, 100, 200, 1000]);
+    expect(AppState.questTargets, [20, 50, 100, 200, 500, 1000]);
     expect(s.questDone(20), isFalse);
     expect(s.questProgress(20), 0);
     s.xp = 50;
     expect(s.questDone(20), isTrue);
+    expect(s.questDone(50), isTrue);
     expect(s.questProgress(20), 1);
     expect(s.questDone(100), isFalse);
     expect(s.questProgress(100), 0.5);
     expect(s.questProgress(200), 0.25);
+    expect(s.questProgress(500), 0.1);
     s.xp = 1000;
+    expect(s.questDone(500), isTrue);
     expect(s.questDone(1000), isTrue);
   });
 
-  test('Heart refill costs 50 XP and fails below 50', () {
+  test('Heart refill costs 10 XP and fails below 10', () {
     final s = AppState();
-    s.xp = 49;
+    s.xp = 9;
     expect(s.refillHeartsWithPoints(), isFalse);
-    expect(s.xp, 49); // nothing spent
-    s.xp = 50;
+    expect(s.xp, 9); // nothing spent
+    s.xp = 10;
     expect(s.refillHeartsWithPoints(), isTrue);
     expect(s.xp, 0);
   });
@@ -371,10 +379,10 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('Hearts left: 5 / 5'), findsOneWidget);
-    expect(find.text('Points gained: 6 XP'), findsOneWidget);
+    expect(find.text('Points gained: +15 XP — once per lesson'), findsOneWidget);
   });
 
-  testWidgets('Out of hearts: 50-XP refill retries the lesson',
+  testWidgets('Out of hearts: 10-XP refill retries the lesson',
       (tester) async {
     final s = AppState();
     await s.loadLesson();
@@ -386,29 +394,25 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: LessonPlayerScreen(state: s, audio: LessonAudio(), onExit: () {})));
     await tester.pumpAndSettle();
-    // 5 wrong answers: hearts 5 -> 0. After the 5th the out-of-
-    // hearts screen shows directly — there is no feedback bar.
-    const options = [
-      'One (a).',
-      'Two (a).',
-      'Three (a).',
-      'Four (a).',
-      'Five (a).'
-    ];
-    for (var i = 0; i < options.length; i++) {
-      await tapText(tester, options[i]);
+    // 5 wrong answers: hearts 5 -> 0. A wrong answer shows the
+    // 'Try again' button and retries the SAME question (retrying
+    // costs no extra heart; the next wrong Check costs 1 heart).
+    // After the 5th the out-of-hearts screen shows directly — there
+    // is no feedback bar.
+    for (var i = 0; i < 5; i++) {
+      await tapText(tester, 'One (a).');
       await tapText(tester, 'Check');
-      if (i < options.length - 1) {
+      if (i < 4) {
         // The mascot encourages a wrong answer.
         expect(find.text('You can do it — keep going!'), findsOneWidget);
-        await tapText(tester, 'Continue');
+        await tapText(tester, 'Try again');
       }
     }
     await tester.pumpAndSettle();
     expect(find.text('Out of hearts.'), findsOneWidget);
-    expect(find.text('Refill hearts — 50 XP'), findsOneWidget);
-    await tapText(tester, 'Refill hearts — 50 XP');
-    expect(s.xp, 10); // 60 - 50
+    expect(find.text('Refill hearts — 10 XP'), findsOneWidget);
+    await tapText(tester, 'Refill hearts — 10 XP');
+    expect(s.xp, 50); // 60 - 10
     // The lesson restarts with 5 hearts: exercise 1 is back.
     expect(find.text('One.'), findsOneWidget);
     expect(find.text('Out of hearts.'), findsNothing);
