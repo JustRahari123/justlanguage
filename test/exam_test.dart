@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:justlanguage/main.dart';
 import 'package:justlanguage/models/exam.dart';
 import 'package:justlanguage/screens/exam.dart';
 import 'package:justlanguage/services/app_state.dart';
@@ -164,10 +163,22 @@ void main() {
         home: PracticeTestScreen(state: s, audio: LessonAudio())));
     await tester.pumpAndSettle();
     for (var i = 0; i < 10; i++) {
-      final hasHearIt = find.text('Hear it').evaluate().isNotEmpty;
-      await tester.tap(find.byType(JLSecondaryButton).at(hasHearIt ? 1 : 0));
+      // Pick the first answer, Check, then Next — same flow as a
+      // lesson exercise. Tap the option by its text: tapping the
+      // option widget by type can miss on a short landscape screen.
+      final option = s.practiceQuestions[i].options[0];
+      await tester.ensureVisible(find.text(option));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(i == 9 ? 'See result' : 'Next question'));
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      final nextLabel = i == 9 ? 'See result' : 'Next question';
+      await tester.ensureVisible(find.text(nextLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(nextLabel));
       await tester.pumpAndSettle();
     }
     expect(find.textContaining('Practice score:'), findsOneWidget);
