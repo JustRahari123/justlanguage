@@ -288,9 +288,13 @@ class _ConfettiDot extends StatelessWidget {
 ///   1. Design theater — never leave the user guessing: every tap shows
 ///      what happened, can be undone, and the next step is clear.
 ///      Never return "nothing".
-///   2. Cohesion — one pattern everywhere for limits: same badge, same
-///      wording, same refresh date/time on Home, Lesson, Pro Gate,
-///      Profile and the paywall.
+///   2. Cohesion — one pattern everywhere: same colors, same
+///      buttons, same cards, same feedback style on Home, Lesson,
+///      Quiz, Review, Profile and Exam. Limits are shown the same
+///      way everywhere too: hearts + XP in the lesson top bar,
+///      streak / XP / words pills on Home and Profile, and the Exam
+///      Prep lock always says the same thing ("still locked — try
+///      again any time") wherever it appears.
 ///   3. Service recovery — failure states designed like success screens:
 ///      explain, preserve progress/streak, fix + support in the same
 ///      screen. (Service recovery paradox: a failure handled really well
@@ -300,77 +304,84 @@ class _ConfettiDot extends StatelessWidget {
 /// low-end phones. No packages, no image assets.
 /// ---------------------------------------------------------------------------
 
-/// Cohesion: ONE pattern for limits, everywhere.
-///
-/// Free:  "FREE • Teaser 3 of 8 words"
-///        "New free teaser + daily quiz tomorrow at 00:00
-///        (Antananarivo time)."
-/// Pro:   "PRO • Full lesson • All 8 words"
-///        "Unlimited lessons, offline, speaking practice."
-///
-/// Used on Home, Lesson Player, Pro Gate, Profile and the Pro sheet —
-/// same badge, same words, same refresh time, so the app always feels
-/// like one product, not 80 screens that don't agree.
-class JLLimitBadge extends StatelessWidget {
-  final bool isPro;
-  final int wordsDone;
-  final int wordsTotal;
-  const JLLimitBadge({
-    super.key,
-    required this.isPro,
-    this.wordsDone = 3,
-    this.wordsTotal = 8,
-  });
+/// Loading state that shows what the system is doing (Tim Gabe:
+/// "showing what the system is doing" is one of the unglamorous
+/// parts AI skips). Never a bare spinner and never a bare
+/// "Loading…" line: a spinner + plain words + what is safe.
+class JLLoadingState extends StatelessWidget {
+  final String message;
+  const JLLoadingState({super.key, required this.message});
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 32),
+          const CircularProgressIndicator(color: JLColors.green),
+          const SizedBox(height: 16),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, height: 1.5)),
+          const SizedBox(height: 4),
+          const Text('Your streak, XP and words are safe.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: JLColors.muted, fontSize: 14)),
+        ],
+      );
+}
 
+/// Inline error strip: the same red-tint card everywhere an error
+/// appears inline (auth, audio), so an error always looks like the
+/// same product. Message + what is safe, never a bare red line.
+class JLInlineError extends StatelessWidget {
+  final String message;
+  const JLInlineError({super.key, required this.message});
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: JLColors.greenTint,
+          color: JLColors.redLight,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: JLColors.greenLight, width: 2),
+          border: Border.all(color: JLColors.red, width: 2),
         ),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: isPro ? JLColors.green : JLColors.blue,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    isPro ? 'PRO' : 'FREE',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    isPro
-                        ? 'Full lesson • All $wordsTotal words'
-                        : 'Teaser $wordsDone of $wordsTotal words',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              isPro
-                  ? 'Unlimited lessons, offline, speaking practice.'
-                  : 'New free teaser + daily quiz tomorrow at 00:00 (Antananarivo time).',
-              style: const TextStyle(color: JLColors.muted, fontSize: 13),
+            const Text('!',
+                style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: JLColors.redDark)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(message,
+                  style: const TextStyle(
+                      fontSize: 15, height: 1.4, color: JLColors.redDark)),
             ),
           ],
+        ),
+      );
+}
+
+/// A count that animates when it changes (Raroque L3: the change is
+/// felt, not just swapped). Used for hearts and XP in the lesson
+/// top bar: +2 XP pops in instead of the number silently changing.
+class JLCountLabel extends StatelessWidget {
+  final String value;
+  final Color color;
+  const JLCountLabel({super.key, required this.value, required this.color});
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: Tween<double>(begin: 0.7, end: 1.0).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: Text(
+          value,
+          key: ValueKey(value),
+          style: TextStyle(
+              fontWeight: FontWeight.w900, fontSize: 16, color: color),
         ),
       );
 }
