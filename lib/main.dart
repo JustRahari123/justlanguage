@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'services/app_state.dart';
+import 'widgets/premium.dart';
 import 'screens/splash_auth.dart';
 import 'screens/home.dart';
 import 'screens/exam.dart';
@@ -71,15 +72,23 @@ class _JustLanguageAppState extends State<JustLanguageApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF111111), brightness: Brightness.light),
+        // Colorful Duolingo-style theme (user request 2026-12-08):
+        // bright green primary, dark-slate text, white background.
+        colorScheme: ColorScheme.fromSeed(seedColor: JLColors.green, brightness: Brightness.light),
         scaffoldBackgroundColor: Colors.white,
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: Color(0xFF111111), elevation: 0, centerTitle: true),
+        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: JLColors.ink, elevation: 0, centerTitle: true),
         elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF111111), foregroundColor: Colors.white, minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          style: ElevatedButton.styleFrom(backgroundColor: JLColors.green, foregroundColor: Colors.white, disabledBackgroundColor: const Color(0xFFE5E5E5), disabledForegroundColor: const Color(0xFFAFAFAF), minimumSize: const Size.fromHeight(52), elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF111111), minimumSize: const Size.fromHeight(52), side: const BorderSide(color: Color(0xFF111111)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: JLColors.ink, minimumSize: const Size.fromHeight(52), side: const BorderSide(color: JLColors.line, width: 2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
         ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.line, width: 2)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.line, width: 2)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: JLColors.green, width: 2)),
+        ),
+        chipTheme: const ChipThemeData(backgroundColor: JLColors.blueLight, labelStyle: TextStyle(fontWeight: FontWeight.w700, color: JLColors.ink)),
       ),
       home: _Root(state: state, audio: audio),
       // Responsive: never let huge system text break a layout,
@@ -153,7 +162,7 @@ class _RootState extends State<_Root> {
   }
 }
 
-// Shared small widgets — white + charcoal black, big tap targets.
+// Shared small widgets — colorful Duolingo-style, big tap targets.
 class JLAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final VoidCallback? onBack;
