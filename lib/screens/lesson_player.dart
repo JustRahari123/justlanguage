@@ -310,10 +310,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 ),
                 const SizedBox(width: 12),
                 const Icon(Icons.favorite, color: JLColors.red, size: 22),
-                Text(' ${p.hearts}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: JLColors.red)),
+                // Raroque L3: the count pops when it changes, so the
+                // learner feels the heart / XP change happening.
+                JLCountLabel(value: ' ${p.hearts}', color: JLColors.red),
                 const SizedBox(width: 8),
                 const Icon(Icons.star, color: JLColors.gold, size: 22),
-                Text(' ${p.xp} XP', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: JLColors.goldDark)),
+                JLCountLabel(value: ' ${p.xp} XP', color: JLColors.goldDark),
               ]),
               const SizedBox(height: 12),
               Container(
@@ -331,7 +333,30 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               if (widget.audio.audioError != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(widget.audio.audioError!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
+                  child: JLCard(
+                    tint: JLColors.redLight,
+                    borderColor: JLColors.red,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.audio.audioError!,
+                            style: const TextStyle(
+                                color: JLColors.redDark,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Your progress is safe — nothing was lost. The lesson still works without sound.',
+                          style: TextStyle(fontSize: 14),
+                        ),
+                        const SizedBox(height: 8),
+                        JLSecondaryButton(
+                          label: 'Try the sound again',
+                          onPressed: () => widget.audio
+                              .play(ex.audioText ?? ex.prompt),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               const SizedBox(height: 16),
               JLStepTransition(stepKey: p.index, child: _exercise(ex)),
