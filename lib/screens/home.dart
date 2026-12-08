@@ -17,27 +17,29 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onLesson, onQuiz, onReview, onProfile;
   final VoidCallback? onExam;
   final VoidCallback? onQuests;
-  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile, this.onExam, this.onQuests});
+  final VoidCallback? onCourses;
+  final VoidCallback? onShop;
+  const HomeScreen({super.key, required this.state, required this.onLesson, required this.onQuiz, required this.onReview, required this.onProfile, this.onExam, this.onQuests, this.onCourses, this.onShop});
 
   @override
   Widget build(BuildContext context) {
     final lesson = state.lesson;
-    const trackName = 'English'; // JustLanguage teaches English only.
+    final trackName = state.activeCourseName;
     final nextIndex = state.nextDuoLessonIndex;
     final nextDuo = state.duoLessons.isNotEmpty
         ? state.duoLessons[nextIndex.clamp(0, state.duoLessons.length - 1)]
         : null;
     return Scaffold(
       appBar: AppBar(
-          title: const Text('JustLanguage', style: TextStyle(fontWeight: FontWeight.w900, color: JLColors.green)),
-          actions: [IconButton(icon: const Icon(Icons.person, color: JLColors.blue), onPressed: onProfile, tooltip: 'Profile')]),
+          title: const Text('JustLanguage', style: TextStyle(fontWeight: FontWeight.w900, color: JLColors.violet)),
+          actions: [IconButton(icon: const Icon(Icons.person, color: JLColors.violet), onPressed: onProfile, tooltip: 'Profile')]),
       body: SafeArea(
         child: JLPage(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const JLLogo(size: 56),
+                JLProfileAvatar(photoBase64: state.profilePhotoBase64, name: state.userName ?? 'Learner', size: 56),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -47,6 +49,48 @@ class HomeScreen extends StatelessWidget {
                 ),
               ]),
           const SizedBox(height: 16),
+          if (state.enrollments.isNotEmpty &&
+              !state.isCourseActive(state.activeCourseLang)) ...[
+            JLCard(
+              tint: JLColors.coralLight,
+              borderColor: JLColors.coral,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        'Your ${state.activeCourseName} class is locked — ${state.activePaymentLabel}.',
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: JLColors.coralDark)),
+                    const SizedBox(height: 6),
+                    const Text(
+                        'Finish your payment to start learning. Your progress is safe.',
+                        style: TextStyle(fontSize: 15)),
+                    const SizedBox(height: 12),
+                    JLPrimaryButton(
+                        label: 'Go to My Courses',
+                        onPressed: onCourses ?? () {}),
+                  ]),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (state.activeCourseLang == 'french') ...[
+            const JLCard(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('French lessons are being prepared.',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 6),
+                    Text(
+                        'Your French class is enrolled — the French lesson content is not in the app yet. Switch to your English class in My Courses to keep learning.',
+                        style: TextStyle(fontSize: 15, height: 1.5)),
+                  ]),
+            ),
+            const SizedBox(height: 16),
+          ],
           Row(children: [
             Expanded(child: _Stat(label: 'Streak', value: '${state.streak} day${state.streak == 1 ? '' : 's'}', icon: Icons.local_fire_department, color: JLColors.orange, tint: JLColors.orangeLight)),
             const SizedBox(width: 12),
@@ -85,27 +129,39 @@ class HomeScreen extends StatelessWidget {
               _crownNode(context, unit: 2),
               const SizedBox(height: 8),
             ],
-            JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${nextDuo?.level ?? lesson.level} • Lesson ${nextIndex + 1} • ${nextDuo != null && nextDuo.theme == 6 ? 'Transport & Directions' : 'Food & Restaurant'}', style: const TextStyle(color: JLColors.muted, fontSize: 13)),
-              const SizedBox(height: 6),
-              const Text("Today's Lesson", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.greenDark)),
-              Text(nextDuo?.title ?? lesson.title, style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900, color: JLColors.ink)),
-              const SizedBox(height: 6),
-              Text(nextDuo?.goal ?? lesson.situation, style: const TextStyle(fontSize: 16, color: JLColors.ink)),
-              const SizedBox(height: 6),
-              // No Pro subscription: all lessons are free. The Exam
-              // section is where the app earns money — booking the
-              // real Duolingo English Test.
-              const Text('All lessons free • 12 exercises each', style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark)),
-              const SizedBox(height: 16),
-              // "Today's Lesson" is always the next unfinished
-              // lesson, so starting it picks that lesson first —
-              // otherwise it would replay whichever lesson the
-              // learner last picked from the list below.
-              JLPrimaryButton(label: 'Start lesson ${nextIndex + 1}', onPressed: () { state.selectDuoLesson(nextIndex); onLesson(); }),
-              const SizedBox(height: 12),
-              JLPrimaryButton(label: state.dailyQuizDoneToday ? 'Daily Quiz done — ${state.dailyQuizScore}/${state.dailyQuizTotal} • Replay for practice' : "Today's Quiz — 5 questions, free", color: JLColors.orange, shadowColor: JLColors.orangeDark, onPressed: onQuiz),
-            ])),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                    colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x40171321),
+                      offset: Offset(0, 8),
+                      blurRadius: 24),
+                ],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${nextDuo?.level ?? lesson.level} • Lesson ${nextIndex + 1} • ${nextDuo != null && nextDuo.theme == 6 ? 'Transport & Directions' : 'Food & Restaurant'}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 6),
+                const Text("Today's Lesson", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text(nextDuo?.title ?? lesson.title, style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900, color: Colors.white)),
+                const SizedBox(height: 6),
+                Text(nextDuo?.goal ?? lesson.situation, style: const TextStyle(fontSize: 16, color: Colors.white)),
+                const SizedBox(height: 6),
+                const Text('All lessons free • 12 exercises each', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 6),
+                Text('About 3 minutes • One goal: ${nextDuo?.goal ?? lesson.situation}', style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                const SizedBox(height: 16),
+                JLSecondaryButton(label: 'Start lesson ${nextIndex + 1}', onPressed: () { state.selectDuoLesson(nextIndex); onLesson(); }),
+                const SizedBox(height: 12),
+                JLPrimaryButton(label: state.dailyQuizDoneToday ? 'Daily Quiz done — ${state.dailyQuizScore}/${state.dailyQuizTotal} • Replay for practice' : "Today's Quiz — 5 questions, free", color: JLColors.amber, shadowColor: JLColors.amberDark, onPressed: onQuiz),
+              ]),
+            ),
             // All lessons — every Duolingo lesson in the app, in
             // order: Unit 1 Food & Restaurant (1–5), Unit 2
             // Transport & Directions (6–10). Tapping Start picks
@@ -119,8 +175,7 @@ class HomeScreen extends StatelessWidget {
             ...state.duoLessons.asMap().entries.map((entry) {
               final i = entry.key;
               final duo = entry.value;
-              final colors = [JLColors.green, JLColors.blue, JLColors.purple, JLColors.orange, JLColors.pink];
-              final color = colors[i % colors.length];
+              const color = JLColors.violet;
               final completed = state.isDuoLessonCompleted(i);
               final unlocked = state.isDuoLessonUnlocked(i);
               return Padding(
@@ -197,6 +252,12 @@ class HomeScreen extends StatelessWidget {
             JLPrimaryButton(label: 'Exam — practice & book the real test', color: JLColors.blue, shadowColor: JLColors.blueDark, onPressed: onExam ?? () {}),
           ])),
           const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: JLSecondaryButton(label: 'My Courses', onPressed: onCourses ?? () {})),
+            const SizedBox(width: 12),
+            Expanded(child: JLSecondaryButton(label: 'Shop — streak freeze', onPressed: onShop ?? () {})),
+          ]),
+          const SizedBox(height: 12),
           JLSecondaryButton(label: 'Review words', onPressed: onReview),
           const SizedBox(height: 12),
           JLSecondaryButton(label: 'Profile & settings', onPressed: onProfile),
@@ -209,28 +270,34 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _unitBanner(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: const BoxDecoration(color: JLColors.green, borderRadius: BorderRadius.all(Radius.circular(20))),
-        child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
-      );
+  Widget _unitBanner(String text) {
+    final isUnit2 = text.contains('UNIT 2');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: isUnit2
+            ? const [Color(0xFF4F46E5), Color(0xFF3730A3)]
+            : const [Color(0xFF7C3AED), Color(0xFF6D28D9)]),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+      ),
+      child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+    );
+  }
 
   /// One winding row of the Learn path: lessons [from, to).
   /// Nodes zigzag left — centre — right, like the Duolingo path.
   List<Widget> _windingPath(BuildContext context, int from, int to) {
     const alignments = [-0.8, 0.0, 0.8, 0.0, -0.8];
-    const colors = [JLColors.green, JLColors.blue, JLColors.purple, JLColors.orange, JLColors.pink];
     final widgets = <Widget>[];
     for (var i = from; i < to && i < state.duoLessons.length; i++) {
       final completed = state.isDuoLessonCompleted(i);
       final unlocked = state.isDuoLessonUnlocked(i);
       final current = i == state.nextDuoLessonIndex && !completed;
-      final color = colors[i % colors.length];
       widgets.add(
         Align(
           alignment: Alignment(alignments[(i - from) % alignments.length], 0),
           child: _PathNode(
-            color: unlocked ? color : JLColors.line,
+            color: unlocked ? JLColors.violet : JLColors.line,
             completed: completed,
             current: current,
             locked: !unlocked,
@@ -265,11 +332,11 @@ class HomeScreen extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: done ? JLColors.gold : JLColors.line,
+              color: done ? JLColors.amber : JLColors.line,
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: [
-                BoxShadow(color: (done ? JLColors.gold : JLColors.line).withOpacity(0.45), offset: const Offset(0, 4)),
+                BoxShadow(color: (done ? JLColors.amber : JLColors.line).withOpacity(0.45), offset: const Offset(0, 4)),
               ],
             ),
             child: const Center(child: Icon(Icons.emoji_events, color: Colors.white, size: 30)),
@@ -305,11 +372,11 @@ class _PathNode extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: completed ? JLColors.green : color,
+        color: completed ? JLColors.violet : color,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 3),
         boxShadow: [
-          BoxShadow(color: (completed ? JLColors.green : color).withOpacity(0.45), offset: const Offset(0, 4)),
+          BoxShadow(color: (completed ? JLColors.violet : color).withOpacity(0.45), offset: const Offset(0, 4)),
         ],
       ),
       child: Center(
@@ -318,7 +385,7 @@ class _PathNode extends StatelessWidget {
             : locked
                 ? const Icon(Icons.lock, color: Colors.white, size: 24)
                 : current
-                    ? const Icon(Icons.star, color: Colors.white, size: 26)
+                    ? const Icon(Icons.star, color: JLColors.amber, size: 26)
                     : Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
       ),
     );
