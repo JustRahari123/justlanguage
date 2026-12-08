@@ -1,0 +1,285 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Excuse me. When does the train leave?",
+      "audio_text_mg": "Azafady. Amin'ny firy no miala ny lamasinina?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Excuse me. When does the train leave?\"",
+      "explanation_mg": "Henoy: \"Azafady. Amin'ny firy no miala ny lamasinina?\"",
+      "id": "ex01",
+      "options": [
+        "Excusez-moi. À quelle heure part le train ?",
+        "Il part à dix heures, du quai deux.",
+        "Et à quelle heure arrive-t-il ?",
+        "Il arrive à midi. Vous n'êtes pas en retard."
+      ],
+      "options_mg": [
+        "Azafady. Amin'ny firy no miala ny lamasinina?",
+        "Miala amin'ny folo ora izy, avy amin'ny lampihazo faharoa.",
+        "Ary amin'ny firy no tonga izy?",
+        "Tonga amin'ny roa ambin'ny folo ora izy. Tsy tara ianao."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excuse me. When does the train leave?\" = \"Excusez-moi. À quelle heure part le train ?\".",
+      "explanation_mg": "\"Excuse me. When does the train leave?\" = \"Azafady. Amin'ny firy no miala ny lamasinina?\".",
+      "id": "ex02",
+      "options": [
+        "À quelle heure part le train ?",
+        "À quelle heure arrive le train ?",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi un billet."
+      ],
+      "options_mg": [
+        "Amin'ny firy no miala ny lamasinina?",
+        "Amin'ny firy no tonga ny lamasinina?",
+        "Te handeha aho, azafady.",
+        "Omeo tapakila aho."
+      ],
+      "prompt": "Excuse me. When does the train leave?",
+      "prompt_mg": "Azafady. Amin'ny firy no miala ny lamasinina?",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "train = train, station = gare, platform = quai, leave = partir.",
+      "explanation_mg": "train = lamasinina, station = gara, platform = lampihazo, leave = miala.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "train",
+          "fr": "train",
+          "mg": "lamasinina"
+        },
+        {
+          "en": "station",
+          "fr": "gare",
+          "mg": "gara"
+        },
+        {
+          "en": "platform",
+          "fr": "quai",
+          "mg": "lampihazo"
+        },
+        {
+          "en": "leave",
+          "fr": "partir",
+          "mg": "miala"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Anna asks about the train: \"When does the train leave?\"",
+      "explanation_mg": "Anna dia manontany momba ny lamasinina: \"Amin'ny firy no miala ny lamasinina?\"",
+      "id": "ex04",
+      "options": [
+        "leave",
+        "arrive",
+        "go"
+      ],
+      "options_mg": [
+        "miala",
+        "tonga",
+        "mandeha"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "When does the train ___?",
+      "sentence_mg": "Amin'ny firy no ___ ny lamasinina?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excusez-moi. À quelle heure part le train ?\" = \"Excuse me. When does the train leave?\".",
+      "explanation_mg": "\"Excusez-moi. À quelle heure part le train ?\" = \"Azafady. Amin'ny firy no miala ny lamasinina?\".",
+      "id": "ex05",
+      "options": [
+        "When does the train leave?",
+        "I want to leave, please.",
+        "When does the train arrive?",
+        "Give me a ticket."
+      ],
+      "options_mg": [
+        "Amin'ny firy no miala ny lamasinina?",
+        "Te handeha aho, azafady.",
+        "Amin'ny firy no tonga ny lamasinina?",
+        "Omeo tapakila aho."
+      ],
+      "prompt": "Excusez-moi. À quelle heure part le train ?",
+      "prompt_mg": "Azafady. Amin'ny firy no miala ny lamasinina?",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "And when does it arrive?",
+      "audio_text_mg": "Ary amin'ny firy no tonga izy?",
+      "correct_index": 0,
+      "explanation": "Listen: \"And when does it arrive?\"",
+      "explanation_mg": "Henoy: \"Ary amin'ny firy no tonga izy?\"",
+      "id": "ex06",
+      "options": [
+        "And when does it arrive?",
+        "And when does it leave?",
+        "No train, thank you.",
+        "I want a ticket, please."
+      ],
+      "options_mg": [
+        "Ary amin'ny firy no tonga izy?",
+        "Ary amin'ny firy no miala izy?",
+        "Tsy misy lamasinina, misaotra.",
+        "Te tapakila aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask about a time: \"When does the train leave?\"",
+      "explanation_mg": "Anontanio ny fotoana: \"Amin'ny firy no miala ny lamasinina?\"",
+      "id": "ex07",
+      "options": [
+        "When does the train leave?",
+        "When does the train leaves?",
+        "When the train does leave?"
+      ],
+      "options_mg": [
+        "Amin'ny firy no miala ny lamasinina?",
+        "Amin'ny firy no miala ny lamasinina izy?",
+        "Amin'ny firy ny lamasinina miala?"
+      ],
+      "prompt": "Grammar: When does the train leave?. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: When does the train leave?. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "arrive = arriver, time = heure, ticket = billet, late = en retard.",
+      "explanation_mg": "arrive = tonga, time = fotoana, ticket = tapakila, late = tara.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "arrive",
+          "fr": "arriver",
+          "mg": "tonga"
+        },
+        {
+          "en": "time",
+          "fr": "heure",
+          "mg": "fotoana"
+        },
+        {
+          "en": "ticket",
+          "fr": "billet",
+          "mg": "tapakila"
+        },
+        {
+          "en": "late",
+          "fr": "en retard",
+          "mg": "tara"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "The train leaves at ten o'clock.",
+      "explanation_mg": "Miala amin'ny folo ora ny lamasinina.",
+      "id": "ex09",
+      "options": [
+        "o'clock",
+        "time",
+        "late"
+      ],
+      "options_mg": [
+        "ora",
+        "fotoana",
+        "tara"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "It leaves at ten ___.",
+      "sentence_mg": "Miala amin'ny folo ___ izy.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Excuse me. When does the train leave?",
+      "audio_text_mg": "Azafady. Amin'ny firy no miala ny lamasinina?",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Amin'ny firy no miala ny lamasinina?",
+      "correct_order": [
+        "When",
+        "does",
+        "the",
+        "train",
+        "leave"
+      ],
+      "explanation": "Correct order: \"When does the train leave.\"",
+      "explanation_mg": "Filaharana marina: \"Amin'ny firy no miala ny lamasinina?\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "leave",
+        "train",
+        "the",
+        "does",
+        "When"
+      ],
+      "words_mg": [
+        "miala",
+        "lamasinina",
+        "ny",
+        "no",
+        "Amin'ny firy"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now ask when a train leaves.",
+  "lesson_id": "en-a1-06-03",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 6,
+  "title": "At the Train Station",
+  "xp_per_exercise": 2
+}
