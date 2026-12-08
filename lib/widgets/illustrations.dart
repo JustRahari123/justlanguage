@@ -76,7 +76,42 @@ class _JLMascotState extends State<JLMascot>
       );
 }
 
-/// Coffee cup (lesson theme: Food & Restaurant / A1-01).
+/// The mascot reacting to an answer — Duolingo video study
+/// (2026-12-08): a right answer should feel encouraged and cheered
+/// on, a wrong one corrected kindly, not just a green check.
+/// Happy on correct (one pop + "Great job!"), encouraging on wrong
+/// ("You can do it — keep going!"). One short pop (500ms, once),
+/// then still — never a looping animation, so widget tests that
+/// pumpAndSettle never hang on it.
+class JLMascotReaction extends StatelessWidget {
+  final bool correct;
+  final double size;
+  const JLMascotReaction({super.key, required this.correct, this.size = 48});
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.6, end: 1.0),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutBack,
+            builder: (context, value, child) =>
+                Transform.scale(scale: value, child: child),
+            child: JLMascot(size: size),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              correct ? 'Great job!' : 'You can do it — keep going!',
+              style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white),
+            ),
+          ),
+        ],
+      );
+}
 class JLCoffeeCup extends StatelessWidget {
   final double size;
   const JLCoffeeCup({super.key, this.size = 48});
