@@ -71,9 +71,9 @@ class _ExamScreenState extends State<ExamScreen> {
               ),
               const SizedBox(height: 20),
               // 1. Practice test (free).
-              const Text('1. Practice test', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              _sectionHeader('1', 'Practice test', JLColors.blue),
               const SizedBox(height: 8),
-              JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JLCard(tint: JLColors.blueLight, borderColor: JLColors.blue, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   _t(
                     'Try a mock test first — 10 questions, free, in the app. It shows how ready you are. This is practice only, not the real test and not an official score.',
@@ -88,10 +88,10 @@ class _ExamScreenState extends State<ExamScreen> {
               ])),
               const SizedBox(height: 20),
               // 2. Exam Prep (one-time purchase, locked until paid).
-              const Text('2. Exam Prep', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              _sectionHeader('2', 'Exam Prep', JLColors.orange),
               const SizedBox(height: 8),
               if (!s.examPrepUnlocked) ...[
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                JLCard(tint: JLColors.orangeLight, borderColor: JLColors.orange, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     _t(
                       'Exam Prep lessons for the Duolingo English Test: vocabulary, reading, listening & speaking, writing, and timed practice. Original mock exercises, Duolingo-style.',
@@ -128,8 +128,8 @@ class _ExamScreenState extends State<ExamScreen> {
                   ),
                 ])),
               ] else ...[
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_t('Exam Prep unlocked! ✓', 'Voavaha ny Exam Prep! ✓'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                JLCard(tint: JLColors.greenTint, borderColor: JLColors.green, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_t('Exam Prep unlocked! ✓', 'Voavaha ny Exam Prep! ✓'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: JLColors.greenDark)),
                   if (s.examPrepPaymentMethod != null)
                     Text('${_t('Paid with', 'Naloa tamin\'ny')} ${s.examPrepPaymentMethod} ${_t('(mock — no money taken)', '(fanao — tsy misy vola nalaina)')}'),
                   const SizedBox(height: 12),
@@ -142,8 +142,8 @@ class _ExamScreenState extends State<ExamScreen> {
                   Text(s.examPrepError!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
                 ...s.examPrepUnits.map((unit) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(unit.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      child: JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(unit.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.greenDark)),
                         Text(unit.goal, style: const TextStyle(fontSize: 15, height: 1.5)),
                         Text('${unit.exercises.length} ${_t('exercises', 'fanazarana')}', style: const TextStyle(color: Colors.grey)),
                         const SizedBox(height: 12),
@@ -162,9 +162,9 @@ class _ExamScreenState extends State<ExamScreen> {
               ],
               const SizedBox(height: 20),
               // 3. Book the real test (request — student pays Duolingo directly).
-              const Text('3. Book the real test', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              _sectionHeader('3', 'Book the real test', JLColors.purple),
               const SizedBox(height: 8),
-              JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JLCard(tint: JLColors.purpleLight, borderColor: JLColors.purple, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   _t(
                     'When you are ready, ask us to help you book the real Duolingo English Test. You pay Duolingo directly at englishtest.duolingo.com — not in this app. If the owner has a voucher for you later, it will appear here.',
@@ -209,13 +209,13 @@ class _ExamScreenState extends State<ExamScreen> {
               ])),
               const SizedBox(height: 20),
               // My bookings.
-              const Text('My bookings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              const Text('My bookings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.purpleDark)),
               const SizedBox(height: 8),
               if (s.bookings.isEmpty)
                 Text(_t('No booking yet. Choose Single test or 2-test bundle above.', 'Mbola tsy misy famandrihana. Safidio ny fanadinana tokana na ny roa etsy ambony.'), style: const TextStyle(color: Colors.grey)),
               ...s.bookings.map((b) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    child: JLCard(tint: JLColors.purpleLight, borderColor: JLColors.purple, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('${b.id} • ${b.label}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                         Text(_statusLabel(b.status), style: const TextStyle(fontWeight: FontWeight.w900)),
@@ -238,6 +238,30 @@ class _ExamScreenState extends State<ExamScreen> {
       ),
     );
   }
+
+  /// Numbered section header — a bright color chip + title.
+  Widget _sectionHeader(String number, String title, Color color) => Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: Center(
+              child: Text(number,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 17)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(title,
+                style: TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+          ),
+        ],
+      );
 
   String _statusLabel(DetBookingStatus status) => switch (status) {
         DetBookingStatus.requested => 'Requested',
@@ -269,7 +293,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 const SizedBox(height: 8),
                 Text(_t('Mock payment in v0.1 — no money is taken.', 'Fandoavam-bola fanao amin\'ny v0.1 — tsy misy vola alaina.'), style: const TextStyle(color: Colors.grey)),
                 const SizedBox(height: 16),
-                ...['MVola', 'Orange Money', 'Airtel Money'].map((m) => RadioListTile<String>(title: Text(m), value: m, groupValue: method, activeColor: const Color(0xFF111111), onChanged: processing ? null : (v) => setSheet(() => method = v!))),
+                ...['MVola', 'Orange Money', 'Airtel Money'].map((m) => RadioListTile<String>(title: Text(m), value: m, groupValue: method, activeColor: JLColors.green, onChanged: processing ? null : (v) => setSheet(() => method = v!))),
                 const SizedBox(height: 8),
                 if (processing)
                   const Padding(
@@ -428,7 +452,7 @@ class _PracticeTestScreenState extends State<PracticeTestScreen> {
           child: JLScrollColumn(children: [
             Row(children: [
               const Expanded(child: Text('Mock test — practice only, not the real Duolingo English Test.', style: TextStyle(color: Colors.grey))),
-              if (widget.timed) Text('⏱ $_timeText', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              if (widget.timed) Text('⏱ $_timeText', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: JLColors.orangeDark)),
             ]),
             const SizedBox(height: 12),
             if (q.kind == 'listen' && q.audioText != null) ...[
@@ -459,8 +483,8 @@ class _PracticeTestScreenState extends State<PracticeTestScreen> {
             if (showAnswer) ...[
               JLAnswerFeedback(
                 correct: selected == q.correctIndex,
-                child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(selected == q.correctIndex ? 'Correct!' : 'Correct answer: ${q.options[q.correctIndex]}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: JLCard(tint: selected == q.correctIndex ? JLColors.greenTint : JLColors.redLight, borderColor: selected == q.correctIndex ? JLColors.greenLight : JLColors.redLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(selected == q.correctIndex ? 'Correct!' : 'Correct answer: ${q.options[q.correctIndex]}', style: TextStyle(fontWeight: FontWeight.w800, color: selected == q.correctIndex ? JLColors.greenDark : JLColors.redDark)),
                   Text(q.explanation),
                 ])),
               ),
