@@ -43,7 +43,7 @@ Future<void> answerOption(WidgetTester tester, String correct) async {
 }
 
 /// Drives a Pro lesson to the Speak exercise (11 of 12), same flow
-/// as the user takes: free teaser 1-4, Pro gate, buy Pro, 5-10.
+/// as the user takes: lesson load fail, daily quiz fail, speak recorder.
 Future<void> goToSpeak(WidgetTester tester, AppState state) async {
   await tester.pumpWidget(MaterialApp(
       home: LessonPlayerScreen(
@@ -243,10 +243,10 @@ void main() {
       await tester.pumpWidget(MaterialApp(
           home: ReviewScreen(state: state, onExit: () => exited = true)));
       await tester.pumpAndSettle();
-      expect(find.text('No words yet. Do today\'s teaser first.'),
+      expect(find.text('No words yet. Do today\'s lesson first.'),
           findsOneWidget);
-      expect(find.text("Start today's teaser"), findsOneWidget);
-      await tapText(tester, "Start today's teaser");
+      expect(find.text("Start today's lesson"), findsOneWidget);
+      await tapText(tester, "Start today's lesson");
       expect(exited, isTrue);
     });
 
