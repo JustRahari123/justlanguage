@@ -44,9 +44,48 @@ const List<String> papiPaymentMethods = [
   'Airtel Money',
 ];
 
-ClassPrice priceForPlan(String plan) => plan == 'pro'
+ClassPrice priceForPlan(CoursePlan plan) => plan == CoursePlan.pro
     ? const ClassPrice(registrationAr: registrationFeeAr, monthlyAr: proPriceAr)
     : const ClassPrice(registrationAr: registrationFeeAr, monthlyAr: starterPriceAr);
+
+/// Course language, as an enum (review S-12): the raw `'english'` /
+/// `'french'` strings only exist at the JSON boundary and at the
+/// public AppState method boundary, where an invalid value is
+/// silently ignored exactly as before. Stored JSON keeps the same
+/// `'english'` / `'french'` codes, so saved profiles still load.
+enum CourseLanguage {
+  english,
+  french;
+
+  String get code => name;
+
+  static CourseLanguage fromCode(String? code) =>
+      code == 'french' ? CourseLanguage.french : CourseLanguage.english;
+
+  static CourseLanguage? tryFromCode(String? code) => switch (code) {
+        'english' => CourseLanguage.english,
+        'french' => CourseLanguage.french,
+        _ => null,
+      };
+}
+
+/// Plan of one enrolled class, as an enum (review S-12). Stored
+/// JSON keeps the same `'starter'` / `'pro'` codes.
+enum CoursePlan {
+  starter,
+  pro;
+
+  String get code => name;
+
+  static CoursePlan fromCode(String? code) =>
+      code == 'pro' ? CoursePlan.pro : CoursePlan.starter;
+
+  static CoursePlan? tryFromCode(String? code) => switch (code) {
+        'starter' => CoursePlan.starter,
+        'pro' => CoursePlan.pro,
+        _ => null,
+      };
+}
 
 /// Payment state of one enrolled class.
 enum ClassPaymentState {
@@ -79,15 +118,15 @@ String paymentStateLabel(ClassPaymentState s) => switch (s) {
 /// One enrolled class: a course language + a plan + its payment
 /// state + the placement level chosen for that class.
 class CourseEnrollment {
-  final String language; // 'english' or 'french'
-  final String plan; // 'starter' or 'pro'
+  final CourseLanguage language;
+  final CoursePlan plan;
   final ClassPaymentState paymentState;
   final String? paymentMethod;
   final String? placementLevel; // 'A1' / 'A2' / 'B1', per class
 
   const CourseEnrollment({
     required this.language,
-    this.plan = 'starter',
+    this.plan = CoursePlan.starter,
     this.paymentState = ClassPaymentState.locked,
     this.paymentMethod,
     this.placementLevel,
@@ -100,7 +139,7 @@ class CourseEnrollment {
   bool get isLocked => !isActive;
 
   CourseEnrollment copyWith({
-    String? plan,
+    CoursePlan? plan,
     ClassPaymentState? paymentState,
     String? paymentMethod,
     String? placementLevel,
@@ -114,8 +153,8 @@ class CourseEnrollment {
       );
 
   Map<String, dynamic> toJson() => {
-        'language': language,
-        'plan': plan,
+        'language': language.code,
+        'plan': plan.code,
         'paymentState': paymentState.name,
         'paymentMethod': paymentMethod,
         'placementLevel': placementLevel,
@@ -130,8 +169,8 @@ class CourseEnrollment {
       }
     }
     return CourseEnrollment(
-      language: (json['language'] as String?) ?? 'english',
-      plan: (json['plan'] as String?) ?? 'starter',
+      language: CourseLanguage.fromCode(json['language'] as String?),
+      plan: CoursePlan.fromCode(json['plan'] as String?),
       paymentState: state,
       paymentMethod: json['paymentMethod'] as String?,
       placementLevel: json['placementLevel'] as String?,
