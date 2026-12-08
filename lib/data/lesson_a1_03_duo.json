@@ -1,0 +1,282 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Hello! I need bread and milk, please.",
+      "audio_text_mg": "Salama! Mila mofo sy ronono aho, azafady.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Hello! I need bread and milk, please.\"",
+      "explanation_mg": "Henoy: \"Salama! Mila mofo sy ronono aho, azafady.\"",
+      "id": "ex01",
+      "options": [
+        "Bonjour ! J'ai besoin de pain et de lait, s'il vous plaît.",
+        "Bien sûr. Le pain est ici. Le lait est là.",
+        "Où sont les fruits ? Je voudrais aussi des œufs.",
+        "Les fruits sont près des légumes. Voici votre panier."
+      ],
+      "options_mg": [
+        "Salama! Mila mofo sy ronono aho, azafady.",
+        "Mazava ho azy. Eto ny mofo. Any ny ronono.",
+        "Aiza ny voankazo? Mba tiako atody koa.",
+        "Akaikin'ny legioma ny voankazo. Ity ny haronao."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Hello! I need bread and milk, please.\" = \"Bonjour ! J'ai besoin de pain et de lait, s'il vous plaît.\".",
+      "explanation_mg": "\"Hello! I need bread and milk, please.\" = \"Salama! Mila mofo sy ronono aho, azafady.\".",
+      "id": "ex02",
+      "options": [
+        "J'ai besoin de pain et de lait, s'il vous plaît.",
+        "J'ai besoin de pain et de thé, s'il vous plaît.",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi du pain."
+      ],
+      "options_mg": [
+        "Mila mofo sy ronono aho, azafady.",
+        "Mila mofo sy dite aho, azafady.",
+        "Te handeha aho, azafady.",
+        "Omeo mofo aho."
+      ],
+      "prompt": "Hello! I need bread and milk, please.",
+      "prompt_mg": "Salama! Mila mofo sy ronono aho, azafady.",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "supermarket = supermarché, bread = pain, milk = lait, egg = œuf.",
+      "explanation_mg": "supermarket = tsena lehibe, bread = mofo, milk = ronono, egg = atody.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "supermarket",
+          "fr": "supermarché",
+          "mg": "tsena lehibe"
+        },
+        {
+          "en": "bread",
+          "fr": "pain",
+          "mg": "mofo"
+        },
+        {
+          "en": "milk",
+          "fr": "lait",
+          "mg": "ronono"
+        },
+        {
+          "en": "egg",
+          "fr": "œuf",
+          "mg": "atody"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom needs bread and milk: \"I need bread and milk, please.\"",
+      "explanation_mg": "Tom dia mila mofo sy ronono: \"Mila mofo sy ronono aho, azafady.\"",
+      "id": "ex04",
+      "options": [
+        "milk",
+        "tea",
+        "sugar"
+      ],
+      "options_mg": [
+        "ronono",
+        "dite",
+        "siramamy"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "I need bread and ___ , please.",
+      "sentence_mg": "Mila mofo sy ___ aho, azafady.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Bonjour ! J'ai besoin de pain et de lait, s'il vous plaît.\" = \"Hello! I need bread and milk, please.\".",
+      "explanation_mg": "\"Bonjour ! J'ai besoin de pain et de lait, s'il vous plaît.\" = \"Salama! Mila mofo sy ronono aho, azafady.\".",
+      "id": "ex05",
+      "options": [
+        "I need bread and milk, please.",
+        "I want to leave, please.",
+        "I need bread and tea, please.",
+        "Give me some bread."
+      ],
+      "options_mg": [
+        "Mila mofo sy ronono aho, azafady.",
+        "Te handeha aho, azafady.",
+        "Mila mofo sy dite aho, azafady.",
+        "Omeo mofo aho."
+      ],
+      "prompt": "Bonjour ! J'ai besoin de pain et de lait, s'il vous plaît.",
+      "prompt_mg": "Salama! Mila mofo sy ronono aho, azafady.",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Where is the fruit? I would like some eggs too.",
+      "audio_text_mg": "Aiza ny voankazo? Mba tiako atody koa.",
+      "correct_index": 0,
+      "explanation": "Listen: \"Where is the fruit? I would like some eggs too.\"",
+      "explanation_mg": "Henoy: \"Aiza ny voankazo? Mba tiako atody koa.\"",
+      "id": "ex06",
+      "options": [
+        "Where is the fruit? I would like some eggs too.",
+        "Where is the milk? I want tea.",
+        "No fruit, thank you.",
+        "I want bread, please."
+      ],
+      "options_mg": [
+        "Aiza ny voankazo? Mba tiako atody koa.",
+        "Aiza ny ronono? Te dite aho.",
+        "Tsy misy voankazo, misaotra.",
+        "Te mofo aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask where something is: \"Where is the bread?\"",
+      "explanation_mg": "Anontanio hoe aiza ny zavatra iray: \"Aiza ny mofo?\"",
+      "id": "ex07",
+      "options": [
+        "Where is the bread?",
+        "Where the bread is?",
+        "Where is bread?"
+      ],
+      "options_mg": [
+        "Aiza ny mofo?",
+        "Aiza mofo ny?",
+        "Aiza mofo?"
+      ],
+      "prompt": "Grammar: Where is the + noun?. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: Where is the + anarana?. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "fruit = fruit, vegetable = légume, basket = panier, buy = acheter.",
+      "explanation_mg": "fruit = voankazo, vegetable = legioma, basket = harona, buy = mividy.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "fruit",
+          "fr": "fruit",
+          "mg": "voankazo"
+        },
+        {
+          "en": "vegetable",
+          "fr": "légume",
+          "mg": "legioma"
+        },
+        {
+          "en": "basket",
+          "fr": "panier",
+          "mg": "harona"
+        },
+        {
+          "en": "buy",
+          "fr": "acheter",
+          "mg": "mividy"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Where is the fruit?\" Use \"is\" with \"the fruit\".",
+      "explanation_mg": "\"Aiza ny voankazo?\" Ampiasao ny \"is\" miaraka amin'ny \"the fruit\".",
+      "id": "ex09",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "options_mg": [
+        "is",
+        "are",
+        "am"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Where ___ the fruit?",
+      "sentence_mg": "Aiza ___ ny voankazo?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Where is the fruit? I would like some eggs too.",
+      "audio_text_mg": "Aiza ny voankazo? Mba tiako atody koa.",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Aiza ny mofo?",
+      "correct_order": [
+        "Where",
+        "is",
+        "the",
+        "bread"
+      ],
+      "explanation": "Correct order: \"Where is the bread.\"",
+      "explanation_mg": "Filaharana marina: \"Aiza ny mofo?\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "bread",
+        "the",
+        "is",
+        "Where"
+      ],
+      "words_mg": [
+        "mofo",
+        "ny",
+        "dia",
+        "Aiza"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now buy food and ask where something is.",
+  "lesson_id": "en-a1-05-03",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 5,
+  "title": "At the Supermarket",
+  "xp_per_exercise": 2
+}
