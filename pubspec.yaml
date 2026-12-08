@@ -19,7 +19,10 @@ dependencies:
   # bytes it returns. No API key is stored here — it is supplied
   # at build time with --dart-define=GOOGLE_TTS_API_KEY=...
   http: ^1.2.0
-  audioplayers: ^6.1.0
+  # Pinned exactly: audioplayers 6.x needs compileSdk 35, but this
+  # project pins AGP 7.3.0 / compileSdk 34 / Flutter 3.22.0.
+  # 5.2.1 (audioplayers_android ^4.0.3, compileSdk 33) builds fine.
+  audioplayers: 5.2.1
 
 dev_dependencies:
   flutter_test:
