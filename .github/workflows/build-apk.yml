@@ -78,6 +78,12 @@ jobs:
             fi
           done
           ls -l android/gradle/wrapper/gradle-wrapper.jar android/app/src/main/res/mipmap-*/ic_launcher.png
+      - name: Decode custom launcher icons from base64
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            base64 -d "android/launcher-icons/mipmap-$d.b64" > "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+          done
+          ls -l android/app/src/main/res/mipmap-*/ic_launcher.png
 
       - name: Install dependencies
         run: flutter pub get
