@@ -3,8 +3,73 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:justlanguage/models/duo_exercise.dart';
+import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
+import 'package:justlanguage/screens/quests.dart';
 import 'package:justlanguage/services/app_state.dart';
+
+/// A tiny lesson for player widget tests: every exercise is a
+/// translate with 3 options, correct answer at [correctIndex].
+/// Small on purpose — finishing it takes a few taps, not 12.
+/// [count] exercises are generated (default 3); use 6+ when a test
+/// needs 5 wrong answers to empty the hearts before the lesson ends.
+DuoLessonData smallLesson(
+    {required String id, int correctIndex = 0, int count = 3}) {
+  const words = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  DuoExercise ex(int n) => DuoExercise(
+        id: 't$n',
+        type: DuoExerciseType.translateEnFr,
+        prompt: '${words[n - 1]}.',
+        options: [
+          '${words[n - 1]} (a).',
+          '${words[n - 1]} (b).',
+          '${words[n - 1]} (c).'
+        ],
+        correctIndex: correctIndex,
+        explanation: 'Test explanation.',
+        promptMg: 'Fanamarihana fitsapana.',
+        explanationMg: 'Fanazavana fitsapana.',
+        optionsMg: [
+          '${words[n - 1]} (a) mg.',
+          '${words[n - 1]} (b) mg.',
+          '${words[n - 1]} (c) mg.'
+        ],
+      );
+  return DuoLessonData(
+    lessonId: id,
+    title: 'Test lesson',
+    goal: 'Test goal.',
+    level: 'A1',
+    theme: 5,
+    targetLanguage: 'english',
+    baseLanguage: 'french',
+    freeExerciseCount: 1,
+    startingHearts: 5,
+    xpPerExercise: 2,
+    dailyGoalXp: 20,
+    exercises: [for (var n = 1; n <= count; n++) ex(n)],
+  );
+}
+
+/// Tap the feedback-bar button after answering: 'Continue', or
+/// 'See result' on the last exercise.
+Future<void> tapContinue(WidgetTester tester) async {
+  final cont = find.text('Continue');
+  if (cont.evaluate().isNotEmpty) {
+    await tapText(tester, 'Continue');
+  } else {
+    await tapText(tester, 'See result');
+  }
+}
+
+/// Tap by text, scrolling it into view first — buttons can sit below
+/// the fold in a scrollable column (same pattern as responsive_test).
+Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
 
 /// Plain unit tests must NOT use rootBundle: loading an asset in a
 /// plain test() leaves the test binding in a state where a later
@@ -15,6 +80,17 @@ import 'package:justlanguage/services/app_state.dart';
 Future<DuoLessonData> loadDuo() async {
   final raw = await File('lib/data/lesson_a1_01_duo.json').readAsString();
   return DuoLessonData.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+}
+
+/// All 10 Duolingo lesson files, read from disk (same rule as
+/// loadDuo: plain tests must not use rootBundle).
+Future<List<DuoLessonData>> loadAllDuos() async {
+  final out = <DuoLessonData>[];
+  for (var i = 1; i <= 10; i++) {
+    final raw = await File('lib/data/lesson_a1_${i.toString().padLeft(2, '0')}_duo.json').readAsString();
+    out.add(DuoLessonData.fromJson(jsonDecode(raw) as Map<String, dynamic>));
+  }
+  return out;
 }
 
 void main() {
@@ -58,6 +134,74 @@ void main() {
     expect(ex8.pairs.firstWhere((p) => p.en == 'how much').mg, 'ohatrinona');
     final ex12 = duo.exercises[11];
     expect(ex12.correctMg, 'Mba tiako kafe iray.');
+  });
+
+  test('A1-02..A1-10 validate: 12 exercises each, FR+MG on every exercise', () async {
+    final duos = await loadAllDuos();
+    expect(duos.length, 10);
+    const expected = [
+      ('en-a1-05-01', 'Ordering Coffee at a Cafe', 5),
+      ('en-a1-05-02', 'Ordering Food at a Restaurant', 5),
+      ('en-a1-05-03', 'At the Supermarket', 5),
+      ('en-a1-05-04', "I Like It / I Don't Like It", 5),
+      ('en-a1-05-05', 'Asking for the Bill', 5),
+      ('en-a1-06-01', 'Taking a Bus', 6),
+      ('en-a1-06-02', 'Taking a Taxi', 6),
+      ('en-a1-06-03', 'At the Train Station', 6),
+      ('en-a1-06-04', 'Asking for Directions', 6),
+      ('en-a1-06-05', 'At the Airport', 6),
+    ];
+    for (var i = 0; i < duos.length; i++) {
+      final duo = duos[i];
+      expect(duo.validate(), isNull, reason: duo.lessonId);
+      expect(duo.lessonId, expected[i].$1);
+      expect(duo.title, expected[i].$2);
+      expect(duo.theme, expected[i].$3);
+      expect(duo.exercises.length, 12);
+      expect(duo.targetLanguage, 'english');
+      expect(duo.baseLanguage, 'french');
+      // Same 12-exercise teaching order as A1-01: listen, translate,
+      // match, fill, translate back, listen, grammar, match, fill,
+      // translate, speak, build.
+      expect(duo.exercises.map((e) => e.type).toList(), [
+        DuoExerciseType.listenChoose,
+        DuoExerciseType.translateEnFr,
+        DuoExerciseType.match,
+        DuoExerciseType.fillBlank,
+        DuoExerciseType.translateFrEn,
+        DuoExerciseType.listenChoose,
+        DuoExerciseType.chooseSentence,
+        DuoExerciseType.match,
+        DuoExerciseType.fillBlank,
+        DuoExerciseType.translateEnFr,
+        DuoExerciseType.speak,
+        DuoExerciseType.wordOrder,
+      ]);
+      for (final ex in duo.exercises) {
+        expect(ex.promptMg, isNotEmpty, reason: '${duo.lessonId} ${ex.id} prompt_mg');
+        expect(ex.explanationMg, isNotEmpty, reason: '${duo.lessonId} ${ex.id} explanation_mg');
+        if (ex.options.isNotEmpty) {
+          expect(ex.optionsMg.length, ex.options.length, reason: '${duo.lessonId} ${ex.id} options_mg');
+          expect(ex.options.toSet().length, ex.options.length, reason: '${duo.lessonId} ${ex.id} duplicate options');
+        }
+      }
+    }
+  });
+
+  testWidgets('AppState loads all 10 lessons and selects one from the list', (tester) async {
+    final s = AppState();
+    await s.loadLesson();
+    expect(s.duoLessons.length, 10);
+    expect(s.duoLesson?.lessonId, 'en-a1-05-01');
+    expect(s.currentDuoIndex, 0);
+    s.selectDuoLesson(5);
+    expect(s.duoLesson?.lessonId, 'en-a1-06-01');
+    expect(s.duoLesson?.title, 'Taking a Bus');
+    expect(s.currentDuoIndex, 5);
+    s.selectDuoLesson(99); // out of range is ignored
+    expect(s.currentDuoIndex, 5);
+    s.selectDuoLesson(0);
+    expect(s.duoLesson?.lessonId, 'en-a1-05-01');
   });
 
   test('Validation rejects an exercise missing its Malagasy translation', () {
@@ -112,6 +256,162 @@ void main() {
     expect(s.useMalagasy, isFalse);
     s.chooseTranslationLang('klingon'); // invalid choice is ignored
     expect(s.translationLang, 'french');
+  });
+
+  test('Learn path: linear unlock, finishing a lesson opens the next', () async {
+    final s = AppState();
+    await s.loadLesson();
+    expect(s.duoLessons.length, 10);
+    // Nothing done: only lesson 1 is open, it is the next one.
+    expect(s.isDuoLessonUnlocked(0), isTrue);
+    expect(s.isDuoLessonUnlocked(1), isFalse);
+    expect(s.nextDuoLessonIndex, 0);
+    expect(s.isUnitComplete(1), isFalse);
+    // Finish lesson 1: it is marked done and lesson 2 unlocks.
+    s.completeDuoLesson(24, 12, 12);
+    expect(s.isDuoLessonCompleted(0), isTrue);
+    expect(s.isDuoLessonUnlocked(1), isTrue);
+    expect(s.isDuoLessonUnlocked(2), isFalse);
+    expect(s.nextDuoLessonIndex, 1);
+    expect(s.isUnitComplete(1), isFalse);
+    // Finish the rest of Unit 1: the crown is earned.
+    for (var i = 1; i <= 4; i++) {
+      s.selectDuoLesson(i);
+      s.completeDuoLesson(24, 12, 12);
+    }
+    expect(s.isUnitComplete(1), isTrue);
+    expect(s.isUnitComplete(2), isFalse);
+    expect(s.nextDuoLessonIndex, 5);
+  });
+
+  test('Quests: 20 / 100 / 200 / 1000 XP milestones with progress', () {
+    final s = AppState();
+    expect(AppState.questTargets, [20, 100, 200, 1000]);
+    expect(s.questDone(20), isFalse);
+    expect(s.questProgress(20), 0);
+    s.xp = 50;
+    expect(s.questDone(20), isTrue);
+    expect(s.questProgress(20), 1);
+    expect(s.questDone(100), isFalse);
+    expect(s.questProgress(100), 0.5);
+    expect(s.questProgress(200), 0.25);
+    s.xp = 1000;
+    expect(s.questDone(1000), isTrue);
+  });
+
+  test('Heart refill costs 50 XP and fails below 50', () {
+    final s = AppState();
+    s.xp = 49;
+    expect(s.refillHeartsWithPoints(), isFalse);
+    expect(s.xp, 49); // nothing spent
+    s.xp = 50;
+    expect(s.refillHeartsWithPoints(), isTrue);
+    expect(s.xp, 0);
+  });
+
+  testWidgets('Quests screen shows the four quests and an honest leaderboard',
+      (tester) async {
+    final s = AppState();
+    s.xp = 120;
+    await tester.pumpWidget(MaterialApp(
+        home: QuestsScreen(state: s, onExit: () {})));
+    await tester.pumpAndSettle();
+    expect(find.text('Earn 20 XP — Done!'), findsOneWidget);
+    expect(find.text('Earn 100 XP — Done!'), findsOneWidget);
+    expect(find.text('Earn 200 XP'), findsOneWidget);
+    expect(find.text('Earn 1000 XP'), findsOneWidget);
+    expect(find.text('120 / 200 XP'), findsOneWidget);
+    // Leaderboard: only the learner, no invented players.
+    expect(find.text('Leaderboard'), findsOneWidget);
+    expect(find.textContaining('Just you for now'), findsOneWidget);
+    expect(find.text('120 XP'), findsOneWidget);
+  });
+
+  testWidgets('Home path: locked lesson explains the lock, crowns shown',
+      (tester) async {
+    final s = AppState();
+    await s.loadLesson();
+    await tester.pumpWidget(MaterialApp(
+        home: HomeScreen(
+            state: s,
+            onLesson: () {},
+            onQuiz: () {},
+            onReview: () {},
+            onProfile: () {},
+            onQuests: () {})));
+    await tester.pumpAndSettle();
+    expect(find.text('Unit 1 crown'), findsOneWidget);
+    expect(find.text('Unit 2 crown'), findsOneWidget);
+    expect(find.text('Quests & Leaderboard'), findsWidgets);
+    // Lesson 2 is locked: tapping its list button says why.
+    expect(find.text('Locked — finish Lesson 1 first'), findsOneWidget);
+    await tapText(tester, 'Locked — finish Lesson 1 first');
+    expect(find.text('Finish Lesson 1 first to unlock this one.'),
+        findsOneWidget);
+  });
+
+  testWidgets('Finish screen shows hearts left and points gained',
+      (tester) async {
+    final s = AppState();
+    await s.loadLesson();
+    s.duoLesson = smallLesson(id: 'test-finish');
+    await tester.pumpWidget(MaterialApp(
+        home: LessonPlayerScreen(state: s, audio: LessonAudio(), onExit: () {})));
+    await tester.pumpAndSettle();
+    // 3 correct answers (option 0 is correct in every exercise).
+    // After the last one the finish screen shows directly — there
+    // is no Continue button on the last exercise.
+    const options = ['One (a).', 'Two (a).', 'Three (a).'];
+    for (var i = 0; i < options.length; i++) {
+      await tapText(tester, options[i]);
+      await tapText(tester, 'Check');
+      // The mascot cheers a right answer.
+      expect(find.text('Great job!'), findsOneWidget);
+      if (i < options.length - 1) await tapContinue(tester);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Hearts left: 5 / 5'), findsOneWidget);
+    expect(find.text('Points gained: 6 XP'), findsOneWidget);
+  });
+
+  testWidgets('Out of hearts: 50-XP refill retries the lesson',
+      (tester) async {
+    final s = AppState();
+    await s.loadLesson();
+    s.xp = 60;
+    // Correct answer is index 2, so option 0 is always wrong.
+    // 6 exercises: 5 wrong answers empty the hearts before the
+    // lesson can finish.
+    s.duoLesson = smallLesson(id: 'test-hearts', correctIndex: 2, count: 6);
+    await tester.pumpWidget(MaterialApp(
+        home: LessonPlayerScreen(state: s, audio: LessonAudio(), onExit: () {})));
+    await tester.pumpAndSettle();
+    // 5 wrong answers: hearts 5 -> 0. After the 5th the out-of-
+    // hearts screen shows directly — there is no feedback bar.
+    const options = [
+      'One (a).',
+      'Two (a).',
+      'Three (a).',
+      'Four (a).',
+      'Five (a).'
+    ];
+    for (var i = 0; i < options.length; i++) {
+      await tapText(tester, options[i]);
+      await tapText(tester, 'Check');
+      if (i < options.length - 1) {
+        // The mascot encourages a wrong answer.
+        expect(find.text('You can do it — keep going!'), findsOneWidget);
+        await tapText(tester, 'Continue');
+      }
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Out of hearts.'), findsOneWidget);
+    expect(find.text('Refill hearts — 50 XP'), findsOneWidget);
+    await tapText(tester, 'Refill hearts — 50 XP');
+    expect(s.xp, 10); // 60 - 50
+    // The lesson restarts with 5 hearts: exercise 1 is back.
+    expect(find.text('One.'), findsOneWidget);
+    expect(find.text('Out of hearts.'), findsNothing);
   });
 
   testWidgets('Player shows Malagasy options after switching translation language',
