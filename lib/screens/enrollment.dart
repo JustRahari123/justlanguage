@@ -111,11 +111,11 @@ class ChoosePlanScreen extends StatelessWidget {
                   'One plan per language. Registration is 10,000 Ar once per class, on top of the first month.',
                   style: TextStyle(fontSize: 16, height: 1.5)),
               const SizedBox(height: 24),
-              _planCard(context, lang, 'starter', 'Starter',
+              _planCard(context, lang, CoursePlan.starter, 'Starter',
                   'All lessons, daily quiz, review and quests.',
                   starterPriceAr),
               const SizedBox(height: 16),
-              _planCard(context, lang, 'pro', 'Pro',
+              _planCard(context, lang, CoursePlan.pro, 'Pro',
                   'Everything in Starter, plus the AI Coach, extra speaking practice and personal review.',
                   proPriceAr),
               const SizedBox(height: 16),
@@ -128,7 +128,7 @@ class ChoosePlanScreen extends StatelessWidget {
     );
   }
 
-  Widget _planCard(BuildContext context, String lang, String plan,
+  Widget _planCard(BuildContext context, String lang, CoursePlan plan,
       String name, String detail, int monthlyAr) {
     final price = priceForPlan(plan);
     final selected = state.enrollmentFor(lang)?.plan == plan;
@@ -154,7 +154,7 @@ class ChoosePlanScreen extends StatelessWidget {
         JLPrimaryButton(
           label: selected ? '$name ✓ — continue to payment' : 'Choose $name',
           onPressed: () {
-            state.choosePlan(lang, plan);
+            state.choosePlan(lang, plan.code);
             onDone();
           },
         ),
@@ -207,7 +207,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final lang = s.activeCourseLang;
     final name = s.activeCourseName;
     final enrollment = s.enrollmentFor(lang);
-    final plan = enrollment?.plan ?? 'starter';
+    final plan = enrollment?.plan ?? CoursePlan.starter;
     final price = priceForPlan(plan);
     final stateLabel = paymentStateLabel(s.paymentStateFor(lang));
     return Scaffold(
@@ -227,7 +227,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   style: const TextStyle(
                       fontSize: 24, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              Text('Plan: ${plan == 'pro' ? 'Pro' : 'Starter'}',
+              Text('Plan: ${plan == CoursePlan.pro ? 'Pro' : 'Starter'}',
                   style: const TextStyle(fontSize: 16)),
               Text('Registration: ${price.registrationAr} Ar (once per class)',
                   style: const TextStyle(fontSize: 16)),
@@ -358,7 +358,7 @@ class MyCoursesScreen extends StatelessWidget {
                                 }),
                           ] else ...[
                             Text(
-                                'Plan: ${e.plan == 'pro' ? 'Pro' : 'Starter'} • ${paymentStateLabel(e.paymentState)}',
+                                'Plan: ${e.plan == CoursePlan.pro ? 'Pro' : 'Starter'} • ${paymentStateLabel(e.paymentState)}',
                                 style: const TextStyle(
                                     fontSize: 15, fontWeight: FontWeight.w700)),
                             if (e.placementLevel != null)
