@@ -288,8 +288,8 @@ class DuoLessonData {
     if (freeExerciseCount < 0 || freeExerciseCount >= exercises.length) {
       return 'Free exercise count must be less than the exercise count.';
     }
-    if (startingHearts < 1 || startingHearts > 5) {
-      return 'Hearts must be 1–5.';
+    if (startingHearts < 1 || startingHearts > DuoProgress.maxHearts) {
+      return 'Hearts must be 1–${DuoProgress.maxHearts}.';
     }
     for (final e in exercises) {
       final error = e.validate();
@@ -304,6 +304,12 @@ class DuoLessonData {
 /// Pure lesson progress — hearts, XP, position. No UI, no audio, so
 /// it is fully unit-testable. One exercise = one record call.
 class DuoProgress {
+  /// Maximum hearts a lesson starts with (locked economy: 5 hearts,
+  /// −1 per wrong answer, 10-point refill). The single source for
+  /// the hearts-max number — the default, the validator and the
+  /// player's display all read this, never a literal 5.
+  static const int maxHearts = 5;
+
   final int total;
   final int startingHearts;
   final int xpPerExercise;
@@ -315,7 +321,7 @@ class DuoProgress {
 
   DuoProgress({
     required this.total,
-    this.startingHearts = 5,
+    this.startingHearts = maxHearts,
     this.xpPerExercise = 2,
   }) : hearts = startingHearts;
 
@@ -323,28 +329,25 @@ class DuoProgress {
   bool get isFailed => hearts <= 0;
   bool get isDone => isComplete || isFailed;
 
-  /// A wrong answer does NOT move the lesson on any more: the
-  /// learner retries the SAME exercise (2026-12-08). [record]
-  /// still advances on a correct answer and still advances after a
-  /// wrong one, so [retryCurrent] steps back to the same exercise.
-  /// Hearts are already lost by the wrong [record] call; retrying
-  /// costs no extra heart.
-  void retryCurrent() {
-    if (index > 0 && !isComplete) index--;
-  }
-
-  /// Record one exercise. Correct on the first try earns XP; a wrong
-  /// answer costs one heart. Either way, the lesson moves on.
+  /// Record one exercise. Correct on the first try earns XP and
+  /// moves the lesson on. A wrong answer costs one heart and does
+  /// NOT move the lesson on: the learner stays on the SAME
+  /// exercise and retries it (2026-12-08). Staying put is what
+  /// makes a wrong answer on the LAST exercise retriable — if
+  /// [record] advanced past it, the lesson would read complete
+  /// with the last answer wrong and the retry button would never
+  /// be shown. Retrying costs no extra heart; only a new wrong
+  /// Check costs another heart.
   void record(bool correctFirstTry) {
     if (isDone) return;
     if (correctFirstTry) {
       xp += xpPerExercise;
       correctCount++;
+      index++;
     } else {
       hearts--;
       wrongCount++;
     }
-    index++;
   }
 
   void reset() {
