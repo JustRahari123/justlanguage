@@ -69,7 +69,42 @@ class AppState extends ChangeNotifier {
   /// the lesson itself — the player falls back to the lesson data.
   DuoLessonData? duoLesson;
   String? duoError;
-  static String? _cachedDuoJson;
+
+  /// All Duolingo lesson files (A1-01..A1-10): Theme 5 Food &
+  /// Restaurant (lessons 1–5) then Theme 6 Transport & Directions
+  /// (lessons 1–5). Every file is validated on load; a bad file is
+  /// skipped with an error instead of crashing the app.
+  static const List<String> duoLessonFiles = [
+    'lib/data/lesson_a1_01_duo.json',
+    'lib/data/lesson_a1_02_duo.json',
+    'lib/data/lesson_a1_03_duo.json',
+    'lib/data/lesson_a1_04_duo.json',
+    'lib/data/lesson_a1_05_duo.json',
+    'lib/data/lesson_a1_06_duo.json',
+    'lib/data/lesson_a1_07_duo.json',
+    'lib/data/lesson_a1_08_duo.json',
+    'lib/data/lesson_a1_09_duo.json',
+    'lib/data/lesson_a1_10_duo.json',
+  ];
+  static final Map<String, String> _cachedDuoJsons = {};
+
+  /// Every loaded Duolingo lesson, in order. `duoLesson` is the one
+  /// the player opens (the first by default, or the one the learner
+  /// picked from the Home lesson list).
+  List<DuoLessonData> duoLessons = [];
+  String? duoLessonsError;
+
+  /// Index of the lesson the player will open, or -1 when none loaded.
+  int get currentDuoIndex =>
+      duoLesson == null ? -1 : duoLessons.indexOf(duoLesson!);
+
+  /// Pick a lesson from the Home lesson list. Ignored when the index
+  /// is out of range (e.g. lessons failed to load).
+  void selectDuoLesson(int index) {
+    if (index < 0 || index >= duoLessons.length) return;
+    duoLesson = duoLessons[index];
+    notifyListeners();
+  }
 
   /// The bundled lesson file is immutable per app build, so a successful
   /// read is cached: "Try again" after a failed load re-parses the same
@@ -99,23 +134,33 @@ class AppState extends ChangeNotifier {
       lesson = null;
       lessonError = 'This lesson could not be loaded: $e';
     }
-    try {
-      _cachedDuoJson ??=
-          await rootBundle.loadString('lib/data/lesson_a1_01_duo.json');
-      final duoData =
-          jsonDecode(_cachedDuoJson!) as Map<String, dynamic>;
-      final parsedDuo = DuoLessonData.fromJson(duoData);
-      final duoErrorText = parsedDuo.validate();
-      if (duoErrorText != null) {
-        duoLesson = null;
-        duoError = duoErrorText;
-      } else {
-        duoLesson = parsedDuo;
-        duoError = null;
+    // Duolingo lessons A1-01..A1-10: load every file, validate each
+    // one, and keep only the valid ones. A bad file is skipped with
+    // an error instead of hiding the good lessons or crashing.
+    duoLessons = [];
+    duoLessonsError = null;
+    for (final path in duoLessonFiles) {
+      try {
+        _cachedDuoJsons[path] ??= await rootBundle.loadString(path);
+        final duoData =
+            jsonDecode(_cachedDuoJsons[path]!) as Map<String, dynamic>;
+        final parsedDuo = DuoLessonData.fromJson(duoData);
+        final duoErrorText = parsedDuo.validate();
+        if (duoErrorText != null) {
+          duoLessonsError ??= duoErrorText;
+        } else {
+          duoLessons.add(parsedDuo);
+        }
+      } catch (e) {
+        duoLessonsError ??= 'Duolingo exercises could not be loaded: $e';
       }
-    } catch (e) {
+    }
+    if (duoLessons.isNotEmpty) {
+      duoLesson = duoLessons.first;
+      duoError = null;
+    } else {
       duoLesson = null;
-      duoError = 'Duolingo exercises could not be loaded: $e';
+      duoError = duoLessonsError ?? 'Duolingo exercises could not be loaded.';
     }
     // A lesson-load failure must never kill the app: the lesson
     // screen shows "Try again" instead. Guard the notify too, so a
@@ -202,10 +247,14 @@ class AppState extends ChangeNotifier {
   /// Duolingo-style lesson finished: adds the XP actually earned in
   /// the lesson (2 XP per exercise correct on the first try), counts
   /// the free words for a free teaser finish, all words for a Pro
-  /// finish, and keeps the streak going.
+  /// finish, and keeps the streak going. The lesson is also marked
+  /// finished, which unlocks the next node on the Learn path.
   void completeDuoLesson(int xpEarned, int correct, int total) {
     xp += xpEarned;
     streak = streak == 0 ? 1 : streak;
+    if (duoLesson != null) {
+      completedDuoLessons.add(duoLessons.indexOf(duoLesson!));
+    }
     if (lesson != null) {
       final seen = isPro ? lesson!.words : lesson!.freeWords;
       for (final w in seen) {
@@ -214,6 +263,75 @@ class AppState extends ChangeNotifier {
     }
     if (!isPro) teaserDoneToday = true;
     notifyListeners();
+  }
+
+  // ------------------------------------------------------------------
+  // Learn path — Duolingo video study (2026-12-08): the path is
+  // linear. Finishing a lesson turns its node into a green check
+  // and unlocks the next node; a finished lesson stays replayable.
+  // Lesson 0 is always open. A crown marks the end of each unit.
+  // ------------------------------------------------------------------
+
+  /// Indices (into duoLessons) the learner has finished, in order.
+  final Set<int> completedDuoLessons = {};
+
+  bool isDuoLessonCompleted(int index) =>
+      completedDuoLessons.contains(index);
+
+  /// Open when it is the first lesson, or the previous one is done.
+  bool isDuoLessonUnlocked(int index) {
+    if (index <= 0) return true;
+    return completedDuoLessons.contains(index - 1);
+  }
+
+  /// The first lesson that is not finished yet (the "current" node),
+  /// or the last lesson when every lesson is done.
+  int get nextDuoLessonIndex {
+    if (duoLessons.isEmpty) return 0;
+    for (var i = 0; i < duoLessons.length; i++) {
+      if (!completedDuoLessons.contains(i)) return i;
+    }
+    return duoLessons.length - 1;
+  }
+
+  /// True when every lesson of a unit is finished — the crown node.
+  bool isUnitComplete(int unit) {
+    final indices = duoLessons.asMap().entries
+        .where((e) => (e.value.theme == 6 ? 2 : 1) == unit)
+        .map((e) => e.key);
+    var any = false;
+    for (final i in indices) {
+      any = true;
+      if (!completedDuoLessons.contains(i)) return false;
+    }
+    return any;
+  }
+
+  // ------------------------------------------------------------------
+  // Quests + hearts refill — Duolingo video study (2026-12-08).
+  // Quests are XP milestones with progress bars: 20 / 100 / 200 XP,
+  // plus a 1,000-point milestone. Hearts refill costs 50 points
+  // (XP is the points currency here): at 0 hearts the learner can
+  // spend 50 XP to refill and retry, or replay a finished lesson.
+  // No Pro subscription and no unlimited-hearts paywall: every
+  // lesson is free, so hearts are a practice gate, not a paywall.
+  // ------------------------------------------------------------------
+
+  static const List<int> questTargets = [20, 100, 200, 1000];
+  static const int heartRefillCost = 50;
+
+  double questProgress(int target) =>
+      target <= 0 ? 1 : (xp / target).clamp(0.0, 1.0);
+
+  bool questDone(int target) => xp >= target;
+
+  /// Spend 50 XP to refill hearts. Returns false when the learner
+  /// has fewer than 50 XP — nothing is spent, nothing changes.
+  bool refillHeartsWithPoints() {
+    if (xp < heartRefillCost) return false;
+    xp -= heartRefillCost;
+    notifyListeners();
+    return true;
   }
 
   void completeDailyQuiz(int score, int total) {
