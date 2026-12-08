@@ -14,6 +14,12 @@ dependencies:
   # v0.2 adds: supabase_flutter, go_router, just_audio, shared_preferences.
   flutter_tts: 4.0.2
   google_sign_in: ^6.2.0
+  # Google Cloud Text-to-Speech (live cloud voice, user choice
+  # 2026-12-08): http calls the API, audioplayers plays the MP3
+  # bytes it returns. No API key is stored here — it is supplied
+  # at build time with --dart-define=GOOGLE_TTS_API_KEY=...
+  http: ^1.2.0
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
