@@ -1,26 +1,25 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Original, hand-coded illustrations for JustLanguage.
-///
-/// Raroque's rule: generic AI illustrations make an app feel
-/// "vibe coded". Ours are drawn in code — one consistent style
-/// (bright Duolingo-style colors: green, purple, orange, blue, gold),
-/// zero image files, zero download, instant on low-end phones.
-/// No copied art, no Midjourney, no cost. The user logo (black book
-/// in a cloud) is a separate image asset — these drawings stay
-/// colorful and original.
-///
-/// The mascot is "Lingua": a friendly face in a graduation cap.
-/// One entrance motion (fade + rise, 600ms, once) — never a loop,
-/// so it stays fast and never blocks tests.
+import 'logo_data.dart';
 
-const _ink = Color(0xFF3C3C3C);
+/// Illustrations for JustLanguage.
+///
+/// The mascot and logo are the user's own images (supplied 2026-12-08):
+/// a smiling open-book character holding a green flag, alone for the
+/// mascot and inside a blue cloud outline for the logo. They are
+/// embedded as base64 in logo_data.dart and shown as-is, never
+/// recolored. The old code-drawn "Lingua" green face with a purple
+/// graduation cap was removed at the user's request (2026-12-08).
+/// The small theme drawings below (coffee cup, book, star) stay
+/// code-drawn in one consistent bright style.
+///
+/// The mascot keeps one entrance motion (fade + rise, 600ms, once) —
+/// never a loop, so it stays fast and never blocks tests.
+
 const _green = Color(0xFF58CC02);
-const _greenLight = Color(0xFFD7FFB8);
-const _purple = Color(0xFFCE82FF);
-const _purpleDark = Color(0xFFA568CC);
 const _orange = Color(0xFFFF9600);
 const _orangeDark = Color(0xFFE08600);
 const _orangeLight = Color(0xFFFFE8CC);
@@ -28,7 +27,8 @@ const _blue = Color(0xFF1CB0F6);
 const _blueLight = Color(0xFFDDF4FF);
 const _gold = Color(0xFFFFC800);
 
-/// Lingua, the JustLanguage mascot: face + graduation cap.
+/// The JustLanguage mascot: the user's smiling open-book
+/// character (blue outline, green flag), from logo_data.dart.
 /// [size] is the full width/height in logical pixels.
 class JLMascot extends StatefulWidget {
   final double size;
@@ -64,77 +64,16 @@ class _JLMascotState extends State<JLMascot>
             child: child,
           ),
         ),
-        child: CustomPaint(
-          size: Size(widget.size, widget.size),
-          painter: _MascotPainter(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(widget.size * 0.22),
+          child: Image.memory(
+            base64Decode(jlMascotBase64),
+            width: widget.size,
+            height: widget.size,
+            fit: BoxFit.cover,
+          ),
         ),
       );
-}
-
-class _MascotPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 100;
-    final stroke = Paint()
-      ..color = _green
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5 * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()
-      ..color = _ink
-      ..style = PaintingStyle.fill;
-    final faceFill = Paint()
-      ..color = _greenLight
-      ..style = PaintingStyle.fill;
-    final capFill = Paint()
-      ..color = _purple
-      ..style = PaintingStyle.fill;
-    final capStroke = Paint()
-      ..color = _purpleDark
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5 * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Face: light-green circle with a green outline.
-    canvas.drawCircle(Offset(50 * s, 56 * s), 30 * s, faceFill);
-    canvas.drawCircle(Offset(50 * s, 56 * s), 30 * s, stroke);
-    // Eyes.
-    canvas.drawCircle(Offset(40 * s, 52 * s), 2.5 * s, fill);
-    canvas.drawCircle(Offset(60 * s, 52 * s), 2.5 * s, fill);
-    // Smile.
-    final smile = Path()
-      ..moveTo(40 * s, 62 * s)
-      ..quadraticBezierTo(50 * s, 72 * s, 60 * s, 62 * s);
-    canvas.drawPath(smile, stroke);
-    // Graduation cap: purple diamond + band, orange tassel.
-    final cap = Path()
-      ..moveTo(50 * s, 8 * s)
-      ..lineTo(88 * s, 24 * s)
-      ..lineTo(50 * s, 40 * s)
-      ..lineTo(12 * s, 24 * s)
-      ..close();
-    canvas.drawPath(cap, capFill);
-    final band = Path()
-      ..moveTo(32 * s, 32 * s)
-      ..lineTo(32 * s, 44 * s)
-      ..quadraticBezierTo(50 * s, 52 * s, 68 * s, 44 * s)
-      ..lineTo(68 * s, 32 * s);
-    canvas.drawPath(band, capStroke);
-    // Tassel.
-    final tassel = Paint()
-      ..color = _orange
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5 * s
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-        Offset(88 * s, 24 * s), Offset(88 * s, 44 * s), tassel);
-    canvas.drawCircle(Offset(88 * s, 47 * s), 2.5 * s, fill);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Coffee cup (lesson theme: Food & Restaurant / A1-01).
@@ -185,50 +124,6 @@ class _CoffeePainter extends CustomPainter {
     // Saucer.
     canvas.drawLine(
         Offset(16 * s, 90 * s), Offset(84 * s, 90 * s), stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Graduation cap (Pro Gate / level up).
-class JLCap extends StatelessWidget {
-  final double size;
-  const JLCap({super.key, this.size = 64});
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size(size, size * 0.75), painter: _CapPainter());
-}
-
-class _CapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 100;
-    final stroke = Paint()
-      ..color = _purpleDark
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3 * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()
-      ..color = _purple
-      ..style = PaintingStyle.fill;
-    final cap = Path()
-      ..moveTo(50 * s, 6 * s)
-      ..lineTo(94 * s, 26 * s)
-      ..lineTo(50 * s, 46 * s)
-      ..lineTo(6 * s, 26 * s)
-      ..close();
-    canvas.drawPath(cap, fill);
-    final band = Path()
-      ..moveTo(30 * s, 36 * s)
-      ..lineTo(30 * s, 54 * s)
-      ..quadraticBezierTo(50 * s, 64 * s, 70 * s, 54 * s)
-      ..lineTo(70 * s, 36 * s);
-    canvas.drawPath(band, stroke);
-    canvas.drawLine(
-        Offset(94 * s, 26 * s), Offset(94 * s, 56 * s), stroke);
-    canvas.drawCircle(Offset(94 * s, 60 * s), 3 * s, fill);
   }
 
   @override
