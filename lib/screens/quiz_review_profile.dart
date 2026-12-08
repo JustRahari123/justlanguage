@@ -68,7 +68,7 @@ class _DailyQuizScreenState extends State<DailyQuizScreen> {
           child: JLPage(
             child: JLScrollColumn(
               children: [
-                Center(child: JLCelebration(xp: score * 2, title: 'Free every day. Based on today\'s teaser: the dialogue + first 3 words.')),
+                Center(child: JLCelebration(xp: score * 2, title: 'Free every day. Based on today\'s lesson.')),
                 const SizedBox(height: 16),
                 Text('Daily Quiz: $score / ${qs.length}', style: TextStyle(fontSize: jlFont(context, 26), fontWeight: FontWeight.w900)),
                 const Spacer(),
@@ -80,6 +80,18 @@ class _DailyQuizScreenState extends State<DailyQuizScreen> {
       );
     }
     final q = qs[index];
+    // Cohesion (Tim Gabe): the quiz answers exactly like a lesson
+    // exercise — pick an answer, Check, then instant feedback and
+    // Next. Same buttons, same feedback style, one product.
+    JLOptionState optionState(int i) {
+      if (!showAnswer) {
+        return selected == i ? JLOptionState.selected : JLOptionState.normal;
+      }
+      if (i == q.correctIndex) return JLOptionState.correct;
+      if (i == selected) return JLOptionState.wrong;
+      return JLOptionState.normal;
+    }
+
     return Scaffold(
       appBar: JLAppBar(title: 'Daily Quiz ${index + 1} / ${qs.length}', onBack: widget.onExit),
       body: SafeArea(
@@ -90,7 +102,34 @@ class _DailyQuizScreenState extends State<DailyQuizScreen> {
               const SizedBox(height: 12),
               Text(q.question, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
-              ...List.generate(q.options.length, (i) => Padding(padding: const EdgeInsets.only(bottom: 12), child: JLSecondaryButton(label: q.options[i], onPressed: showAnswer ? null : () { jlTapFeedback(); setState(() { selected = i; showAnswer = true; if (i == q.correctIndex) score++; }); }))),
+              ...List.generate(q.options.length, (i) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: JLOptionButton(
+                      label: q.options[i],
+                      state: optionState(i),
+                      onPressed: showAnswer
+                          ? null
+                          : () {
+                              jlTapFeedback();
+                              setState(() => selected = i);
+                            },
+                    ),
+                  )),
+              if (!showAnswer) ...[
+                const SizedBox(height: 4),
+                JLPrimaryButton(
+                  label: 'Check',
+                  onPressed: selected == null
+                      ? null
+                      : () {
+                          jlTapFeedback();
+                          setState(() {
+                            showAnswer = true;
+                            if (selected == q.correctIndex) score++;
+                          });
+                        },
+                ),
+              ],
               if (showAnswer) ...[
                 JLAnswerFeedback(
                   correct: selected == q.correctIndex,
@@ -121,7 +160,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   /// Tim Gabe — design theater: marking a word can be taken back.
   /// After advancing, a "Word saved. Undo" bar appears for 4 seconds.
-  void _advance() {
+  /// The message says what actually happened: "I knew it" saves the
+  /// word; "I didn't know" puts it back for tomorrow.
+  void _advance({required bool knew}) {
     final prev = index;
     setState(() {
       index++;
@@ -129,7 +170,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Word saved.'),
+        content: Text(knew
+            ? 'Word saved.'
+            : "We'll show this word again tomorrow."),
         action: SnackBarAction(
           label: 'Undo',
           onPressed: () => setState(() {
@@ -157,11 +200,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (words.isEmpty) ...[
                 const Center(child: JLBookOpen(size: 72)),
                 const SizedBox(height: 12),
-                const Text('No words yet. Do today\'s teaser first.'),
+                const Text('No words yet. Do today\'s lesson first.'),
                 const SizedBox(height: 16),
                 // Tim Gabe — design theater: an empty list is not a dead
                 // end. One clear next step, in the same screen.
-                JLPrimaryButton(label: "Start today's teaser", onPressed: widget.onExit),
+                JLPrimaryButton(label: "Start today's lesson", onPressed: widget.onExit),
               ],
               if (words.isNotEmpty && index >= words.length) ...[
                 const Center(child: JLBookOpen(size: 72)),
@@ -185,9 +228,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 const SizedBox(height: 16),
                 if (!showMeaning) JLPrimaryButton(label: 'Show meaning', onPressed: () => setState(() => showMeaning = true)),
                 if (showMeaning) ...[
-                  JLPrimaryButton(label: 'I knew it', onPressed: _advance),
+                  JLPrimaryButton(label: 'I knew it', onPressed: () => _advance(knew: true)),
                   const SizedBox(height: 12),
-                  JLSecondaryButton(label: "I didn't know — show again tomorrow", onPressed: _advance),
+                  JLSecondaryButton(label: "I didn't know — show again tomorrow", onPressed: () => _advance(knew: false)),
                 ],
               ],
             ],
@@ -234,7 +277,6 @@ class ProfileScreen extends StatelessWidget {
             JLSecondaryButton(label: 'Voice: ${audio.selectedVoice?.displayName ?? 'Female • American English'} — change voice', onPressed: onVoice),
             const SizedBox(height: 12),
             JLSecondaryButton(label: 'Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'} — tap to switch', onPressed: () { state.chooseTranslationLang(state.translationLang == 'malagasy' ? 'french' : 'malagasy'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Translation language: ${state.translationLang == 'malagasy' ? 'Malagasy' : 'French'}.'))); }),
-            const SizedBox(height: 12),
             const SizedBox(height: 12),
             JLSecondaryButton(label: 'Log out', onPressed: () { state.logOut(); onExit(); }),
             const SizedBox(height: 16),
@@ -308,7 +350,9 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                 ],
                 if (audio.voicesLoaded && audio.englishVoices.isEmpty) ...[
                   const SizedBox(height: 16),
-                  const Text("No English voice was found on this phone. The app will use your phone's default voice. Install an English voice in your phone Settings → Text-to-Speech to choose one here.", style: TextStyle(fontSize: 16, height: 1.5)),
+                  const Text("No English voice was found on this phone. The app will use your phone's default voice. Install an English voice in your phone Settings → Text-to-Speech, then come back to this screen — the list loads again when you open it.", style: TextStyle(fontSize: 16, height: 1.5)),
+                  const SizedBox(height: 16),
+                  JLSecondaryButton(label: 'Back to Profile', onPressed: widget.onExit),
                 ],
                 if (audio.voicesLoaded) ...[
                   const SizedBox(height: 16),
