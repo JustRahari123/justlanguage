@@ -5,6 +5,7 @@ import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
 import 'package:justlanguage/screens/quiz_review_profile.dart';
 import 'package:justlanguage/screens/splash_auth.dart';
+import 'package:justlanguage/screens/exam.dart';
 import 'package:justlanguage/services/app_state.dart';
 
 /// Responsive checks: every screen must render with NO overflow error
@@ -120,7 +121,7 @@ void main() {
         await tester.pumpAndSettle();
         expectNoOverflow(tester);
 
-        // Lesson player: Duolingo-style free teaser, exercises 1-4.
+        // Lesson player: Duolingo-style exercises 1-4.
         await tester.pumpWidget(MaterialApp(
             home: LessonPlayerScreen(
                 state: state, audio: LessonAudio(), onExit: () {})));
@@ -294,13 +295,14 @@ void main() {
         expect(find.textContaining('Lesson complete'), findsOneWidget);
         expectNoOverflow(tester);
 
-        // Daily quiz: all 5 questions, result screen.
+        // Daily quiz: pick an answer, Check, then Next — same flow
+        // as a lesson exercise. All 5 questions, result screen.
         await tester.pumpWidget(
             MaterialApp(home: DailyQuizScreen(state: state, onExit: () {})));
         await tester.pumpAndSettle();
         for (var i = 0; i < 5; i++) {
-          await tester.tap(find.byType(JLSecondaryButton).first);
-          await tester.pumpAndSettle();
+          await tapText(tester, state.lesson!.dailyQuiz[i].options[0]);
+          await tapText(tester, 'Check');
           await tapText(
               tester, i == 4 ? 'See result' : 'Next question');
           expectNoOverflow(tester);
@@ -357,5 +359,77 @@ void main() {
     expectNoOverflow(tester);
 
     resetSize(tester);
+  });
+
+  group('responsive: exam + voice settings at all sizes', () {
+    for (final e in kSizes.entries) {
+      testWidgets('${e.key}: exam, practice test, voice, no overflow',
+          (tester) async {
+        await setSize(tester, e.value);
+        final state = await loadState(loggedIn: true);
+        await state.loadPractice();
+        await state.loadExamPrep();
+
+        // Exam screen: practice, Exam Prep (locked), booking.
+        await tester.pumpWidget(MaterialApp(
+            home: ExamScreen(state: state, audio: LessonAudio(), onExit: () {})));
+        await tester.pumpAndSettle();
+        expectNoOverflow(tester);
+        // Open the pay sheet (scrolls) and close it. Scroll 'Not
+        // now' into view first: on a short landscape screen it sits
+        // below the fold and a blind tap hits the Pay button instead.
+        await tester.ensureVisible(find.textContaining('Buy Exam Prep'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Buy Exam Prep'));
+        await tester.pumpAndSettle();
+        expectNoOverflow(tester);
+        await tapText(tester, 'Not now');
+        expectNoOverflow(tester);
+
+        // Practice test: pick an answer, Check, Next. Scroll the
+        // option into view first: on a short landscape screen it
+        // can sit below the fold and a blind tap misses.
+        await tester.pumpWidget(MaterialApp(
+            home: PracticeTestScreen(state: state, audio: LessonAudio())));
+        await tester.pumpAndSettle();
+        expectNoOverflow(tester);
+        // Tap the first option by its text: tapping the option
+        // widget by type can miss on a short landscape screen.
+        await tapText(tester, state.practiceQuestions[0].options[0]);
+        await tapText(tester, 'Check');
+        await tapText(tester, 'Next question');
+        expectNoOverflow(tester);
+
+        // Voice settings: list loads (empty on test phones) with a
+        // clear next step, no overflow.
+        await tester.pumpWidget(MaterialApp(
+            home: VoiceSettingsScreen(audio: LessonAudio(), onExit: () {})));
+        await tester.pumpAndSettle();
+        expectNoOverflow(tester);
+
+        resetSize(tester);
+      });
+    }
+
+    testWidgets('large text 1.3x at 360x640: exam + voice, no overflow',
+        (tester) async {
+      await setSize(tester, const Size(360, 640));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      final state = await loadState(loggedIn: true);
+      await state.loadPractice();
+      await state.loadExamPrep();
+
+      await tester.pumpWidget(MaterialApp(
+          home: ExamScreen(state: state, audio: LessonAudio(), onExit: () {})));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+
+      await tester.pumpWidget(MaterialApp(
+          home: VoiceSettingsScreen(audio: LessonAudio(), onExit: () {})));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+
+      resetSize(tester);
+    });
   });
 }
