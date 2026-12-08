@@ -104,8 +104,14 @@ class _JustLanguageAppState extends State<JustLanguageApp> {
 }
 
 /// Simple navigation state for v0.1 (no go_router yet — v0.2).
-/// Flow is enforced: Splash -> Auth (no skip) -> Onboarding -> Placement
-/// -> Track -> Home -> Lesson / Daily Quiz / Review / Profile.
+/// Flow is enforced and persisted per account:
+/// - New account: Splash -> Auth -> Onboarding -> Placement
+///   (placement test is for NEW users only) -> Track -> Home.
+/// - Returning account: Splash restores the saved profile, then the
+///   app opens straight to Home — no auth, no onboarding, no
+///   placement test, ever again for that account.
+/// - Logout + login with the same account restores the saved
+///   profile (placement, progress, photo); the test never reappears.
 class _Root extends StatefulWidget {
   final AppState state;
   final LessonAudio audio;
@@ -116,23 +122,45 @@ class _Root extends StatefulWidget {
 
 class _RootState extends State<_Root> {
   String route = 'splash';
-  bool onboardingDone = false;
+  late final Future<bool> _restoreFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    // Load the last signed-in account (if any) while the splash
+    // shows, so the first screen is already the right one.
+    _restoreFuture = widget.state.restoreSession();
+  }
 
   void go(String next) => setState(() => route = next);
+
+  /// First screen after the splash, from the (restored) account.
+  String _startRoute(AppState s) {
+    if (!s.isLoggedIn) return 'auth';
+    if (!s.onboardingDone) return 'onboarding';
+    if (!s.placementDone) return 'placement';
+    return 'home';
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
     if (route == 'splash') {
-      return SplashScreen(onDone: () => go(s.isLoggedIn ? (onboardingDone ? 'home' : 'onboarding') : 'auth'));
+      return SplashScreen(onDone: () async {
+        // The splash lasts 2 seconds; the restore is local and
+        // almost always done by then — but wait for it if not, so
+        // a returning learner never flashes the auth screen.
+        await _restoreFuture;
+        if (mounted) go(_startRoute(s));
+      });
     }
     if (!s.isLoggedIn) {
-      return AuthScreen(state: s, onDone: () => go(onboardingDone ? 'home' : 'onboarding'));
+      return AuthScreen(state: s, onDone: () => go(_startRoute(s)));
     }
-    if (route == 'onboarding' || !onboardingDone) {
+    if (route == 'onboarding' || !s.onboardingDone) {
       return OnboardingScreen(onDone: () {
-        setState(() => onboardingDone = true);
-        go(s.placementDone ? 'track' : 'placement');
+        s.markOnboardingDone();
+        go(s.placementDone ? 'home' : 'placement');
       });
     }
     if (route == 'placement' || !s.placementDone) {
