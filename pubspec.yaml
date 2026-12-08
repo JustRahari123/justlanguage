@@ -19,6 +19,13 @@ dependencies:
   # bytes it returns. No API key is stored here — it is supplied
   # at build time with --dart-define=GOOGLE_TTS_API_KEY=...
   http: ^1.2.0
+  # Profile persistence (2026-12-08): the learner's account,
+  # placement result, progress and profile photo survive restarts.
+  # The placement test is for new users only — a returning user
+  # never sees it again. The photo is stored as base64 text.
+  shared_preferences: ^2.2.2
+  # Profile photo: pick from the gallery or take a photo.
+  image_picker: ^1.0.7
   # Pinned exactly: audioplayers 6.x needs compileSdk 35, but this
   # project pins AGP 7.3.0 / compileSdk 34 / Flutter 3.22.0.
   # 5.2.1 (audioplayers_android ^4.0.3, compileSdk 33) builds fine.
