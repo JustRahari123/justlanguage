@@ -94,7 +94,7 @@ class _DailyQuizScreenState extends State<DailyQuizScreen> {
               if (showAnswer) ...[
                 JLAnswerFeedback(
                   correct: selected == q.correctIndex,
-                  child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(selected == q.correctIndex ? 'Correct!' : 'Correct answer: ${q.options[q.correctIndex]}', style: const TextStyle(fontWeight: FontWeight.w800)), Text(q.explanation)])),
+                  child: JLCard(tint: selected == q.correctIndex ? JLColors.greenTint : JLColors.redLight, borderColor: selected == q.correctIndex ? JLColors.greenLight : JLColors.redLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(selected == q.correctIndex ? 'Correct!' : 'Correct answer: ${q.options[q.correctIndex]}', style: TextStyle(fontWeight: FontWeight.w800, color: selected == q.correctIndex ? JLColors.greenDark : JLColors.redDark)), Text(q.explanation)])),
                 ),
                 const SizedBox(height: 12),
                 JLPrimaryButton(label: index == qs.length - 1 ? 'See result' : 'Next question', onPressed: () { if (index == qs.length - 1) { setState(() => done = true); } else { setState(() { index++; selected = null; showAnswer = false; }); } }),
@@ -173,8 +173,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (words.isNotEmpty && index < words.length) ...[
                 Text('Card ${index + 1} of ${words.length}', style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
-                JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(words[index].word, style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900)),
+                JLCard(tint: JLColors.blueLight, borderColor: JLColors.blue, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(words[index].word, style: TextStyle(fontSize: jlFont(context, 28), fontWeight: FontWeight.w900, color: JLColors.blueDark)),
                   Text(words[index].pronunciation),
                   if (showMeaning) ...[
                     const SizedBox(height: 8),
@@ -217,15 +217,15 @@ class ProfileScreen extends StatelessWidget {
             Text(state.userEmail ?? ''),
             Text('Learning English • Level ${state.level} • All lessons free'),
             const SizedBox(height: 16),
-            Row(children: [Expanded(child: _Info('Streak', '${state.streak} days')), const SizedBox(width: 12), Expanded(child: _Info('XP', '${state.xp}')), const SizedBox(width: 12), Expanded(child: _Info('Words', '${state.knownWords.length}'))]),
+            Row(children: [Expanded(child: _Info('Streak', '${state.streak} days', JLColors.orange, JLColors.orangeLight)), const SizedBox(width: 12), Expanded(child: _Info('XP', '${state.xp}', JLColors.goldDark, JLColors.goldLight)), const SizedBox(width: 12), Expanded(child: _Info('Words', '${state.knownWords.length}', JLColors.blue, JLColors.blueLight))]),
             const SizedBox(height: 20),
-            const Text('Lessons & Exam', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+            const Text('Lessons & Exam', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: JLColors.green)),
             const SizedBox(height: 8),
-            const JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('All lessons free', style: TextStyle(fontWeight: FontWeight.w800)),
+            const JLCard(tint: JLColors.greenTint, borderColor: JLColors.greenLight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('All lessons free', style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark)),
               Text('• Daily Quiz (5 questions)\n• Full lesson (12 exercises) every day'),
               SizedBox(height: 12),
-              Text('Exam — Duolingo English Test', style: TextStyle(fontWeight: FontWeight.w800)),
+              Text('Exam — Duolingo English Test', style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.blueDark)),
               Text('• Free mock practice test\n• Book the real test: Single \$70 or 2 tests \$118\n• Pay with Mobile Money, get a voucher code'),
             ])),
             const SizedBox(height: 16),
@@ -248,9 +248,11 @@ class ProfileScreen extends StatelessWidget {
 
 class _Info extends StatelessWidget {
   final String label, value;
-  const _Info(this.label, this.value);
+  final Color color;
+  final Color tint;
+  const _Info(this.label, this.value, this.color, this.tint);
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(12)), child: Column(children: [Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)), Text(label, style: const TextStyle(color: Colors.grey))]));
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withOpacity(0.35), width: 2)), child: Column(children: [Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: color)), Text(label, style: const TextStyle(color: JLColors.muted))]));
 }
 
 /// Profile → Voice: the phone's real installed English voices, each
@@ -315,10 +317,10 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     final isPreviewing = previewing == v.name && audio.playingLabel == 'sample:${v.name}';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: JLCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      child: JLCard(tint: selected ? JLColors.greenTint : null, borderColor: selected ? JLColors.green : null, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Expanded(child: Text(v.displayName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
-                          if (selected) const Text('✓ Using', style: TextStyle(fontWeight: FontWeight.w800)),
+                          if (selected) const Text('✓ Using', style: TextStyle(fontWeight: FontWeight.w800, color: JLColors.greenDark)),
                         ]),
                         Text(v.name, style: const TextStyle(color: Colors.grey, fontSize: 13)),
                         const SizedBox(height: 8),
