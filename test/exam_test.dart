@@ -2,11 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:justlanguage/models/exam.dart';
 import 'package:justlanguage/screens/exam.dart';
 import 'package:justlanguage/services/app_state.dart';
 
 void main() {
+  // Profile persistence uses SharedPreferences on the phone; in
+  // tests the plugin has no platform, so use the in-memory mock
+  // (otherwise getInstance() never answers and tests hang).
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
   test('Official DET prices are the researched ones — and nothing else is invented', () {
     const single = DetBooking(id: 'DET-1', type: DetBookingType.single);
     const bundle = DetBooking(id: 'DET-2', type: DetBookingType.bundle);
