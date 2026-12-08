@@ -222,7 +222,7 @@ void main() {
     expect(bad.validate(), isNotNull);
   });
 
-  test('DuoProgress: +2 XP per correct first try, wrong costs 1 heart', () {
+  test('DuoProgress: +2 XP per correct first try, wrong costs 1 heart and stays on the same exercise', () {
     final p = DuoProgress(total: 12, startingHearts: 5, xpPerExercise: 2);
     p.record(true);
     expect(p.xp, 2);
@@ -232,7 +232,28 @@ void main() {
     expect(p.xp, 2);
     expect(p.hearts, 4);
     expect(p.wrongCount, 1);
-    expect(p.index, 2);
+    // A wrong answer does NOT move the lesson on: the learner
+    // retries the same exercise, so the index stays at 1.
+    expect(p.index, 1);
+  });
+
+  test('DuoProgress: wrong answer on the LAST exercise can be retried — the lesson is NOT complete until it is answered correctly', () {
+    final p = DuoProgress(total: 3, startingHearts: 5, xpPerExercise: 2);
+    p.record(true); // exercise 1 correct
+    p.record(true); // exercise 2 correct
+    expect(p.index, 2); // on the last exercise
+    p.record(false); // wrong on the last exercise
+    expect(p.hearts, 4);
+    expect(p.wrongCount, 1);
+    expect(p.index, 2); // still on the last exercise, not past it
+    expect(p.isComplete, isFalse);
+    expect(p.isDone, isFalse);
+    // Retry the same exercise and get it right: only then does
+    // the lesson complete.
+    p.record(true);
+    expect(p.index, 3);
+    expect(p.isComplete, isTrue);
+    expect(p.correctCount, 3);
   });
 
   test('DuoProgress: 0 hearts fails the lesson, complete at 12', () {
@@ -380,6 +401,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hearts left: 5 / 5'), findsOneWidget);
     expect(find.text('Points gained: +15 XP — once per lesson'), findsOneWidget);
+  });
+
+  testWidgets('Wrong answer on the LAST exercise can be retried — the lesson is NOT recorded complete until it is answered correctly',
+      (tester) async {
+    final s = AppState();
+    await s.loadLesson();
+    s.duoLesson = smallLesson(id: 'test-last-retry');
+    await tester.pumpWidget(MaterialApp(
+        home: LessonPlayerScreen(state: s, audio: LessonAudio(), onExit: () {})));
+    await tester.pumpAndSettle();
+    // Exercises 1 and 2 correct (option 0 is correct in every one).
+    for (final option in ['One (a).', 'Two (a).']) {
+      await tapText(tester, option);
+      await tapText(tester, 'Check');
+      await tapContinue(tester);
+    }
+    expect(s.xp, 0); // nothing recorded yet — the lesson is not done.
+    // Wrong answer on the last exercise: the feedback bar offers
+    // 'Try again' — NOT the finish screen, and no XP is recorded.
+    await tapText(tester, 'Three (b).');
+    await tapText(tester, 'Check');
+    expect(find.text('Not quite. −1 heart'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.textContaining('Lesson complete'), findsNothing);
+    expect(s.xp, 0);
+    expect(s.completedDuoLessons, isEmpty);
+    // Retry the same last exercise and answer correctly: only now
+    // does the lesson complete and record +15 XP.
+    await tapText(tester, 'Try again');
+    await tapText(tester, 'Three (a).');
+    await tapText(tester, 'Check');
+    await tester.pumpAndSettle();
+    expect(find.text('Hearts left: 4 / ${DuoProgress.maxHearts}'), findsOneWidget);
+    expect(find.text('Points gained: +15 XP — once per lesson'), findsOneWidget);
+    expect(s.xp, 15);
   });
 
   testWidgets('Out of hearts: 10-XP refill retries the lesson',
