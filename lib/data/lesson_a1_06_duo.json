@@ -1,0 +1,291 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Excuse me. Does this bus go to the station?",
+      "audio_text_mg": "Azafady. Mandeha any amin'ny gara ve ity bus ity?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Excuse me. Does this bus go to the station?\"",
+      "explanation_mg": "Henoy: \"Azafady. Mandeha any amin'ny gara ve ity bus ity?\"",
+      "id": "ex01",
+      "options": [
+        "Excusez-moi. Est-ce que ce bus va à la gare ?",
+        "Oui. Il s'arrête à la gare.",
+        "Combien coûte un billet, s'il vous plaît ?",
+        "Deux dollars. Attendez ici, s'il vous plaît. Le bus arrive."
+      ],
+      "options_mg": [
+        "Azafady. Mandeha any amin'ny gara ve ity bus ity?",
+        "Eny. Mijanona eo amin'ny gara izy.",
+        "Ohatrinona ny tapakila iray, azafady?",
+        "D dolara roa. Miandrasa eto, azafady. Ho avy ny bus."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excuse me. Does this bus go to the station?\" = \"Excusez-moi. Est-ce que ce bus va à la gare ?\".",
+      "explanation_mg": "\"Excuse me. Does this bus go to the station?\" = \"Azafady. Mandeha any amin'ny gara ve ity bus ity?\".",
+      "id": "ex02",
+      "options": [
+        "Est-ce que ce bus va à la gare ?",
+        "Est-ce que ce bus va au restaurant ?",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi un billet."
+      ],
+      "options_mg": [
+        "Mandeha any amin'ny gara ve ity bus ity?",
+        "Mandeha any amin'ny trano fisakafoanana ve ity bus ity?",
+        "Te handeha aho, azafady.",
+        "Omeo tapakila aho."
+      ],
+      "prompt": "Excuse me. Does this bus go to the station?",
+      "prompt_mg": "Azafady. Mandeha any amin'ny gara ve ity bus ity?",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "bus = bus, ticket = billet, stop = arrêt, go = aller.",
+      "explanation_mg": "bus = bus, ticket = tapakila, stop = fiatoana, go = mandeha.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "bus",
+          "fr": "bus",
+          "mg": "bus"
+        },
+        {
+          "en": "ticket",
+          "fr": "billet",
+          "mg": "tapakila"
+        },
+        {
+          "en": "stop",
+          "fr": "arrêt",
+          "mg": "fiatoana"
+        },
+        {
+          "en": "go",
+          "fr": "aller",
+          "mg": "mandeha"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Sara asks about the bus: \"Does this bus go to the station?\"",
+      "explanation_mg": "Sara dia manontany momba ny bus: \"Mandeha any amin'ny gara ve ity bus ity?\"",
+      "id": "ex04",
+      "options": [
+        "station",
+        "restaurant",
+        "school"
+      ],
+      "options_mg": [
+        "gara",
+        "trano fisakafoanana",
+        "sekoly"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Does this bus go to the ___?",
+      "sentence_mg": "Mandeha any amin'ny ___ ve ity bus ity?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excusez-moi. Est-ce que ce bus va à la gare ?\" = \"Excuse me. Does this bus go to the station?\".",
+      "explanation_mg": "\"Excusez-moi. Est-ce que ce bus va à la gare ?\" = \"Azafady. Mandeha any amin'ny gara ve ity bus ity?\".",
+      "id": "ex05",
+      "options": [
+        "Does this bus go to the station?",
+        "I want to leave, please.",
+        "Does this bus go to the restaurant?",
+        "Give me a ticket."
+      ],
+      "options_mg": [
+        "Mandeha any amin'ny gara ve ity bus ity?",
+        "Te handeha aho, azafady.",
+        "Mandeha any amin'ny trano fisakafoanana ve ity bus ity?",
+        "Omeo tapakila aho."
+      ],
+      "prompt": "Excusez-moi. Est-ce que ce bus va à la gare ?",
+      "prompt_mg": "Azafady. Mandeha any amin'ny gara ve ity bus ity?",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "How much is a ticket, please?",
+      "audio_text_mg": "Ohatrinona ny tapakila iray, azafady?",
+      "correct_index": 0,
+      "explanation": "Listen: \"How much is a ticket, please?\"",
+      "explanation_mg": "Henoy: \"Ohatrinona ny tapakila iray, azafady?\"",
+      "id": "ex06",
+      "options": [
+        "How much is a ticket, please?",
+        "How much is a bus, please?",
+        "No ticket, thank you.",
+        "I want a bus, please."
+      ],
+      "options_mg": [
+        "Ohatrinona ny tapakila iray, azafady?",
+        "Ohatrinona ny bus iray, azafady?",
+        "Tsy misy tapakila, misaotra.",
+        "Te bus aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask about a bus: \"Does this bus go to the station?\"",
+      "explanation_mg": "Anontanio momba ny bus: \"Mandeha any amin'ny gara ve ity bus ity?\"",
+      "id": "ex07",
+      "options": [
+        "Does this bus go to the station?",
+        "Do this bus go to the station?",
+        "Does this bus goes to the station?"
+      ],
+      "options_mg": [
+        "Mandeha any amin'ny gara ve ity bus ity?",
+        "Mandeha any amin'ny gara ity bus ity?",
+        "Mandeha any amin'ny gara ve ity bus ity izy?"
+      ],
+      "prompt": "Grammar: Does this bus go to + place?. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: Does this bus go to + toerana?. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "wait = attendre, ride = prendre, station = gare, driver = chauffeur.",
+      "explanation_mg": "wait = miandry, ride = mitaingina, station = gara, driver = mpamily.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "wait",
+          "fr": "attendre",
+          "mg": "miandry"
+        },
+        {
+          "en": "ride",
+          "fr": "prendre",
+          "mg": "mitaingina"
+        },
+        {
+          "en": "station",
+          "fr": "gare",
+          "mg": "gara"
+        },
+        {
+          "en": "driver",
+          "fr": "chauffeur",
+          "mg": "mpamily"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask the price: \"How much is a ticket, please?\"",
+      "explanation_mg": "Anontanio ny vidiny: \"Ohatrinona ny tapakila iray, azafady?\"",
+      "id": "ex09",
+      "options": [
+        "ticket",
+        "bus",
+        "driver"
+      ],
+      "options_mg": [
+        "tapakila",
+        "bus",
+        "mpamily"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "How much is a ___?",
+      "sentence_mg": "Ohatrinona ny ___ iray?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Excuse me. Does this bus go to the station?",
+      "audio_text_mg": "Azafady. Mandeha any amin'ny gara ve ity bus ity?",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Mandeha any amin'ny gara ve ity bus ity?",
+      "correct_order": [
+        "Does",
+        "this",
+        "bus",
+        "go",
+        "to",
+        "the",
+        "station"
+      ],
+      "explanation": "Correct order: \"Does this bus go to the station.\"",
+      "explanation_mg": "Filaharana marina: \"Mandeha any amin'ny gara ve ity bus ity?\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "station",
+        "the",
+        "to",
+        "go",
+        "bus",
+        "this",
+        "Does"
+      ],
+      "words_mg": [
+        "gara",
+        "ny",
+        "any amin'ny",
+        "mandeha",
+        "bus",
+        "ity",
+        "Ve"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now ask about a bus and buy a ticket.",
+  "lesson_id": "en-a1-06-01",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 6,
+  "title": "Taking a Bus",
+  "xp_per_exercise": 2
+}
