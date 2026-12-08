@@ -24,3 +24,6 @@ flutter:
   uses-material-design: true
   assets:
     - lib/data/lesson_a1_01.json
+    - lib/data/lesson_a1_01_duo.json
+    - lib/data/det_practice.json
+    - lib/data/exam_prep.json
