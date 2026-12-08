@@ -238,7 +238,7 @@ class HomeScreen extends StatelessWidget {
                 Text('Quests & Leaderboard', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.goldDark)),
               ]),
               const SizedBox(height: 6),
-              const Text('Earn 20, 100, 200 XP — and see your rank by points.', style: TextStyle(fontSize: 15, height: 1.5, color: JLColors.ink)),
+              const Text('Earn 20, 50, 100, 200, 500, 1,000 XP — and see your rank by points.', style: TextStyle(fontSize: 15, height: 1.5, color: JLColors.ink)),
               const SizedBox(height: 12),
               JLPrimaryButton(label: 'Quests & Leaderboard', color: JLColors.gold, shadowColor: JLColors.goldDark, onPressed: onQuests),
             ])),
