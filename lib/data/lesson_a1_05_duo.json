@@ -1,0 +1,285 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Excuse me. Can I have the bill, please?",
+      "audio_text_mg": "Azafady. Afaka mahazo ny faktiora ve aho?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Excuse me. Can I have the bill, please?\"",
+      "explanation_mg": "Henoy: \"Azafady. Afaka mahazo ny faktiora ve aho?\"",
+      "id": "ex01",
+      "options": [
+        "Excusez-moi. Puis-je avoir l'addition, s'il vous plaît ?",
+        "Bien sûr. Le total est de quinze dollars.",
+        "Puis-je payer par carte ?",
+        "Oui, bien sûr. Voici votre reçu."
+      ],
+      "options_mg": [
+        "Azafady. Afaka mahazo ny faktiora ve aho?",
+        "Mazava ho azy. Dimy ambin'ny folo dolara ny totaly.",
+        "Afaka mandoa amin'ny karatra ve aho?",
+        "Eny, mazava ho azy. Ity ny rosianao."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excuse me. Can I have the bill, please?\" = \"Excusez-moi. Puis-je avoir l'addition, s'il vous plaît ?\".",
+      "explanation_mg": "\"Excuse me. Can I have the bill, please?\" = \"Azafady. Afaka mahazo ny faktiora ve aho?\".",
+      "id": "ex02",
+      "options": [
+        "Puis-je avoir l'addition, s'il vous plaît ?",
+        "Puis-je avoir le menu, s'il vous plaît ?",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi l'addition."
+      ],
+      "options_mg": [
+        "Afaka mahazo ny faktiora ve aho?",
+        "Afaka mahazo ny menu ve aho?",
+        "Te handeha aho, azafady.",
+        "Omeo faktiora aho."
+      ],
+      "prompt": "Excuse me. Can I have the bill, please?",
+      "prompt_mg": "Azafady. Afaka mahazo ny faktiora ve aho?",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "bill = addition, please = s'il vous plaît, pay = payer, cash = espèces.",
+      "explanation_mg": "bill = faktiora, please = azafady, pay = mandoa, cash = vola.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "bill",
+          "fr": "addition",
+          "mg": "faktiora"
+        },
+        {
+          "en": "please",
+          "fr": "s'il vous plaît",
+          "mg": "azafady"
+        },
+        {
+          "en": "pay",
+          "fr": "payer",
+          "mg": "mandoa"
+        },
+        {
+          "en": "cash",
+          "fr": "espèces",
+          "mg": "vola"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom asks for the bill: \"Can I have the bill, please?\"",
+      "explanation_mg": "Tom dia mangataka ny faktiora: \"Afaka mahazo ny faktiora ve aho?\"",
+      "id": "ex04",
+      "options": [
+        "bill",
+        "menu",
+        "coffee"
+      ],
+      "options_mg": [
+        "faktiora",
+        "menu",
+        "kafe"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Can I have the ___, please?",
+      "sentence_mg": "Afaka mahazo ny ___ ve aho?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excusez-moi. Puis-je avoir l'addition, s'il vous plaît ?\" = \"Excuse me. Can I have the bill, please?\".",
+      "explanation_mg": "\"Excusez-moi. Puis-je avoir l'addition, s'il vous plaît ?\" = \"Azafady. Afaka mahazo ny faktiora ve aho?\".",
+      "id": "ex05",
+      "options": [
+        "Can I have the bill, please?",
+        "I want to leave, please.",
+        "Can I have the menu, please?",
+        "Give me the bill."
+      ],
+      "options_mg": [
+        "Afaka mahazo ny faktiora ve aho?",
+        "Te handeha aho, azafady.",
+        "Afaka mahazo ny menu ve aho?",
+        "Omeo faktiora aho."
+      ],
+      "prompt": "Excusez-moi. Puis-je avoir l'addition, s'il vous plaît ?",
+      "prompt_mg": "Azafady. Afaka mahazo ny faktiora ve aho?",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Can I pay by card?",
+      "audio_text_mg": "Afaka mandoa amin'ny karatra ve aho?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Can I pay by card?\"",
+      "explanation_mg": "Henoy: \"Afaka mandoa amin'ny karatra ve aho?\"",
+      "id": "ex06",
+      "options": [
+        "Can I pay by card?",
+        "Can I pay by cash?",
+        "No card, thank you.",
+        "I want the bill, please."
+      ],
+      "options_mg": [
+        "Afaka mandoa amin'ny karatra ve aho?",
+        "Afaka mandoa amin'ny vola ve aho?",
+        "Tsy misy karatra, misaotra.",
+        "Te faktiora aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask politely: \"Can I have the bill, please?\"",
+      "explanation_mg": "Mangataha am-pahalalam-pomba: \"Afaka mahazo ny faktiora ve aho?\"",
+      "id": "ex07",
+      "options": [
+        "Can I have the bill, please?",
+        "Can I has the bill, please?",
+        "I can have the bill, please?"
+      ],
+      "options_mg": [
+        "Afaka mahazo ny faktiora ve aho?",
+        "Afaka mahazo faktiora ve aho?",
+        "Afaka aho mahazo ny faktiora?"
+      ],
+      "prompt": "Grammar: Can I have + noun?. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: Can I have + anarana?. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "card = carte, total = total, change = monnaie, receipt = reçu.",
+      "explanation_mg": "card = karatra, total = totaly, change = ambiny, receipt = rosia.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "card",
+          "fr": "carte",
+          "mg": "karatra"
+        },
+        {
+          "en": "total",
+          "fr": "total",
+          "mg": "totaly"
+        },
+        {
+          "en": "change",
+          "fr": "monnaie",
+          "mg": "ambiny"
+        },
+        {
+          "en": "receipt",
+          "fr": "reçu",
+          "mg": "rosia"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "The total is fifteen dollars.",
+      "explanation_mg": "Dimy ambin'ny folo dolara ny totaly.",
+      "id": "ex09",
+      "options": [
+        "dollars",
+        "euros",
+        "cards"
+      ],
+      "options_mg": [
+        "dolara",
+        "euro",
+        "karatra"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "The total is fifteen ___.",
+      "sentence_mg": "Dimy ambin'ny folo ___ ny totaly.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Excuse me. Can I have the bill, please?",
+      "audio_text_mg": "Azafady. Afaka mahazo ny faktiora ve aho?",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Afaka mahazo ny faktiora ve aho?",
+      "correct_order": [
+        "Can",
+        "I",
+        "have",
+        "the",
+        "bill"
+      ],
+      "explanation": "Correct order: \"Can I have the bill.\"",
+      "explanation_mg": "Filaharana marina: \"Afaka mahazo ny faktiora ve aho?\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "bill",
+        "the",
+        "have",
+        "I",
+        "Can"
+      ],
+      "words_mg": [
+        "faktiora",
+        "ny",
+        "mahazo",
+        "Izaho",
+        "Afaka"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now ask for the bill politely.",
+  "lesson_id": "en-a1-05-05",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 5,
+  "title": "Asking for the Bill",
+  "xp_per_exercise": 2
+}
