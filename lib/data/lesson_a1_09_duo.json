@@ -1,0 +1,282 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Excuse me. Where is the hotel?",
+      "audio_text_mg": "Azafady. Aiza ny hotely?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Excuse me. Where is the hotel?\"",
+      "explanation_mg": "Henoy: \"Azafady. Aiza ny hotely?\"",
+      "id": "ex01",
+      "options": [
+        "Excusez-moi. Où est l'hôtel ?",
+        "Allez tout droit, puis tournez à gauche. L'hôtel est près du parc.",
+        "Est-ce loin d'ici ?",
+        "Non, ce n'est pas loin. C'est à droite, rue Verte."
+      ],
+      "options_mg": [
+        "Azafady. Aiza ny hotely?",
+        "Mandehana mahitsy, avy eo mihodina ankavia. Akaikin'ny zaridaina ny hotely.",
+        "Lavitra eto ve izany?",
+        "Tsia, tsy lavitra. Eo ankavanana, amin'ny Arabe Maitso."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excuse me. Where is the hotel?\" = \"Excusez-moi. Où est l'hôtel ?\".",
+      "explanation_mg": "\"Excuse me. Where is the hotel?\" = \"Azafady. Aiza ny hotely?\".",
+      "id": "ex02",
+      "options": [
+        "Où est l'hôtel ?",
+        "Où est le parc ?",
+        "Je veux partir, s'il vous plaît.",
+        "Allez tout droit."
+      ],
+      "options_mg": [
+        "Aiza ny hotely?",
+        "Aiza ny zaridaina?",
+        "Te handeha aho, azafady.",
+        "Mandehana mahitsy."
+      ],
+      "prompt": "Excuse me. Where is the hotel?",
+      "prompt_mg": "Azafady. Aiza ny hotely?",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "where = où, left = gauche, right = droite, straight = tout droit.",
+      "explanation_mg": "where = aiza, left = ankavia, right = ankavanana, straight = mahitsy.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "where",
+          "fr": "où",
+          "mg": "aiza"
+        },
+        {
+          "en": "left",
+          "fr": "gauche",
+          "mg": "ankavia"
+        },
+        {
+          "en": "right",
+          "fr": "droite",
+          "mg": "ankavanana"
+        },
+        {
+          "en": "straight",
+          "fr": "tout droit",
+          "mg": "mahitsy"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Tom is lost: \"Where is the hotel?\"",
+      "explanation_mg": "Very i Tom: \"Aiza ny hotely?\"",
+      "id": "ex04",
+      "options": [
+        "hotel",
+        "park",
+        "street"
+      ],
+      "options_mg": [
+        "hotely",
+        "zaridaina",
+        "arabe"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Where is the ___?",
+      "sentence_mg": "Aiza ny ___?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Excusez-moi. Où est l'hôtel ?\" = \"Excuse me. Where is the hotel?\".",
+      "explanation_mg": "\"Excusez-moi. Où est l'hôtel ?\" = \"Azafady. Aiza ny hotely?\".",
+      "id": "ex05",
+      "options": [
+        "Where is the hotel?",
+        "I want to leave, please.",
+        "Where is the park?",
+        "Go straight."
+      ],
+      "options_mg": [
+        "Aiza ny hotely?",
+        "Te handeha aho, azafady.",
+        "Aiza ny zaridaina?",
+        "Mandehana mahitsy."
+      ],
+      "prompt": "Excusez-moi. Où est l'hôtel ?",
+      "prompt_mg": "Azafady. Aiza ny hotely?",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Is it far from here?",
+      "audio_text_mg": "Lavitra eto ve izany?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Is it far from here?\"",
+      "explanation_mg": "Henoy: \"Lavitra eto ve izany?\"",
+      "id": "ex06",
+      "options": [
+        "Is it far from here?",
+        "Is it near from here?",
+        "No hotel, thank you.",
+        "I want the hotel, please."
+      ],
+      "options_mg": [
+        "Lavitra eto ve izany?",
+        "Akaiky eto ve izany?",
+        "Tsy misy hotely, misaotra.",
+        "Te hotely aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Ask where a place is: \"Where is the hotel?\" Give a direction: \"Turn left.\"",
+      "explanation_mg": "Anontanio hoe aiza ny toerana iray: \"Aiza ny hotely?\" Omeo torolalana: \"Mihodina ankavia.\"",
+      "id": "ex07",
+      "options": [
+        "Where is the hotel?",
+        "Where the hotel is?",
+        "Where is hotel?"
+      ],
+      "options_mg": [
+        "Aiza ny hotely?",
+        "Aiza hotely ny?",
+        "Aiza hotely?"
+      ],
+      "prompt": "Grammar: Where is the + place? / Turn left.. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: Where is the + toerana? / Turn left.. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "near = près, far = loin, turn = tourner, street = rue.",
+      "explanation_mg": "near = akaiky, far = lavitra, turn = mihodina, street = arabe.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "near",
+          "fr": "près",
+          "mg": "akaiky"
+        },
+        {
+          "en": "far",
+          "fr": "loin",
+          "mg": "lavitra"
+        },
+        {
+          "en": "turn",
+          "fr": "tourner",
+          "mg": "mihodina"
+        },
+        {
+          "en": "street",
+          "fr": "rue",
+          "mg": "arabe"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Go straight, then turn left.",
+      "explanation_mg": "Mandehana mahitsy, avy eo mihodina ankavia.",
+      "id": "ex09",
+      "options": [
+        "straight",
+        "right",
+        "far"
+      ],
+      "options_mg": [
+        "mahitsy",
+        "ankavanana",
+        "lavitra"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Go ___, then turn left.",
+      "sentence_mg": "Mandehana ___ , avy eo mihodina ankavia.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Excuse me. Where is the hotel?",
+      "audio_text_mg": "Azafady. Aiza ny hotely?",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Aiza ny hotely?",
+      "correct_order": [
+        "Where",
+        "is",
+        "the",
+        "hotel"
+      ],
+      "explanation": "Correct order: \"Where is the hotel.\"",
+      "explanation_mg": "Filaharana marina: \"Aiza ny hotely?\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "hotel",
+        "the",
+        "is",
+        "Where"
+      ],
+      "words_mg": [
+        "hotely",
+        "ny",
+        "dia",
+        "Aiza"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now ask where a place is and understand 'left' and 'right'.",
+  "lesson_id": "en-a1-06-04",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 6,
+  "title": "Asking for Directions",
+  "xp_per_exercise": 2
+}
