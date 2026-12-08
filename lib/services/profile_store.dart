@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/subscription.dart';
 
 /// A learner's saved account, stored locally on the phone (v0.1 —
 /// real Supabase sync is v0.2). One profile per email address, so a
@@ -26,6 +27,17 @@ class LearnerProfile {
   final String? photoBase64;
   final bool examPrepUnlocked;
   final String? examPrepPaymentMethod;
+  // Paid model (2026-12-08): enrolments per course language, the
+  // active course, and the Salesflare items (freezes, reminders,
+  // badges). All optional in stored JSON — old profiles without
+  // them load with the defaults below, never crash.
+  final Map<String, CourseEnrollment> enrollments;
+  final String activeCourseLang;
+  final String? lastStreakDate; // yyyy-MM-dd, for once-per-day streak
+  final int streakFreezes;
+  final bool freezeUsed; // a freeze saved the streak (Progress shows it)
+  final bool remindersEnabled;
+  final List<String> earnedBadges;
 
   const LearnerProfile({
     required this.name,
@@ -42,6 +54,13 @@ class LearnerProfile {
     this.photoBase64,
     this.examPrepUnlocked = false,
     this.examPrepPaymentMethod,
+    this.enrollments = const {},
+    this.activeCourseLang = 'english',
+    this.lastStreakDate,
+    this.streakFreezes = 0,
+    this.freezeUsed = false,
+    this.remindersEnabled = false,
+    this.earnedBadges = const [],
   });
 
   Map<String, dynamic> toJson() => {
@@ -59,6 +78,15 @@ class LearnerProfile {
         'photoBase64': photoBase64,
         'examPrepUnlocked': examPrepUnlocked,
         'examPrepPaymentMethod': examPrepPaymentMethod,
+        'enrollments': {
+          for (final e in enrollments.entries) e.key: e.value.toJson()
+        },
+        'activeCourseLang': activeCourseLang,
+        'lastStreakDate': lastStreakDate,
+        'streakFreezes': streakFreezes,
+        'freezeUsed': freezeUsed,
+        'remindersEnabled': remindersEnabled,
+        'earnedBadges': earnedBadges,
       };
 
   factory LearnerProfile.fromJson(Map<String, dynamic> json) =>
@@ -81,6 +109,20 @@ class LearnerProfile {
         photoBase64: json['photoBase64'] as String?,
         examPrepUnlocked: json['examPrepUnlocked'] == true,
         examPrepPaymentMethod: json['examPrepPaymentMethod'] as String?,
+        enrollments: {
+          for (final e in ((json['enrollments'] as Map?) ?? {}).entries)
+            e.key.toString(): CourseEnrollment.fromJson(
+                (e.value as Map).cast<String, dynamic>())
+        },
+        activeCourseLang:
+            (json['activeCourseLang'] as String?) ?? 'english',
+        lastStreakDate: json['lastStreakDate'] as String?,
+        streakFreezes: (json['streakFreezes'] as num?)?.toInt() ?? 0,
+        freezeUsed: json['freezeUsed'] == true,
+        remindersEnabled: json['remindersEnabled'] == true,
+        earnedBadges: ((json['earnedBadges'] as List?) ?? [])
+            .map((e) => e.toString())
+            .toList(),
       );
 }
 
