@@ -5,6 +5,7 @@ import 'widgets/premium.dart';
 import 'screens/splash_auth.dart';
 import 'screens/home.dart';
 import 'screens/exam.dart';
+import 'screens/quests.dart';
 import 'screens/lesson_player.dart';
 import 'screens/quiz_review_profile.dart';
 export 'widgets/premium.dart';
@@ -146,6 +147,9 @@ class _RootState extends State<_Root> {
     if (route == 'exam') {
       return ExamScreen(state: s, audio: widget.audio, onExit: () => go('home'));
     }
+    if (route == 'quests') {
+      return QuestsScreen(state: s, onExit: () => go('home'));
+    }
     if (route == 'daily_quiz') {
       return DailyQuizScreen(state: s, onExit: () => go('home'));
     }
@@ -158,7 +162,7 @@ class _RootState extends State<_Root> {
     if (route == 'voice') {
       return VoiceSettingsScreen(audio: widget.audio, onExit: () => go('profile'));
     }
-    return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'), onExam: () => go('exam'));
+    return HomeScreen(state: s, onLesson: () => go('lesson'), onQuiz: () => go('daily_quiz'), onReview: () => go('review'), onProfile: () => go('profile'), onExam: () => go('exam'), onQuests: () => go('quests'));
   }
 }
 
