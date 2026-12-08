@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:justlanguage/screens/splash_auth.dart';
 import 'package:justlanguage/services/app_state.dart';
 
 void main() {
+  // Profile persistence uses SharedPreferences on the phone; in
+  // tests the plugin has no platform, so use the in-memory mock
+  // (otherwise getInstance() never answers and tests hang).
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
