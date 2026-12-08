@@ -19,13 +19,13 @@ import 'logo_data.dart';
 /// The mascot keeps one entrance motion (fade + rise, 600ms, once) —
 /// never a loop, so it stays fast and never blocks tests.
 
-const _green = Color(0xFF58CC02);
-const _orange = Color(0xFFFF9600);
-const _orangeDark = Color(0xFFE08600);
-const _orangeLight = Color(0xFFFFE8CC);
-const _blue = Color(0xFF1CB0F6);
-const _blueLight = Color(0xFFDDF4FF);
-const _gold = Color(0xFFFFC800);
+const _green = Color(0xFF00BFA6); // mint (was Duolingo green)
+const _orange = Color(0xFFF5A623); // amber
+const _orangeDark = Color(0xFFB7791F);
+const _orangeLight = Color(0xFFFFF3D6);
+const _blue = Color(0xFF6D28D9); // royal violet
+const _blueLight = Color(0xFFF3EFFC);
+const _gold = Color(0xFFF5A623); // amber
 
 /// The JustLanguage mascot: the user's smiling open-book
 /// character (blue outline, green flag), from logo_data.dart.
