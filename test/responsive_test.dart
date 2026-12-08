@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:justlanguage/main.dart';
 import 'package:justlanguage/screens/home.dart';
 import 'package:justlanguage/screens/lesson_player.dart';
@@ -28,7 +29,7 @@ Future<AppState> loadState({bool pro = false, bool loggedIn = false}) async {
   final s = AppState();
   await s.loadLesson();
   expect(s.lesson, isNotNull, reason: 'lesson JSON must load for UI tests');
-  if (loggedIn) s.signUp('Test Learner', 'test@example.com');
+  if (loggedIn) await s.signUp('Test Learner', 'test@example.com');
   if (pro) s.unlockProMock('MVola');
   return s;
 }
@@ -62,6 +63,10 @@ Future<void> tapText(WidgetTester tester, String label) async {
 }
 
 void main() {
+  // Profile persistence uses SharedPreferences on the phone; in
+  // tests the plugin has no platform, so use the in-memory mock
+  // (otherwise getInstance() never answers and tests hang).
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
   group('responsive: splash, onboarding, auth at all sizes', () {
     for (final e in kSizes.entries) {
       testWidgets('${e.key}: splash + onboarding + auth, no overflow',
