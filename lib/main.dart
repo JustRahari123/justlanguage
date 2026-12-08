@@ -7,6 +7,7 @@ import 'screens/home.dart';
 import 'screens/exam.dart';
 import 'screens/quests.dart';
 import 'screens/lesson_player.dart';
+import 'screens/lesson_intro.dart';
 import 'screens/quiz_review_profile.dart';
 import 'screens/enrollment.dart';
 export 'widgets/premium.dart';
