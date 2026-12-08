@@ -1,0 +1,285 @@
+{
+  "base_language": "french",
+  "daily_goal_xp": 20,
+  "exercises": [
+    {
+      "audio_text": "Hello! Welcome to our restaurant. What would you like?",
+      "audio_text_mg": "Salama! Tongasoa eto amin'ny trano fisakafoanana. Inona no tianao?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Hello! Welcome to our restaurant. What would you like?\"",
+      "explanation_mg": "Henoy: \"Salama! Tongasoa eto amin'ny trano fisakafoanana. Inona no tianao?\"",
+      "id": "ex01",
+      "options": [
+        "Bonjour ! Bienvenue dans notre restaurant. Que désirez-vous ?",
+        "Bonjour ! Je voudrais le poulet, s'il vous plaît.",
+        "Voulez-vous du riz ou de la salade avec ?",
+        "Du riz, s'il vous plaît. Et un verre d'eau, s'il vous plaît."
+      ],
+      "options_mg": [
+        "Salama! Tongasoa eto amin'ny trano fisakafoanana. Inona no tianao?",
+        "Salama! Mba tiako ny akoho, azafady.",
+        "Te vary sa salady miaraka aminy ve ianao?",
+        "Vary, azafady. Ary rano iray vera, azafady."
+      ],
+      "prompt": "Listen and choose the correct meaning.",
+      "prompt_mg": "Henoy ary safidio ny dikany marina.",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Hello! I would like the chicken, please.\" = \"Bonjour ! Je voudrais le poulet, s'il vous plaît.\".",
+      "explanation_mg": "\"Hello! I would like the chicken, please.\" = \"Salama! Mba tiako ny akoho, azafady.\".",
+      "id": "ex02",
+      "options": [
+        "Je voudrais le poulet, s'il vous plaît.",
+        "Je voudrais le riz, s'il vous plaît.",
+        "Je veux partir, s'il vous plaît.",
+        "Donnez-moi le poulet."
+      ],
+      "options_mg": [
+        "Mba tiako ny akoho, azafady.",
+        "Mba tiako ny vary, azafady.",
+        "Te handeha aho, azafady.",
+        "Omeo akoho aho."
+      ],
+      "prompt": "Hello! I would like the chicken, please.",
+      "prompt_mg": "Salama! Mba tiako ny akoho, azafady.",
+      "type": "translate_en_fr"
+    },
+    {
+      "explanation": "restaurant = restaurant, food = nourriture, lunch = déjeuner, chicken = poulet.",
+      "explanation_mg": "restaurant = trano fisakafoanana, food = sakafo, lunch = sakafo atoandro, chicken = akoho.",
+      "id": "ex03",
+      "pairs": [
+        {
+          "en": "restaurant",
+          "fr": "restaurant",
+          "mg": "trano fisakafoanana"
+        },
+        {
+          "en": "food",
+          "fr": "nourriture",
+          "mg": "sakafo"
+        },
+        {
+          "en": "lunch",
+          "fr": "déjeuner",
+          "mg": "sakafo atoandro"
+        },
+        {
+          "en": "chicken",
+          "fr": "poulet",
+          "mg": "akoho"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Sara orders the chicken: \"I would like the chicken, please.\"",
+      "explanation_mg": "Sara dia mandidy akoho: \"Mba tiako ny akoho, azafady.\"",
+      "id": "ex04",
+      "options": [
+        "chicken",
+        "tea",
+        "milk"
+      ],
+      "options_mg": [
+        "akoho",
+        "dite",
+        "ronono"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "I would like the ___, please.",
+      "sentence_mg": "Mba tiako ny ___ , azafady.",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Bonjour ! Je voudrais le poulet, s'il vous plaît.\" = \"Hello! I would like the chicken, please.\".",
+      "explanation_mg": "\"Bonjour ! Je voudrais le poulet, s'il vous plaît.\" = \"Salama! Mba tiako ny akoho, azafady.\".",
+      "id": "ex05",
+      "options": [
+        "I would like the chicken, please.",
+        "I want to leave, please.",
+        "I would like the rice, please.",
+        "Give me the chicken."
+      ],
+      "options_mg": [
+        "Mba tiako ny akoho, azafady.",
+        "Te handeha aho, azafady.",
+        "Mba tiako ny vary, azafady.",
+        "Omeo akoho aho."
+      ],
+      "prompt": "Bonjour ! Je voudrais le poulet, s'il vous plaît.",
+      "prompt_mg": "Salama! Mba tiako ny akoho, azafady.",
+      "type": "translate_fr_en"
+    },
+    {
+      "audio_text": "Would you like rice or salad with it?",
+      "audio_text_mg": "Te vary sa salady miaraka aminy ve ianao?",
+      "correct_index": 0,
+      "explanation": "Listen: \"Would you like rice or salad with it?\"",
+      "explanation_mg": "Henoy: \"Te vary sa salady miaraka aminy ve ianao?\"",
+      "id": "ex06",
+      "options": [
+        "Would you like rice or salad with it?",
+        "Would you like tea or coffee?",
+        "No rice, thank you.",
+        "I want chicken, please."
+      ],
+      "options_mg": [
+        "Te vary sa salady miaraka aminy ve ianao?",
+        "Te dite sa kafe ve ianao?",
+        "Tsy misy vary, misaotra.",
+        "Te akoho aho, azafady."
+      ],
+      "prompt": "Listen. What is said?",
+      "prompt_mg": "Henoy. Inona no lazaina?",
+      "type": "listen_choose"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "Use \"the\" for a dish on the menu: \"I would like the chicken, please.\"",
+      "explanation_mg": "Ampiasao ny \"the\" ho an'ny sakafo ao amin'ny menu: \"Mba tiako ny akoho, azafady.\"",
+      "id": "ex07",
+      "options": [
+        "I would like the chicken, please.",
+        "I would like chicken, please.",
+        "I like would the chicken."
+      ],
+      "options_mg": [
+        "Mba tiako ny akoho, azafady.",
+        "Mba tiako akoho, azafady.",
+        "Tiako mba ny akoho."
+      ],
+      "prompt": "Grammar: I would like the + noun. Choose the correct sentence.",
+      "prompt_mg": "Fitsipika: I would like the + anarana. Safidio ny fehezanteny marina.",
+      "type": "choose_sentence"
+    },
+    {
+      "explanation": "rice = riz, salad = salade, water = eau, hungry = affamé.",
+      "explanation_mg": "rice = vary, salad = salady, water = rano, hungry = noana.",
+      "id": "ex08",
+      "pairs": [
+        {
+          "en": "rice",
+          "fr": "riz",
+          "mg": "vary"
+        },
+        {
+          "en": "salad",
+          "fr": "salade",
+          "mg": "salady"
+        },
+        {
+          "en": "water",
+          "fr": "eau",
+          "mg": "rano"
+        },
+        {
+          "en": "hungry",
+          "fr": "affamé",
+          "mg": "noana"
+        }
+      ],
+      "prompt": "Match the English words with the French words.",
+      "prompt_mg": "Ampifanaraho ny teny anglisy amin'ny teny malagasy.",
+      "type": "match"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Rice or salad?\" Use \"or\" to offer a choice.",
+      "explanation_mg": "\"Vary sa salady?\" Ampiasao ny \"sa\" hanolorana safidy.",
+      "id": "ex09",
+      "options": [
+        "or",
+        "and",
+        "but"
+      ],
+      "options_mg": [
+        "sa",
+        "ary",
+        "fa"
+      ],
+      "prompt": "Complete the sentence.",
+      "prompt_mg": "Fenoy ny teny tsy ampy.",
+      "sentence": "Would you like rice ___ salad?",
+      "sentence_mg": "Te vary ___ salady ve ianao?",
+      "type": "fill_blank"
+    },
+    {
+      "correct_index": 0,
+      "explanation": "\"Thank you very much.\" = \"Merci beaucoup.\"",
+      "explanation_mg": "\"Thank you very much.\" = \"Misaotra betsaka.\"",
+      "id": "ex10",
+      "options": [
+        "Merci beaucoup.",
+        "Bonjour.",
+        "Au revoir.",
+        "S'il vous plaît."
+      ],
+      "options_mg": [
+        "Misaotra betsaka.",
+        "Salama.",
+        "Veloma.",
+        "Azafady."
+      ],
+      "prompt": "Thank you very much.",
+      "prompt_mg": "Misaotra betsaka.",
+      "type": "translate_en_fr"
+    },
+    {
+      "audio_text": "Hello! I would like the chicken, please.",
+      "audio_text_mg": "Salama! Mba tiako ny akoho, azafady.",
+      "explanation": "Say it slowly first, then at normal speed. Speaking is practice — no heart is lost here.",
+      "explanation_mg": "Lazao moramora aloha, avy eo amin'ny hafainganam-pandeha mahazatra. Fanao ny miteny — tsy very fo eto.",
+      "id": "ex11",
+      "prompt": "Listen, then say the sentence out loud.",
+      "prompt_mg": "Henoy, avy eo avereno ilay fehezanteny.",
+      "type": "speak"
+    },
+    {
+      "correct_mg": "Mba tiako ny akoho.",
+      "correct_order": [
+        "I",
+        "would",
+        "like",
+        "the",
+        "chicken"
+      ],
+      "explanation": "Correct order: \"I would like the chicken.\"",
+      "explanation_mg": "Filaharana marina: \"Mba tiako ny akoho.\"",
+      "id": "ex12",
+      "prompt": "Put the words in the correct order.",
+      "prompt_mg": "Alaharo amin'ny filaharana marina ny teny.",
+      "type": "word_order",
+      "words": [
+        "chicken",
+        "the",
+        "like",
+        "would",
+        "I"
+      ],
+      "words_mg": [
+        "akoho",
+        "ny",
+        "tiako",
+        "mba",
+        "Izaho"
+      ]
+    }
+  ],
+  "free_exercise_count": 4,
+  "goal": "You can now order food and ask for water.",
+  "lesson_id": "en-a1-05-02",
+  "level": "A1",
+  "starting_hearts": 5,
+  "target_language": "english",
+  "theme": 5,
+  "title": "Ordering Food at a Restaurant",
+  "xp_per_exercise": 2
+}
