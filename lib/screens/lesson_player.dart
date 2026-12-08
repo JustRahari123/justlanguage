@@ -167,10 +167,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     setState(() => _resetAnswer());
   }
 
-  /// Wrong answer: return to the SAME question for a retry. The
-  /// heart is already lost; retrying costs no extra heart.
+  /// Wrong answer: retry the SAME question. The heart is already
+  /// lost; retrying costs no extra heart. [DuoProgress.record]
+  /// stays on the exercise after a wrong answer, so retrying is
+  /// just clearing the answer state — there is no index to step
+  /// back from, including on the last exercise.
   void _retryCurrent() {
-    _progress?.retryCurrent();
     setState(() => _resetAnswer());
   }
 
@@ -309,7 +311,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final total = _totalForUser(d);
 
     // Out of hearts — Duolingo video study (2026-12-08): at 0 hearts
-    // a pop-up appears. The learner can refill hearts for 50 points,
+    // a pop-up appears. The learner can refill hearts for 10 points,
     // replay a finished lesson to practise, retry this lesson for
     // free, or go back home. Hearts are a practice gate here, not a
     // paywall: there is no Pro subscription and no unlimited hearts.
@@ -382,7 +384,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 Text('Correct: ${p.correctCount} / ${d.exercises.length}', style: TextStyle(fontSize: jlFont(context, 24), fontWeight: FontWeight.w900)),
                 // Finish screen stats, as in the video: hearts left
                 // and points gained.
-                Text('Hearts left: ${p.hearts} / 5', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.redDark)),
+                Text('Hearts left: ${p.hearts} / ${DuoProgress.maxHearts}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.redDark)),
                 const Text('Points gained: +${AppState.lessonCompletionXp} XP — once per lesson', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: JLColors.amberDark)),
                 Text('Exercise score in this try: ${p.xp} XP (${p.correctCount} correct)', style: const TextStyle(fontSize: 15, color: JLColors.muted)),
                 const SizedBox(height: 8),
