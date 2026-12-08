@@ -283,3 +283,43 @@ white/charcoal MVP):
   1280×800 landscape, 1.3× text size, and keyboard open on
   auth — for Home, Lesson, Quiz, Review, Profile, Exam,
   Practice test and Voice settings.
+
+## 10. Duolingo video study applied (2026-12-08)
+
+Three YouTube videos studied (full report:
+`~/workspace/research_notes/duolingo-how-it-works-video-20261208-0840/report.md`):
+Code With Antonio's Duolingo-clone tutorial, Tim Gabe's emotional-design
+essay, Codex Community's 2026 design trends. Only the clone tutorial shows
+an end-to-end flow; the other two are design essays. Applied to
+JustLanguage with our own original lessons, our book mascot and blue-cloud
+logo — never Duolingo's lesson text, logo, mascot or branding:
+
+- **Winding Learn path:** linear — a finished lesson is a green check
+  node, the next lesson is a star, locked lessons are grey with a lock,
+  a crown ends each unit (Unit 1 Food & Restaurant, Unit 2 Transport &
+  Directions). Finishing a lesson unlocks the next; finished lessons
+  stay replayable. "Today's Lesson" always starts the next unfinished
+  lesson.
+- **Lesson screen:** X close button, grey progress bar, red hearts,
+  one exercise at a time, green CHECK button. Hearts start at 5, -1
+  on a wrong answer, 0 hearts = pop-up with three ways out: refill
+  hearts for 50 points, practise a finished lesson, or retry free.
+  No Pro / unlimited-hearts paywall — lessons are free.
+- **Finish screen:** celebration with hearts left and points gained,
+  plus the mascot cheering.
+- **Points:** shown with a lightning bolt (XP is the points currency).
+- **Quests:** earn 20 / 100 / 200 XP with green progress bars, plus a
+  1,000-point milestone. Leaderboard ranks by points and lists only
+  the learner — no fake players, no invented scores.
+- **Mascot reactions:** our book character pops in the feedback bar —
+  "Great job!" on a right answer, "You can do it — keep going!" on a
+  wrong one — and cheers on the finish screen. One short pop (500ms,
+  once), never a looping animation, so widget tests never hang.
+- **No glassmorphism:** verified — no blurred/glassy surfaces anywhere;
+  readability stays first.
+- **Not verified by these videos, so not claimed from them:** placement
+  test, daily goals, gems, league tiers, stories, speaking /
+  listen-and-type / word-order / match-pairs exercises, exact
+  questions-per-lesson. Streak, placement test and daily goal already
+  exist in the app and keep working; they are not presented as findings
+  of this study.
